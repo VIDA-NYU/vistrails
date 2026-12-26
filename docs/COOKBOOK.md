@@ -95,8 +95,8 @@ button to run it, and `app.runner.edit(app.session.settled, { isAsked: true })` 
 
 ## Why did everything run again?
 
-A module runs again if its signature changed, which is made of its type, its parameters and everything before it. So look
-for the first one that differs:
+A module runs again if its signature changed, which is made of its type, its parameters and everything before it. The guide
+explains [what is reused](GUIDE.md#what-runs-and-what-is-reused). To find the reason, look for the first one that differs:
 
 ```js
 const changed = birdsPerHabitat.configure('species', { text: 'species,habitat\nBobolink,meadow' });

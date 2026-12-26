@@ -295,6 +295,84 @@ and `app.panel`, or connect these parts itself, as Faceta and birdvis-js do.
 `defineModule` and `listOf` are short ways to write types. They make plain objects like those that the packages use
 everywhere, so everything can also be written out.
 
+## What runs, and what is reused
+
+An engine does not look for changes. It asks whether it has already computed this.
+
+Each module of a pipeline has a signature: a hash of its type with the version, its parameters, and for each input the
+signature of the module that it comes from. The engine has a record of everything that ran, by signature. What is in the
+record does not run again.
+
+A signature includes those before it. So if you change a parameter, that module and everything after it get new signatures,
+and nothing else does:
+
+```js
+import { defineModule, Engine, listOf, Pipeline } from '@vistrails/dataflow';
+
+const days = listOf('days');
+const read = defineModule({
+  name: 'read',
+  outputs: { days },
+  defaults: { values: [] },
+  run: (_, { values }) => ({ outputs: { days: values } }),
+});
+const above = defineModule({
+  name: 'above',
+  inputs: { days },
+  outputs: { days },
+  defaults: { limit: 0 },
+  run: ({ days }, { limit }) => ({ outputs: { days: days.filter((value) => value > limit) } }),
+});
+
+const warm = new Pipeline([read, above])
+  .add('read', read, { values: [12, 19, 24] })
+  .add('warm', above, { limit: 15 })
+  .connect('read.days', 'warm.days');
+const hot = warm.configure('warm', { limit: 20 });
+
+const ran = [];
+const finished = ({ type }) => ran.push(type);
+const engine = new Engine([read, above]);
+await engine.run(warm, { finished });
+await engine.run(hot, { finished });
+await engine.run(warm, { finished });
+console.log(ran.join()); // 'read/1,above/1,above/1'
+```
+
+`read` ran once for both pipelines, and going back to the first one ran nothing.
+
+**Nothing watches the parameters.** A pipeline never changes. `configure`, which forms and the editor use too, makes a new
+one, and that has its own signatures.
+
+**Any pipeline can use a result.** A signature says what was computed, and not where. The names of modules and the groups
+that they are in are not part of it. So versions and branches share what they have in common, and so do two equal modules in
+one pipeline.
+
+| Where | What is shared |
+| --- | --- |
+| The same engine | Everything |
+| A file that is opened later | The record, so its modules are done. Their data comes from the file if it [is there](#sending-the-data-too). Otherwise it is made again when something needs it |
+| Another engine | With the same `cache`, the results of modules with `isSlow`, unless they are [random](#randomness) or depend on one that is |
+
+**The record and the results are apart.** The record has the parameters of each run, a hash of each output, and the times. It is
+always complete, and says whether a module is done. The results are the data, and an engine with a
+[limit](#limiting-memory) can forget them. When it makes one again, it compares the hash with the record, and other data is an
+error.
+
+A signature cannot cover everything:
+
+- **Code.** If you change what a module does, [increase its version](COOKBOOK.md#when-does-a-module-type-need-a-new-version).
+  Otherwise the old results still count.
+- **Anything that is not a parameter or an input**, such as a global variable, or a file that changes at the same address. For a
+  file, add its hash to the parameters.
+- **Defaults.** The pipeline only has the values that someone set, and the record has all of them. So another default needs a new
+  version too. And a module that sets a parameter to its default runs once more than one that leaves it out.
+- **Equal outputs.** If a changed module gives the same data as before, those after it still run, because they have new
+  signatures.
+
+If something runs again and you do not know why, the
+[cookbook](COOKBOOK.md#why-did-everything-run-again) shows how to find the first module that differs.
+
 ## Quick and slow modules
 
 Set `isSlow` on a type whose users should decide when it runs. The engine ignores this, except that it

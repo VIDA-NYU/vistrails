@@ -115,6 +115,11 @@ test('the model in the README works as it is printed', async () => {
   assert.equal(await runPrinted(codeIn('README.md')[0]), 2);
 });
 
+test('the guide says correctly what runs again', async () => {
+  const [, section] = read('docs/GUIDE.md').split('\n## What runs, and what is reused\n');
+  assert.equal(await runPrinted(/```js\n(.*?)```/s.exec(section)[1]), 1);
+});
+
 test('the code of the cookbook runs as it is printed, and prints what it says', async () => {
   const [setup, ...entries] = codeIn('docs/COOKBOOK.md');
   const counts = await Promise.all(entries.map((code) => runPrinted(`${setup}\n${code}`)));
