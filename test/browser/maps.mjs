@@ -9,29 +9,41 @@ export async function run(page) {
   const cell = (title) => page.locator('.cell').filter({ has: page.getByText(title, { exact: true }) });
   const finish = (title) => page.locator('.cell[data-state=done]').filter({ hasText: title }).waitFor();
 
+  const map = cell('Draw with Autark').locator('canvas');
+  /** How many points of the map have one color far more than another: 0 is red, 2 is blue. */
+  const colored = async (more, less) => {
+    await map.scrollIntoViewIfNeeded();
+    const png = (await map.screenshot()).toString('base64');
+    return page.evaluate(
+      async ([data, more, less]) => {
+        const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+        const context = new OffscreenCanvas(image.width, image.height).getContext('2d');
+        context.drawImage(image, 0, 0);
+        const { data: bytes } = context.getImageData(0, 0, image.width, image.height);
+        let count = 0;
+        for (let i = 0; i < bytes.length; i += 4) if (bytes[i + more] - bytes[i + less] > 60) count += 1;
+        return count;
+      },
+      [png, more, less],
+    );
+  };
+  const waitForColor = async (more, less) => {
+    const end = Date.now() + 5000;
+    while ((await colored(more, less)) < 500 && Date.now() < end) await page.waitForTimeout(100);
+    assert.ok((await colored(more, less)) >= 500, 'the map is colored');
+  };
+
+  // There is a map before there is an app.
+  await cell('A first map, above').locator('.all').click();
+  await finish('A first map, above');
+  await waitForColor(2, 0);
+
   const last = 'The calls behind the selected area';
   await cell(last).locator('.all').click();
   await finish(last);
   assert.equal(await page.locator('.cell[data-state=done]').count(), (await page.locator('.cell').count()) - 1);
 
-  // The map has the colors of the data: a color far from gray.
-  const map = cell('Draw with Autark').locator('canvas');
-  await map.scrollIntoViewIfNeeded();
-  const reds = async () => {
-    const png = (await map.screenshot()).toString('base64');
-    return page.evaluate(async (data) => {
-      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
-      const context = new OffscreenCanvas(image.width, image.height).getContext('2d');
-      context.drawImage(image, 0, 0);
-      const { data: bytes } = context.getImageData(0, 0, image.width, image.height);
-      let count = 0;
-      for (let i = 0; i < bytes.length; i += 4) if (bytes[i] - bytes[i + 2] > 60) count += 1;
-      return count;
-    }, png);
-  };
-  const end = Date.now() + 5000;
-  while ((await reds()) < 500 && Date.now() < end) await page.waitForTimeout(100);
-  assert.ok((await reds()) >= 500, 'the map is colored');
+  await waitForColor(0, 2);
 
   // Select the loudest area at night in the chart. The trace has as many calls as the chart says.
   const bars = cell('Draw with Autark').locator('svg');
