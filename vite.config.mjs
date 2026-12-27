@@ -23,6 +23,7 @@ export default defineConfig({
         resolve('examples/birds/index.html'),
         resolve('examples/tables/index.html'),
         resolve('examples/shapes/index.html'),
+        resolve('examples/visflow/index.html'),
       ],
     },
   },

@@ -1,7 +1,21 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { contentId, createSettings, describe, Engine, Pipeline, statusOf } from '@vistrails/dataflow';
+import {
+  contentId,
+  createSettings,
+  defineComposite,
+  defineModule,
+  describe,
+  Engine,
+  History,
+  openDocument,
+  Pipeline,
+  saveDocument,
+  Session,
+  statusOf,
+} from '@vistrails/dataflow';
+import { describeChange } from '@vistrails/provenance-view';
 import { sha256 } from '../packages/history/src/sha256.ts';
 import { birdModules, birdsPerHabitat, chart, filter, join, readTable, sum } from '../examples/birds/birds.mjs';
 
@@ -143,6 +157,56 @@ const twoMaps = new Pipeline(mapModules, birdsPerHabitat.toJSON())
   .connect('window.settings', 'map2.area')
   .connect('colors.settings', 'map1.colors')
   .connect('colors.settings', 'map2.colors');
+
+test('a visual parameter changes nothing that is computed, although the module has outputs', async () => {
+  const received = [];
+  const pick = defineModule({
+    name: 'pick',
+    title: 'Pick',
+    outputs: { bars: chart.inputs.bars.type },
+    defaults: { rows: [], axis: 'week' },
+    parameters: { axis: { isVisual: true } },
+    run(_, parameters) {
+      received.push(parameters);
+      return { outputs: { bars: parameters.rows } };
+    },
+  });
+  const pipeline = new Pipeline([pick, chart])
+    .add('pick', pick, { axis: 'count' })
+    .add('chart', chart)
+    .connect('pick.bars', 'chart.bars');
+  const other = pipeline.configure('pick', { axis: 'habitat' });
+  assert.ok(other.computesLike(pipeline));
+  assert.deepEqual(other.signatures, pipeline.signatures);
+  assert.deepEqual(other.changesFrom(pipeline).changed, ['pick']);
+  const selected = pipeline.configure('pick', { axis: 'habitat', rows: [2] });
+  assert.ok(!selected.computesLike(pipeline));
+  assert.equal(describeChange(selected, pipeline), 'Pick: 1 rows');
+
+  // `run` and the record do not get it, so nothing can depend on it.
+  const engine = new Engine([pick, chart]);
+  await engine.run(pipeline);
+  await engine.run(other);
+  assert.deepEqual(received, [{ rows: [] }]);
+  assert.deepEqual([...engine.steps.values()][0].parameters, { rows: [] });
+
+  // The same goes for a composite, and a session shows the version another way.
+  const inside = defineComposite({
+    name: 'picks',
+    pipeline: new Pipeline([pick]).add('pick', pick),
+    outputs: { bars: 'pick.bars' },
+    parameters: { axis: 'pick.axis', rows: 'pick.rows' },
+  });
+  const outer = new Pipeline([inside]).add('picks', inside);
+  assert.ok(outer.configure('picks', { axis: 'habitat' }).computesLike(outer));
+  assert.ok(!outer.configure('picks', { rows: [1] }).computesLike(outer));
+  const session = new Session([pick, chart], History.start(pipeline.toJSON()));
+  session.edit(other);
+  assert.ok(!session.isDraft);
+  assert.equal(session.history.versions.length, 1);
+  const reopened = new Session([pick, chart], openDocument(saveDocument({ history: session.history })).history);
+  assert.equal(reopened.pipeline.find('pick').parameters.axis, 'habitat');
+});
 
 test('views share settings, and their own ones win', () => {
   assert.deepEqual(twoMaps.parametersOf('map1'), { x: 1, y: 2, name: 'heat' });

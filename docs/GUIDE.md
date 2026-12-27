@@ -34,7 +34,7 @@ one per change. What the user did is the difference between the pipelines of a v
   to version.
 - **A composite** is a module type that is made of other modules, see [below](#modules-made-of-modules).
 - **A view** is a module without outputs. The app draws its inputs. It never has to run, so changing
-  one, such as a color, makes no new version.
+  one, such as a color, makes no new version. A chart can also have outputs, see [below](#charts-with-outputs).
 - **Data** is any value that never changes. Its `DataType` gives it a content ID, which is a hash,
   and says how many elements it has. Element 12 of a set is simply the one at position 12.
 - **A signature** is a hash of a module's type, parameters and the signatures before it. In an
@@ -299,7 +299,8 @@ everywhere, so everything can also be written out.
 
 An engine does not look for changes. It asks whether it has already computed this.
 
-Each module of a pipeline has a signature: a hash of its type with the version, its parameters, and for each input the
+Each module of a pipeline has a signature: a hash of its type with the version, its parameters without
+[visual ones](#charts-with-outputs), and for each input the
 signature of the module that it comes from. The engine has a record of everything that ran, by signature. What is in the
 record does not run again.
 
@@ -652,6 +653,28 @@ types.
 
 The editor has its own undo for every single edit, also of views and positions. The versions only have what was accepted.
 `examples/tables` is a complete example.
+
+## Charts with outputs
+
+In some charts, people select something, and the selection goes on to other modules. Then the chart has an output, and the
+selection is a parameter. Mark the parameters that only matter for looks with `isVisual`:
+
+```js
+const scatterplot = defineModule({
+  name: 'table.scatterplot',
+  inputs: { table },
+  outputs: { selection: table },
+  defaults: { rows: [] },
+  parameters: { x: { isVisual: true }, y: { isVisual: true } },
+  run: ({ table }, { rows }) => ({ outputs: { selection: rows.map((row) => table[row]) } }),
+});
+```
+
+Another selection is another computation, so the modules after it run, and it can become a version. Another axis changes
+only the drawing, as in a view. To be sure of that, `run` does not get visual parameters, and neither does the record.
+
+The app draws it like a view, with `viewTypes` or `views`, after it ran. The function gets all parameters. While someone
+drags, call `app.adjust(name, { rows })`, and at the end `app.commit()`. `examples/visflow` has such charts.
 
 ## Saving
 

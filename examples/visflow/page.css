@@ -1,0 +1,190 @@
+@import '@vistrails/provenance-view/theme.css';
+@import '@vistrails/provenance-view/style.css';
+@import '@vistrails/editor/style.css';
+
+body {
+  margin: 0;
+  color: var(--text);
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+}
+header button {
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+header output {
+  overflow: hidden;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#editor {
+  flex: 1;
+  min-height: 0;
+}
+header label {
+  white-space: nowrap;
+}
+#editor .vt-editor {
+  height: 100%;
+}
+#versions {
+  position: fixed;
+  bottom: 14px;
+  left: 184px;
+  max-width: 420px;
+}
+/* Only the charts, where they are. */
+.dashboard :is(.vt-list, .vt-inspector, .vt-lines, .vt-port, .vt-node:not(:has(.vt-view))) {
+  display: none;
+}
+.dashboard .vt-columns {
+  grid-template-columns: minmax(0, 1fr);
+}
+.dashboard #versions {
+  left: 14px;
+}
+
+/* The charts. Their size is that in charts.js. */
+#editor .vt-view {
+  width: 324px;
+  height: 232px;
+  overflow: hidden;
+}
+#editor .vt-node:has(.vt-view) > .vt-box {
+  max-width: 324px;
+}
+.chart {
+  position: relative;
+  overflow: auto;
+  aspect-ratio: 320 / 230;
+  background: white;
+  color: var(--text);
+}
+.chart svg {
+  display: block;
+  width: 100%;
+  cursor: crosshair;
+}
+.chart text {
+  fill: var(--text-muted);
+  font-size: 9.5px;
+}
+.chart .end {
+  text-anchor: end;
+}
+.chart .middle {
+  text-anchor: middle;
+}
+.chart .name {
+  fill: var(--text);
+  font-weight: 600;
+}
+.axes line {
+  stroke: #e6ecf0;
+}
+.axes.strong line {
+  stroke: var(--text-muted);
+}
+.chart circle {
+  stroke: white;
+  stroke-width: 1;
+}
+.chart rect {
+  stroke: none;
+}
+.chart :is(circle, rect).selected {
+  stroke: #111;
+  stroke-width: 1.5;
+}
+.chart polyline {
+  fill: none;
+  opacity: 0.45;
+}
+.chart .some polyline {
+  opacity: 0.12;
+}
+.chart .some polyline.selected {
+  opacity: 0.9;
+  stroke-width: 1.5;
+}
+/* The rows behind a selection in another table */
+.chart :is(circle, rect).traced {
+  stroke: #7a2fb5;
+  stroke-width: 2.5;
+}
+.chart .lines polyline.traced {
+  opacity: 1;
+  stroke: #7a2fb5;
+}
+.chart tr:is(.selected, .traced) td {
+  background: var(--selected-fill);
+}
+.chart table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.chart :is(th, td) {
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+.chart th {
+  position: sticky;
+  top: 0;
+  background: var(--fill-inset);
+}
+.chart tbody tr {
+  cursor: pointer;
+}
+.chart td i,
+.legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+.chart p {
+  margin: 6px 8px;
+  color: var(--text-muted);
+}
+.legend {
+  position: absolute;
+  top: 3px;
+  right: 10px;
+  display: flex;
+  gap: 10px;
+  font-size: 11px;
+}
+.legend i {
+  margin-right: 4px;
+}
+.brush {
+  position: absolute;
+  border: 1px solid #111;
+  background: rgb(0 0 0 / 7%);
+  pointer-events: none;
+}
+.brush[hidden] {
+  display: none;
+}

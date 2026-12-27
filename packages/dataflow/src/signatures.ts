@@ -3,7 +3,7 @@
  * Finds out which modules can run, and by which name an engine keeps their results.
  */
 import { contentId, type ContentId } from '@vistrails/history';
-import { isView } from './module-type.ts';
+import { computingParameters, isView } from './module-type.ts';
 import type { Pipeline } from './pipeline.ts';
 
 /** See `Pipeline.signatures`. */
@@ -23,7 +23,8 @@ export function signaturesOf(pipeline: Pipeline): Map<string, ContentId> {
 
 /** @param signatures - Those of the modules before it. */
 function signModule(pipeline: Pipeline, name: string, signatures: ReadonlyMap<string, ContentId>): ContentId {
-  const { type, parameters } = pipeline.find(name)!;
+  const { type, parameters: all } = pipeline.find(name)!;
+  const parameters = computingParameters(pipeline.typeOf(name), all);
   const inputs = Object.fromEntries(
     Object.entries(pipeline.sourcesOf(name)).map(([port, from]) => [port, [signatures.get(from.module), from.port]]),
   );

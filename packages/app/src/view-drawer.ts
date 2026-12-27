@@ -5,7 +5,7 @@
  * A view that takes time, for example to load a picture, is drawn once at a time. What changes meanwhile waits, and then
  * only the newest is drawn. So an old drawing never ends up over a newer one.
  */
-import { loadInputs, statusOf, type Pipeline } from '@vistrails/dataflow';
+import { isView, loadInputs, statusOf, type Pipeline } from '@vistrails/dataflow';
 import type { AppEngine } from './app.ts';
 
 /** Draws a view. If this returns a promise, the view is not drawn again before that is settled.
@@ -19,8 +19,14 @@ export type DrawElement = (element: HTMLElement, inputs: any, parameters: any) =
 
 interface Drawing {
   /** Stands for the parameters of the view and everything before it. */
-  signature: string;
+  content: string;
   picture: Promise<string | void>;
+}
+
+/** Changes whenever a view has to be drawn again. The signature does not have parameters that are only visual. */
+function contentOf(name: string, { expanded: pipeline }: Pipeline): string {
+  const signature = pipeline.signatures.get(name);
+  return JSON.stringify([signature, signature && !isView(pipeline.typeOf(name)) && pipeline.find(name)!.parameters]);
 }
 
 export class ViewDrawer {
@@ -92,12 +98,12 @@ export class ViewDrawer {
       .map(({ name }) => {
         const view = this.functionFor(name, pipeline);
         if (!view) return undefined;
-        const signature = pipeline.signatures.get(name)!;
+        const content = contentOf(name, pipeline);
         const known = this.drawings.get(name);
-        if (known?.signature === signature) return known.picture;
-        const drawing: Drawing = { signature, picture: Promise.resolve() };
+        if (known?.content === content) return known.picture;
+        const drawing: Drawing = { content, picture: Promise.resolve() };
         this.drawings.set(name, drawing);
-        const isLatest = () => this.drawings.get(name) === drawing && latest().signatures.get(name) === signature;
+        const isLatest = () => this.drawings.get(name) === drawing && contentOf(name, latest()) === content;
         const forget = () => {
           // It can be tried again.
           if (this.drawings.get(name) === drawing) this.drawings.delete(name);

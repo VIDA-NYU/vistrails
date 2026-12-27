@@ -115,14 +115,16 @@ The data itself is not in the file, because it can be computed again. `how` has
 
 - `module`: its name in the pipeline. One inside a composite is called `composite/module`.
 - `type`, and `parameters`, which are those that were used, with all defaults
-- `signature`: the hash of an object with the `type` of the module, its `parameters` as they are in the pipeline, and
+- `signature`: the hash of an object with the `type` of the module, its `parameters` as they are in the pipeline, but without
+  those that its type calls visual, and
   `inputs`: for each connected input, a list with the signature of the module before it and the name of the output. So a
   program can find the run of every module without running anything.
 - `relations`: a hash of which elements of an input became which elements of an output, see below
 - `start`: when it started. `when` is the end. It can be before the version, because a preview runs before anyone accepts it.
 - `error`: why it failed. Then there is no `to`.
 
-Views, which are modules without outputs, and settings have no runs.
+Views, which are modules without outputs, and settings have no runs. Only the module type says which parameters are visual, so
+a program without it cannot find the run of such a module by its signature.
 
 After its modules, each run of a version has one more step, without `to`. In `from`, it has the version as `#pipeline`, and for each
 module a list of its results. `how` has the names of the modules that `ran`, and of those that `failed`. The other

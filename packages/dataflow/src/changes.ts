@@ -2,6 +2,7 @@
  * @module Changes
  * Compares pipelines, by the names of their modules.
  */
+import { computingParameters } from './module-type.ts';
 import { contentId } from '@vistrails/history';
 import type { Module, Port } from './description.ts';
 import { regroupedNames } from './groups.ts';
@@ -44,6 +45,16 @@ export function changesBetween(before: Pipeline, after: Pipeline): PipelineChang
       .map(({ name }) => name),
     regrouped: regroupedNames(after.groups, before.groups),
   };
+}
+
+/** Whether a module that both have computes the same, as far as its own parameters and connections say. */
+export function isSameComputation(after: Pipeline, before: Pipeline, name: string): boolean {
+  const [now, old] = [after, before].map((pipeline): ConnectedModule => {
+    const module = pipeline.find(name)!;
+    const parameters = computingParameters(pipeline.typeOf(name), module.parameters);
+    return [{ ...module, parameters }, pipeline.sourcesOf(name)];
+  });
+  return isSameModule(now, old);
 }
 
 type ConnectedModule = [Module, inputs: Record<string, Port>];

@@ -17,6 +17,9 @@ export interface ParameterInfo {
   label?: string;
   /** `file` is text that can come from a file. `data` can only be looked at. */
   kind?: 'number' | 'text' | 'flag' | 'color' | 'file' | 'data';
+  /** It only matters for how the app draws the module, such as an axis or a color. So `run` does not get it, and changing it
+   * computes nothing and makes no new version. A module without outputs does not need this. */
+  isVisual?: boolean;
   /** Without one, the module chooses it. */
   default?: unknown;
   /** For numbers. With both limits, there is a slider. */
@@ -59,7 +62,8 @@ export interface ModuleType<Inputs = any, Outputs = any, Parameters = any> {
   /** Increase this whenever the same inputs could give a different result or other relations. */
   version: number;
   inputs: { [Port in keyof Inputs]: InputPort };
-  /** A module without outputs is a view. The app draws its inputs, and an engine ignores it. */
+  /** A module without outputs is a view. The app draws its inputs, and an engine ignores it. An app can also draw one with
+   * outputs, such as a chart that gives what people select in it. */
   outputs: { [Port in keyof Outputs]: DataType<Outputs[Port]> };
   /** The app does not have this type, so its modules cannot run. Only `Pipeline.open` makes such types. */
   isUnknown?: boolean;
@@ -72,7 +76,8 @@ export interface ModuleType<Inputs = any, Outputs = any, Parameters = any> {
   /** Set to false if equal inputs and parameters can give different outputs. */
   isDeterministic?: boolean;
   /** Check the parameters and fill in the defaults, which can depend on the inputs. The result
-   * must be JSON data. The record keeps it, so resolving it again must not change it. */
+   * must be JSON data. The record keeps it, so resolving it again must not change it. Before a run, those with `isVisual`
+   * are missing. */
   resolve(parameters: Partial<Parameters>, inputs: Inputs): Parameters;
   /** Compute the outputs without changing the inputs. A slow module can call `progress` with
    * anything that is useful to show meanwhile. */
@@ -98,6 +103,12 @@ export function typeId({ name, version }: Pick<ModuleType, 'name' | 'version'>):
  * runs it, and changing it makes no new version. */
 export const isView = ({ outputs, isSettings = false, isUnknown = false, inside }: ModuleType) =>
   inside ? inside.isView : !isUnknown && (isSettings || !Object.keys(outputs).length);
+
+/** The parameters that a result depends on: all but those that only matter for how a module is drawn. */
+export function computingParameters({ parameters: infos = {} }: ModuleType, parameters: object): object {
+  if (!Object.values(infos).some(({ isVisual }) => isVisual)) return parameters;
+  return Object.fromEntries(Object.entries(parameters).filter(([name]) => !infos[name]?.isVisual));
+}
 
 /** Whether an input can take settings, which only views can use. In a composite, those are inside. */
 export const takesSettings = (type: ModuleType, port: string): boolean => {

@@ -40,6 +40,8 @@ The packages have no releases yet, so everything is in one list, with the newest
 
 ### Added
 
+- **Charts can have outputs**, such as the rows that people select in them. `isVisual` marks the parameters that only matter for
+  looks, so that changing them computes nothing and makes no version. `examples/visflow` uses this.
 - **Files with their data**: `app.pack()` makes a `.vt` file, which works for people who do not have the data. `openFile` reads it,
   and `pruneFile` removes data from it.
 - **The tutorials and examples are online**, at https://ctsilva.github.io/vistrails-js/.

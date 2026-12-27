@@ -72,7 +72,10 @@ export function describeChange(after: Pipeline, before: Pipeline): string {
 function describeModule(module: string, after: Pipeline, before: Pipeline): string {
   const old = before.find(module)!.parameters as Record<string, unknown>;
   const now = Object.entries(after.find(module)!.parameters);
-  const settings = now.filter(([name, value]) => JSON.stringify(value) !== JSON.stringify(old[name]));
+  const { parameters: infos = {} } = after.typeOf(module);
+  const settings = now.filter(
+    ([name, value]) => !infos[name]?.isVisual && JSON.stringify(value) !== JSON.stringify(old[name]),
+  );
   const title = titleOf(after, module);
   return settings.length ? `${title}: ${settings.map(settingText).join(', ')}` : `Change ${title}`;
 }

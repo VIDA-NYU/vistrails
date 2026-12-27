@@ -12,7 +12,7 @@
 import type { CachedStep, ResultCache } from './cache.ts';
 import type { ContentId } from '@vistrails/history';
 import { describe, sizeOf, type DataType } from './data.ts';
-import { isView, type ModuleType, type Result } from './module-type.ts';
+import { computingParameters, isView, type ModuleType, type Result } from './module-type.ts';
 import { indexTypes, type Available } from './package.ts';
 import type { PackedData } from './packed-data.ts';
 import type { Module, Pipeline } from './pipeline.ts';
@@ -218,7 +218,8 @@ export class Engine {
       this.store(cached.step, cached.result);
       return cached.step;
     }
-    const parameters: object = type.resolve(module.parameters, values);
+    const own = computingParameters(type, module.parameters);
+    const parameters = computingParameters(type, type.resolve(own, values));
     const start = new Date().toISOString();
     const result = await type.run(values, parameters, progress);
     const end = new Date().toISOString();

@@ -5,7 +5,7 @@
  * A pipeline holds no data and no results, and it does not have to be complete. An `Engine` runs
  * what can run. Both parts can change without the other, as in VisTrails.
  */
-import { changesBetween, type PipelineChange } from './changes.ts';
+import { changesBetween, isSameComputation, type PipelineChange } from './changes.ts';
 import { composeGroup } from './compose.ts';
 import { addDefinitions, assertDefinitions, compositesOf, definitionsOf, type CompositeInfo } from './composite.ts';
 import type { ContentId } from '@vistrails/history';
@@ -328,7 +328,8 @@ export class Pipeline {
     const [now, before] = [this.expanded, other.expanded];
     const { added, changed, removed } = now.changesFrom(before);
     const computes = (pipeline: Pipeline) => (name: string) => !isView(pipeline.typeOf(name));
-    if (![...added, ...changed].some(computes(now)) && !removed.some(computes(before))) return true;
+    const isOther = (name: string) => computes(now)(name) && !isSameComputation(now, before, name);
+    if (!added.some(computes(now)) && !changed.some(isOther) && !removed.some(computes(before))) return true;
     // Making a composite, or taking it apart, gives modules other names.
     const hasComposites = now !== this || before !== other;
     return hasComposites && computationsOf(this) === computationsOf(other);
