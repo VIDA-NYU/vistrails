@@ -2,7 +2,8 @@
 
 <img src="public/pictures/splash.svg" width="640" alt="VisTrails 3">
 
-Provenance for applications, after [VisTrails](https://www.vistrails.org/): a model, a file format, and a library for JavaScript.
+[VisTrails](https://www.vistrails.org/) and the VisTrails SDK, modernized and in one: provenance for workflows and for any other
+application, now also on the web.
 
 An application that uses it remembers how everything in it was made. People can go back to any version, continue from there in
 another direction, and ask where a result came from. The application gets this without writing it.
@@ -39,7 +40,7 @@ So the software should keep the record while people work. There are several kind
 | Notes by people | why | labels and notes |
 
 VisTrails was built around the third one. Exploring data means going back and forth, so the way to a result is worth as much as
-the result. This project brings that to other applications, whether they compute something or not.
+the result. The VisTrails SDK brought versions to applications without workflows. Here, both are one.
 
 These questions and kinds follow a survey, which is a good introduction: J. Freire, D. Koop, E. Santos and C. T. Silva,
 [Provenance for Computational Tasks: A Survey](https://doi.org/10.1109/MCSE.2008.79), _Computing in Science & Engineering_ 10(3),
@@ -215,6 +216,9 @@ Juliana Freire and Claudio Silva started VisTrails at the University of Utah in 
 same work, but people who explore data hardly ever repeat anything. So VisTrails recorded each change of a workflow, and kept all
 versions in a tree. Version 1.0 came out in 2007, and the last release, 2.2.4, in 2016. It was used for climate data, habitats
 and quantum physics, among others, and has not been maintained since 2018.
+
+The VisTrails SDK, from 2009 to 2011, took the version tree out of the workflow system, for any desktop application. Here, the two
+are together again: `@vistrails/history` keeps versions of anything, and the dataflow is one user of it.
 
 ## Compared with VisTrails
 
