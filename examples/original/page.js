@@ -74,6 +74,7 @@ async function open(file) {
   editor = new PipelineEditor(app);
   byId('editor').replaceChildren(editor.element);
   byId('versions').replaceChildren(app.panel.element);
+  app.panel.setOpen(true);
   app.subscribe(update);
   update();
   drawResults();

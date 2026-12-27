@@ -26,16 +26,24 @@ def last_version(file):
 
 
 class Worker:
-    """An engine that is started again if a workflow hangs or crashes."""
+    """Has an engine for each workflow. In one that is used again, a package can be there because of another workflow."""
 
-    def __init__(self, limit):
+    def __init__(self, limit, home):
         self.limit = limit
+        #: Engines that start at the same time would write the same settings
+        self.home = home
         self.process = None
 
     def start(self):
         command = [sys.executable, "-m", "vistrails_engine"]
         self.process = subprocess.Popen(
-            command, cwd=HERE, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True
+            command,
+            cwd=HERE,
+            env={**os.environ, "VISTRAILS_ENGINE_HOME": str(self.home)},
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
         )
         self.lines = queue.Queue()
         threading.Thread(target=self.read, args=(self.process, self.lines), daemon=True).start()
@@ -49,7 +57,9 @@ class Worker:
     def run(self, file, folder):
         if self.process is None:
             self.start()
-            self.lines.get()
+            if self.lines.get() is None:
+                self.stop()
+                return [{"event": "end", "ok": False, "error": "The engine did not start"}]
         request = {"file": str(file), "version": last_version(file), "folder": str(folder)}
         self.process.stdin.write(json.dumps({"id": 1, "run": request}) + "\n")
         self.process.stdin.flush()
@@ -91,9 +101,10 @@ def main():
     to = (options.to or pathlib.Path(tempfile.mkdtemp())).resolve()
     waiting = collections.deque(files)
     results = {}
+    home = pathlib.Path(tempfile.gettempdir()) / "vistrails-check"
 
-    def work():
-        worker = Worker(options.limit)
+    def work(number):
+        worker = Worker(options.limit, home / str(number))
         while waiting:
             try:
                 file = waiting.popleft()
@@ -101,10 +112,10 @@ def main():
                 break
             name = str(file.relative_to(root)) if root.is_dir() else file.name
             results[name] = worker.run(file, to / name.removesuffix(".vt"))
-        worker.stop()
+            worker.stop()
 
     with concurrent.futures.ThreadPoolExecutor(options.jobs) as pool:
-        for job in [pool.submit(work) for _ in range(min(options.jobs, len(files)))]:
+        for job in [pool.submit(work, i) for i in range(min(options.jobs, len(files)))]:
             job.result()
     good = [name for name, events in results.items() if events[-1]["ok"]]
     for name in sorted(set(results) - set(good)):

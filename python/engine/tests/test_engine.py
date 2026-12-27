@@ -126,3 +126,22 @@ def test_a_package_that_someone_wrote_for_python_2(tmp_path):
         (folder / name).write_text(code)
     done = subprocess.run([sys.executable, "-c", USE_IT, str(tmp_path)], cwd=ENGINE, capture_output=True, text=True)
     assert "twice: 42" in done.stdout, done.stderr[-3000:]
+
+
+USE_IN_CODE = """
+import sys
+from vistrails_engine.engine import Engine, api
+engine = Engine(sys.argv[1])
+controller = api.Vistrail().controller
+controller.change_selected_version(0)
+source = controller.add_module('org.vistrails.vistrails.basic', 'PythonSource')
+controller.update_function(source, 'source', ["from packages.pythonCalc import identifier%0A'edu.utah.sci.vistrails.matplotlib'"])
+engine._load_packages_in_code(controller.current_pipeline)
+packages = api.get_package_manager()
+print([packages.has_package('org.vistrails.vistrails.' + name) for name in ('pythoncalc', 'matplotlib', 'vtk')])
+"""
+
+
+def test_a_package_that_only_code_uses(tmp_path):
+    done = subprocess.run([sys.executable, "-c", USE_IN_CODE, str(tmp_path)], cwd=ENGINE, capture_output=True, text=True)
+    assert "[True, True, False]" in done.stdout, done.stderr[-3000:]

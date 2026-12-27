@@ -1,17 +1,24 @@
 """Runs a version of a `.vt` file, and says what each module does."""
 import functools
 import os
+import re
 import sys
 import time
+import urllib.parse
 
 from vistrails_engine import cells, compat
 
 compat.install()
 
 from vistrails.core import api  # noqa: E402
+from vistrails.core.packagemanager import get_package_manager  # noqa: E402
 from vistrails.core.interpreter.default import get_default_interpreter  # noqa: E402
 from vistrails.core.upgradeworkflow import UpgradeWorkflowHandler  # noqa: E402
 from vistrails.core.utils import DummyView  # noqa: E402
+
+#: How code names a package: by its folder, or by its identifier, which was another one in older versions.
+_FOLDER = re.compile(r"\bpackages\.(\w+)")
+_IDENTIFIER = re.compile(r"\b(?:edu\.utah\.sci|org\.vistrails)\.vistrails\.(\w+)")
 
 
 class WorkflowError(Exception):
@@ -118,6 +125,7 @@ class Engine:
         sys.stdout = _Text(report)
         try:
             controller = self._open(file, version)
+            self._load_packages_in_code(controller.current_pipeline)
             # Workflows name their files from there
             os.chdir(os.path.dirname(os.path.abspath(file)))
             result = self._execute(controller, _View(tell))
@@ -141,6 +149,24 @@ class Engine:
         except Exception as error:
             raise WorkflowError(str(error).strip() or type(error).__name__) from error
         return vistrail.controller
+
+    def _load_packages_in_code(self, pipeline):
+        """A script can use a package that no module comes from. In VisTrails, people had turned it on before."""
+        packages = get_package_manager()
+        for module in pipeline.module_list:
+            if module.is_group():
+                self._load_packages_in_code(module.pipeline)
+            texts = [parameter.strValue for function in module.functions for parameter in function.params]
+            code = urllib.parse.unquote("\n".join(texts))
+            known = set(packages.available_package_names_list())
+            found = {packages.get_available_package(name).identifier for name in _FOLDER.findall(code) if name in known}
+            found.update(f"org.vistrails.vistrails.{name}" for name in _IDENTIFIER.findall(code))
+            for identifier in found:
+                try:
+                    api.load_package(identifier)
+                except Exception as error:
+                    # The code can still work, and otherwise says itself what is missing
+                    print(f"{identifier} could not be loaded: {error}", file=sys.stderr)
 
     @staticmethod
     def _execute(controller, view):

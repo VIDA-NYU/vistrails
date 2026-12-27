@@ -56,7 +56,6 @@ export async function run(page) {
   assert.equal(await page.locator('#results iframe').getAttribute('sandbox'), '');
 
   // The log has the run.
-  await page.locator('.pv-panel, #versions').getByRole('button', { name: 'Versions' }).click();
   await page.getByRole('button', { name: 'Log', exact: true }).click();
   await page.locator('.pv-runs .pv-failed', { hasText: 'StandardOutput: Trace' }).waitFor();
 
