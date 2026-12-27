@@ -133,7 +133,7 @@ class PersistentHash(Constant):
             try:
                 self._set_hash(self.get_input('hash'))
             except ValueError as e:
-                raise ModuleError(self, e.message)
+                raise ModuleError(self, str(e))
 
 PersistentHash._input_ports = [
         IPort('value', PersistentHash),

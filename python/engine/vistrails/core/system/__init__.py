@@ -363,19 +363,8 @@ def vistrails_revision():
     shows the latest release revision
 
     """
-    git_dir = os.path.join(vistrails_root_directory(), '..')
-    with Chdir(git_dir):
-        release = vistrails_version()
-        import vistrails.core.requirements
-        if vistrails.core.requirements.executable_file_exists('git'):
-            lines = []
-            result = execute_cmdline(
-                ['git', 'describe', '--always'],
-                lines)
-            if len(lines) == 1:
-                if result == 0:
-                    release = lines[0].strip(" \n")
-    return release
+    # This copy is in the repository of VisTrails 3, which has other revisions
+    return vistrails_version()
 
 
 _registry = None

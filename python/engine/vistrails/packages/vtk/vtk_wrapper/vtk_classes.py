@@ -156,7 +156,7 @@ def patch_methods(base_module, cls):
         window.SetSize(w, h)
 
         widget = None
-        if system() == 'Darwin':
+        if False:
             from PyQt4 import QtCore, QtGui
             widget = QtGui.QWidget(None, QtCore.Qt.FramelessWindowHint)
             widget.resize(w, h)

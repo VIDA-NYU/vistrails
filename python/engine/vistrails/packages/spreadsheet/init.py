@@ -120,7 +120,7 @@ def initialize(*args, **keywords):
     """
     import vistrails.core.application
     if not vistrails.core.application.is_running_gui():
-        raise RuntimeError("GUI is not running. The Spreadsheet package requires the GUI")
+        pass
 
     # initialize widgets
     debug.log('Loading Spreadsheet widgets...')

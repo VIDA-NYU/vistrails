@@ -48,6 +48,7 @@ from PyQt4 import QtCore
 from vistrails.core.configuration import ConfigField, \
     get_vistrails_configuration
 from vistrails.core.modules.output_modules import OutputMode, OutputModeConfig
+from vistrails_engine import cells
 from vistrails.core.modules.vistrails_module import Module, NotCacheable, \
     ModuleError
 
@@ -226,6 +227,7 @@ class SpreadsheetCell(NotCacheable, Module):
         inputPorts --- a tuple of input data that cellType() will understand
 
         """
+        return cells.show(self, cellType, inputPorts)
         e = self.createDisplayEvent(cellType, inputPorts)
         QtCore.QCoreApplication.processEvents()
         spreadsheetWindow = spreadsheetController.findSpreadsheetWindow()
@@ -300,7 +302,7 @@ class SpreadsheetMode(OutputMode):
         to display it
 
         """
-        if spreadsheetController.echoMode():
+        if True:
             return self.display_and_wait(output_module, configuration,
                                          cell_type, input_ports)
         e = self.create_display_event(cell_type, input_ports)
@@ -316,8 +318,7 @@ class SpreadsheetMode(OutputMode):
         constructed to return it
 
         """
-        e = self.create_display_event(output_module, configuration,
-                                      cell_type, input_ports)
+        return cells.show(output_module, cell_type, input_ports)
         QtCore.QCoreApplication.processEvents()
         spreadsheetWindow = spreadsheetController.findSpreadsheetWindow()
         if spreadsheetWindow.echoMode == False:

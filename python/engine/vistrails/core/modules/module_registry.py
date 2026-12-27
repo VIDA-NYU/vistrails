@@ -40,6 +40,7 @@ from ast import literal_eval
 import collections
 import copy
 import os
+import re
 import tempfile
 import traceback
 import uuid
@@ -1514,8 +1515,28 @@ class ModuleRegistry(DBRegistry):
             if d.has_port_spec(port_name, port_type):
                 return d.get_port_spec(port_name, port_type)
 
+        found = self._other_overload(desc, port_name, port_type)
+        if found is not None:
+            return found
         # if we don't find it, raise MissingPort exception
         raise MissingPort(desc, port_name, port_type)
+
+    def _other_overload(self, desc, port_name, port_type):
+        """VTK 9 has other overloads, so `X_1` can now be `X`, and the other way around."""
+        table = '_%s_spec_table' % port_type
+        base = re.sub(r'_\d+$', '', port_name)
+        for d in self.get_module_hierarchy(desc):
+            specs = d.module.__dict__.get(table)
+            if specs is None:
+                continue
+            for name in [base] + ['%s_%d' % (base, i) for i in range(1, 9)]:
+                if name != port_name and d.has_port_spec(name, port_type):
+                    spec = copy.copy(d.get_port_spec(name, port_type))
+                    spec.name = port_name
+                    specs[port_name] = specs[name]
+                    d.add_port_spec(spec)
+                    return spec
+        return None
 
     def get_port_spec(self, package, module_name, namespace, 
                       port_name, port_type):
@@ -1527,7 +1548,7 @@ class ModuleRegistry(DBRegistry):
         for d in self.get_module_hierarchy(desc):
             if d.has_port_spec(port_name, port_type):
                 return True
-        return False
+        return self._other_overload(desc, port_name, port_type) is not None
 
     def has_port_spec(self, package, module_name, namespace,
                       port_name, port_type):

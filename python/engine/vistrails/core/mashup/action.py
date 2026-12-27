@@ -112,7 +112,7 @@ class Action(DBMashupAction):
 #        user = Action.convert_from_str(data, 'str')
 #        data = node.get('date', None)
 #        date = Action.convert_from_str(data, 'datetime')
-#        child = node.getchildren()[0]
+#        child = list(node)[0]
 #        if child.tag == 'mashup':
 #            mashup = Mashup.fromXml(child)
 #        return Action(id=id, parent_id=parent_id, mashup=mashup, user=user,

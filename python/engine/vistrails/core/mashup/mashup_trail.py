@@ -238,7 +238,7 @@ class Mashuptrail(DBMashuptrail):
 #        actions = []
 #        action_map = {}
 #        annotations = []
-#        for child in node.getchildren():
+#        for child in list(node):
 #            if child.tag == 'action':
 #                action = Action.fromXml(child)
 #                actions.append(action)

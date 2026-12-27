@@ -216,7 +216,7 @@ def apply_diff(in_fname, diff_fname, out_fname):
     tree = ET.parse(diff_fname)
     for elt in tree.getroot():
         if elt.tag == "changeCustomCode":
-            val = elt.getchildren()[0].text
+            val = list(elt)[0].text
             in_specs.custom_code = val
             continue
         code_ref = elt.get("code_ref")
@@ -245,9 +245,9 @@ def apply_diff(in_fname, diff_fname, out_fname):
                 idx = in_refs[code_ref][0]
                 del in_specs.module_specs[idx]
         elif elt.tag.startswith('add'):
-            for child in elt.getchildren():
+            for child in list(elt):
                 if child.tag == 'value':
-                    for subchild in child.getchildren():
+                    for subchild in list(child):
                         value = subchild
             if port:
                 if port_type == "input":
@@ -265,7 +265,7 @@ def apply_diff(in_fname, diff_fname, out_fname):
                 in_specs.module_specs.append(ModuleSpec.from_xml(value))
         elif elt.tag.startswith('change'):
             attr = elt.get("attr")
-            for child in elt.getchildren():
+            for child in list(elt):
                 if child.tag == 'value':
                     value = child.text
             if port:

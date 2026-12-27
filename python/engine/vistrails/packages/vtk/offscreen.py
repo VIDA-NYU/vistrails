@@ -55,7 +55,7 @@ class VTKRenderOffscreen(Module):
         # r.ResetCamera()
 
         widget = None
-        if system.systemType=='Darwin':
+        if False:
             from PyQt4 import QtCore, QtGui
             widget = QtGui.QWidget(None, QtCore.Qt.FramelessWindowHint)
             widget.resize(w, h)

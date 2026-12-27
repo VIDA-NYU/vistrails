@@ -76,7 +76,7 @@ class CSVTable(TableObject):
             raise InternalModuleError("Must set delimiter if not using sniffer")
 
         try:
-            with open(filename, 'rb') as fp:
+            with open(filename, encoding='utf-8', errors='replace', newline='') as fp:
                 if use_sniffer:
                     first_lines = ""
                     line = fp.readline()
@@ -128,14 +128,14 @@ class CSVTable(TableObject):
         numpy = get_numpy(False)
 
         if numeric and numpy is not None:
-            with open(self.filename) as fp:
+            with open(self.filename, encoding='utf-8', errors='replace') as fp:
                 result = numpy.genfromtxt(fp,
                                           dtype=numpy.float32,
                                           delimiter=self.delimiter,
                                           skip_header=self.skip_lines,
                                           usecols=[index])
         else:
-            with open(self.filename, 'rb') as fp:
+            with open(self.filename, encoding='utf-8', errors='replace', newline='') as fp:
                 for i in range(self.skip_lines):
                     line = fp.readline()
                     if not line:
@@ -165,7 +165,7 @@ class CSVTable(TableObject):
     def rows(self):
         if self._rows is not None:
             return self._rows
-        with open(self.filename, 'rb') as fp:
+        with open(self.filename, encoding='utf-8', errors='replace', newline='') as fp:
             self._rows = count_lines(fp)
         self._rows -= self.skip_lines
         return self._rows

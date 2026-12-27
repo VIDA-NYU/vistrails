@@ -92,7 +92,7 @@ class Alias(DBMashupAlias):
 #        id = Alias.convert_from_str(data, 'long')
 #        data = node.get('name', None)
 #        name = Alias.convert_from_str(data, 'str')
-#        for child in node.getchildren():
+#        for child in list(node):
 #            if child.tag == "component":
 #                component = Component.fromXml(child)
 #        alias = Alias(id,name,component)

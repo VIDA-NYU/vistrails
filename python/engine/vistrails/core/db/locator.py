@@ -592,7 +592,7 @@ class FileLocator(CoreLocator):
             return None
         type_ = node.get('type', '')
         if str(type_) == 'file':
-            for child in node.getchildren():
+            for child in list(node):
                 if child.tag == 'name':
                     filename = child.text.encode('latin-1').strip()
                     return FileLocator(filename)

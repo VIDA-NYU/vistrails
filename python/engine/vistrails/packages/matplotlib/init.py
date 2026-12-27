@@ -37,7 +37,8 @@
 
 
 import matplotlib
-matplotlib.use('Qt4Agg', warn=False)
+matplotlib.use('Agg')
+from vistrails_engine import legacy_matplotlib
 
 import vistrails.core.modules.module_registry
 import vistrails.core.db.action

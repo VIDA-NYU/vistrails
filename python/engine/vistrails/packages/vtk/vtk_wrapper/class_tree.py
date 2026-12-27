@@ -302,4 +302,4 @@ class ClassTree(object):
         def _comp(x, y):
             return cmp(x.name, y.name)
         for nodes in self.tree:
-            nodes.sort(_comp)
+            nodes.sort(key=__import__("functools").cmp_to_key(_comp))

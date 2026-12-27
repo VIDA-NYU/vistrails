@@ -149,7 +149,7 @@ class Mashup(DBMashup):
 #        alias_list = []
 #        layout = None
 #        geometry = None
-#        for child in node.getchildren():
+#        for child in list(node):
 #            if child.tag == "alias":
 #                alias = Alias.fromXml(child)
 #                alias_list.append(alias)

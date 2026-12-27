@@ -644,7 +644,7 @@ class VistrailController(object):
                             x=x, 
                             y=y,
                             )
-        if internal_version > -1:
+        if int(internal_version) > -1:
             # only get the current namespace if this is a local subworkflow
             if descriptor.identifier == abstraction_pkg:
                 namespace = get_cur_abs_namespace(descriptor.module.vistrail)

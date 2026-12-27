@@ -273,7 +273,7 @@ class StringsToDates(Module):
         try:
             result = self.convert(strings, fmt, tz)
         except ValueError as e:
-            raise ModuleError(self, e.message)
+            raise ModuleError(self, str(e))
         self.set_output('dates', result)
 
 
@@ -371,7 +371,7 @@ class StringsToMatplotlib(Module):
         try:
             result = self.convert(strings, fmt, tz)
         except ValueError as e:
-            raise ModuleError(self, e.message)
+            raise ModuleError(self, str(e))
         self.set_output('dates', result)
 
 

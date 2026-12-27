@@ -74,7 +74,7 @@ def execute_cmdline(lst, output):
                                stdin=subprocess.PIPE,
                                stdout=subprocess.PIPE,
                                stderr=subprocess.STDOUT,
-                               close_fds=True)
+                               text=True, close_fds=True)
     result = process.wait()
     output.extend(process.stdout.readlines())
     return result
@@ -97,7 +97,7 @@ def execute_piped_cmdlines(cmd_list_list):
                                    stdin=stdin,
                                    stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE,
-                                   close_fds=True)
+                                   text=True, close_fds=True)
         stdin = process.stdout
     (output, errs) = process.communicate()
     result = process.returncode

@@ -46,6 +46,7 @@ from vistrails.core.modules.config import ConstantWidgetConfig, \
     QueryWidgetConfig, ParamExpWidgetConfig, ModuleSettings, IPort, OPort, \
     CIPort
 import vistrails.core.system
+from vistrails_engine.compat import python3
 from vistrails.core.utils import InstanceObject
 from vistrails.core import debug
 
@@ -1041,7 +1042,7 @@ class CodeRunnerMixin(object):
         if 'source' in locals_:
             del locals_['source']
         # Python 2.6 needs code to end with newline
-        exec(code_str + '\n', locals_, locals_)
+        exec(python3(code_str), locals_, locals_)
         if use_output:
             for k in self.output_ports_order:
                 if locals_.get(k) is not None:

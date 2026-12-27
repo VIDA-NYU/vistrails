@@ -153,7 +153,7 @@ class PortSpec(object):
             obj = cls()
 
         child_elts = {}
-        for child in elt.getchildren():
+        for child in list(elt):
             # if child.tag not in obj.attrs:
             #     raise RuntimeError('Cannot deal with tag "%s"' % child.tag)
             if child.tag not in child_elts:
@@ -404,7 +404,7 @@ class ModuleSpec(object):
         docstring = ""
         input_port_specs = []
         output_port_specs = []
-        for child in elt.getchildren():
+        for child in list(elt):
             if child.tag == klass.InputSpecType.xml_name:
                 input_port_specs.append(klass.InputSpecType.from_xml(child))
             elif child.tag == klass.OutputSpecType.xml_name:

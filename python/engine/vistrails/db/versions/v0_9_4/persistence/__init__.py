@@ -36,7 +36,6 @@
 
 
 from .xml.auto_gen import XMLDAOListBase
-from sql.auto_gen import SQLDAOListBase
 from vistrails.core.system import get_elementtree_library
 
 from vistrails.db import VistrailsDBException
@@ -50,7 +49,6 @@ ElementTree = get_elementtree_library()
 class DAOList(dict):
     def __init__(self):
         self['xml'] = XMLDAOListBase()
-        self['sql'] = SQLDAOListBase()
 
     def parse_xml_file(self, filename):
         return ElementTree.parse(filename)

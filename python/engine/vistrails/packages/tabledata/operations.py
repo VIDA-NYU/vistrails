@@ -46,12 +46,8 @@ from .common import get_numpy, TableObject, Table, \
 
 
 def utf8(obj):
-    if isinstance(obj, bytes):
-        return obj
-    elif isinstance(obj, str):
-        return obj.encode('utf-8')
-    else:
-        return bytes(obj)
+    """Text for comparing and joining. In Python 2, these were bytes."""
+    return obj.decode("utf-8", "replace") if isinstance(obj, bytes) else str(obj)
 
 
 class JoinedTables(TableObject):
@@ -181,7 +177,7 @@ class JoinTables(Table):
                         name=self.force_get_input(col_name_port, None),
                         index=self.force_get_input(col_idx_port, None))
             except ValueError as e:
-                raise ModuleError(self, e.message)
+                raise ModuleError(self, str(e))
 
             return col_idx
 
@@ -231,7 +227,7 @@ class ProjectTable(Table):
                     names=self.force_get_input('column_names', None),
                     indexes=self.force_get_input('column_indexes', None))
         except ValueError as e:
-            raise ModuleError(self, e.message)
+            raise ModuleError(self, str(e))
         if self.has_input('new_column_names'):
             column_names = self.get_input('new_column_names')
             if len(column_names) != len(indexes):

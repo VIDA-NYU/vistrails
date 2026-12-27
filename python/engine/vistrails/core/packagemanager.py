@@ -200,7 +200,7 @@ class PackageManager(object):
                 self.add_package(abs_pkg.name, prefix=abs_pkg.prefix)
 
     def _import_override(self,
-                         name, globals={}, locals={}, fromlist=[], level=-1):
+                         name, globals={}, locals={}, fromlist=[], level=0):
         """Overridden __import__ function.
 
         This replaces the builtin __import__ function globally so that we can

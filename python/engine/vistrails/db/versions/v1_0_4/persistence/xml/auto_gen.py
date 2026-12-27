@@ -67,7 +67,7 @@ class DBOpmWasGeneratedByXMLDAOBase(XMLDAO):
         opm_times = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -156,7 +156,7 @@ class DBConfigKeyXMLDAOBase(XMLDAO):
         value = None
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -239,7 +239,7 @@ class DBMashupAliasXMLDAOBase(XMLDAO):
         component = None
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -312,7 +312,7 @@ class DBGroupXMLDAOBase(XMLDAO):
         controlParameters = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -416,7 +416,7 @@ class DBOpmWasControlledByXMLDAOBase(XMLDAO):
         ends = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -522,7 +522,7 @@ class DBAddXMLDAOBase(XMLDAO):
         data = None
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -657,7 +657,7 @@ class DBProvGenerationXMLDAOBase(XMLDAO):
         prov_role = None
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -727,7 +727,7 @@ class DBOpmUsedXMLDAOBase(XMLDAO):
         opm_times = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -887,7 +887,7 @@ class DBVtConnectionXMLDAOBase(XMLDAO):
         vt_dest_signature = None
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -983,7 +983,7 @@ class DBOpmAccountXMLDAOBase(XMLDAO):
         value = None
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -1058,7 +1058,7 @@ class DBGroupExecXMLDAOBase(XMLDAO):
         item_execs = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -1250,7 +1250,7 @@ class DBVistrailXMLDAOBase(XMLDAO):
         actionAnnotations = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -1361,7 +1361,7 @@ class DBOpmArtifactValueXMLDAOBase(XMLDAO):
         value = None
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -1455,7 +1455,7 @@ class DBStartupXMLDAOBase(XMLDAO):
         disabled_packages = None
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -1544,7 +1544,7 @@ class DBModuleXMLDAOBase(XMLDAO):
         portSpecs = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -1696,7 +1696,7 @@ class DBOpmAgentsXMLDAOBase(XMLDAO):
         agents = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -1745,7 +1745,7 @@ class DBOpmDependenciesXMLDAOBase(XMLDAO):
         dependencys = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -1828,7 +1828,7 @@ class DBPEFunctionXMLDAOBase(XMLDAO):
         parameters = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -1901,7 +1901,7 @@ class DBWorkflowXMLDAOBase(XMLDAO):
         modules = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -2018,7 +2018,7 @@ class DBMashupActionXMLDAOBase(XMLDAO):
         mashup = None
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -2077,7 +2077,7 @@ class DBConfigurationXMLDAOBase(XMLDAO):
         config_keys = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -2140,7 +2140,7 @@ class DBChangeXMLDAOBase(XMLDAO):
         data = None
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -2291,7 +2291,7 @@ class DBPackageXMLDAOBase(XMLDAO):
         module_descriptors = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -2364,7 +2364,7 @@ class DBLoopExecXMLDAOBase(XMLDAO):
         loop_iterations = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -2425,7 +2425,7 @@ class DBConnectionXMLDAOBase(XMLDAO):
         ports = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -2524,7 +2524,7 @@ class DBActionXMLDAOBase(XMLDAO):
         operations = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -2610,7 +2610,7 @@ class DBStartupPackageXMLDAOBase(XMLDAO):
         configuration = None
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -2763,7 +2763,7 @@ class DBOpmAccountsXMLDAOBase(XMLDAO):
         opm_overlapss = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -2872,7 +2872,7 @@ class DBPortSpecXMLDAOBase(XMLDAO):
         portSpecItems = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -2939,7 +2939,7 @@ class DBEnabledPackagesXMLDAOBase(XMLDAO):
         packages = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -2993,7 +2993,7 @@ class DBOpmArtifactXMLDAOBase(XMLDAO):
         accounts = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -3065,7 +3065,7 @@ class DBLogXMLDAOBase(XMLDAO):
         workflow_execs = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -3138,7 +3138,7 @@ class DBLoopIterationXMLDAOBase(XMLDAO):
         item_execs = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -3246,7 +3246,7 @@ class DBOpmArtifactsXMLDAOBase(XMLDAO):
         artifacts = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -3372,7 +3372,7 @@ class DBWorkflowExecXMLDAOBase(XMLDAO):
         item_execs = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -3526,7 +3526,7 @@ class DBFunctionXMLDAOBase(XMLDAO):
         parameters = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -3648,7 +3648,7 @@ class DBProvActivityXMLDAOBase(XMLDAO):
         is_part_of = None
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -3767,7 +3767,7 @@ class DBProvUsageXMLDAOBase(XMLDAO):
         prov_role = None
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -3870,7 +3870,7 @@ class DBOpmGraphXMLDAOBase(XMLDAO):
         dependencies = None
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -3992,7 +3992,7 @@ class DBOpmWasDerivedFromXMLDAOBase(XMLDAO):
         opm_times = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -4257,7 +4257,7 @@ class DBOpmOverlapsXMLDAOBase(XMLDAO):
         opm_account_ids = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -4310,7 +4310,7 @@ class DBOpmWasTriggeredByXMLDAOBase(XMLDAO):
         opm_times = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -4411,7 +4411,7 @@ class DBModuleDescriptorXMLDAOBase(XMLDAO):
         portSpecs = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -4552,7 +4552,7 @@ class DBProvDocumentXMLDAOBase(XMLDAO):
         prov_associations = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -4655,7 +4655,7 @@ class DBOpmProcessesXMLDAOBase(XMLDAO):
         processs = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -4915,7 +4915,7 @@ class DBMashupXMLDAOBase(XMLDAO):
         geometry = None
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -5086,7 +5086,7 @@ class DBOtherXMLDAOBase(XMLDAO):
         value = None
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -5192,7 +5192,7 @@ class DBAbstractionXMLDAOBase(XMLDAO):
         controlParameters = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -5294,7 +5294,7 @@ class DBProvAgentXMLDAOBase(XMLDAO):
         vt_machine_ram = None
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -5404,7 +5404,7 @@ class DBMashuptrailXMLDAOBase(XMLDAO):
         actionAnnotations = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -5487,7 +5487,7 @@ class DBRegistryXMLDAOBase(XMLDAO):
         packages = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -5549,7 +5549,7 @@ class DBOpmAgentXMLDAOBase(XMLDAO):
         accounts = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -5625,7 +5625,7 @@ class DBProvEntityXMLDAOBase(XMLDAO):
         is_part_of = None
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -5864,7 +5864,7 @@ class DBParameterExplorationXMLDAOBase(XMLDAO):
         functions = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -5987,7 +5987,7 @@ class DBOpmProcessXMLDAOBase(XMLDAO):
         accounts = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -6049,7 +6049,7 @@ class DBDisabledPackagesXMLDAOBase(XMLDAO):
         packages = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -6119,7 +6119,7 @@ class DBModuleExecXMLDAOBase(XMLDAO):
         loop_execs = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -6200,7 +6200,7 @@ class DBProvAssociationXMLDAOBase(XMLDAO):
         prov_role = None
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:
@@ -6275,7 +6275,7 @@ class DBOpmProcessValueXMLDAOBase(XMLDAO):
         value = None
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag[0] == "{":
                 child_tag = child.tag.split("}")[1]
             else:

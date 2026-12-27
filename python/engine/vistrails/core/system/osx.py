@@ -135,15 +135,15 @@ class OSXSystemProfiler(object):
             return datetime.datetime(
                 *time_strptime(self._content(node), '%Y-%m-%dT%H:%M:%SZ')[:5])
         elif node.tag == 'array':
-            return [self._convert_value_node(n) for n in node.getchildren()]
+            return [self._convert_value_node(n) for n in list(node)]
         elif node.tag == 'dict':
             return dict([(self._content(n), self._convert_value_node(m))
-                for n, m in group(node.getchildren(), 2)])
+                for n, m in group(list(node), 2)])
         else:
             raise ValueError(node.tag)
 
     def __getitem__(self, key):
-        nodes = self.document.getiterator('dict')
+        nodes = self.document.iter('dict')
         results = []
         for node in nodes:
             for child in node:

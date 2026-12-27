@@ -48,6 +48,12 @@ from .spreadsheet_window import SpreadsheetWindow
 
 spreadsheetWindow = None
 
+class _NoWindow(object):
+    def cleanup(self):
+        self.file_pool.cleanup()
+    def deleteLater(self):
+        pass
+
 class SpreadsheetController(object):
     """
     SpreadsheetController will act like an event dispatcher to
@@ -63,6 +69,15 @@ class SpreadsheetController(object):
         pass
 
     def findSpreadsheetWindow(self, show=True, create=True):
+        # There is no window, but the code of some workflows uses its temporary files
+        global spreadsheetWindow
+        if spreadsheetWindow is None:
+            from vistrails.core.modules.module_utils import FilePool
+            spreadsheetWindow = _NoWindow()
+            spreadsheetWindow.file_pool = FilePool()
+        return spreadsheetWindow
+
+    def _find_real_window(self, show=True, create=True):
         """ findSpreadsheetWindow() -> QWidget
         Looking for the spreadsheet window
 

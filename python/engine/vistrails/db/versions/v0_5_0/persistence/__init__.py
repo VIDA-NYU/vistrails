@@ -37,13 +37,12 @@
 
 
 from .xml.auto_gen import XMLDAOListBase
-from sql.auto_gen import SQLDAOListBase
-from . import xml.io
+from . import xml
+from .xml import io
 
 class DAOList(dict):
     def __init__(self):
         self['xml'] = XMLDAOListBase()
-        self['sql'] = SQLDAOListBase()
 
     def open_from_xml(self, filename, vtType, tree=None):
         return xml.io.open_from_xml(filename, vtType, self['xml'])

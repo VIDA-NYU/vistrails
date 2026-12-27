@@ -122,7 +122,9 @@ disallowed_classes = set(
         'QImage',
         'vtkPLOT3DReader',
         # For VTK 6.2
-        'QuantileDefinitionType'
+        'QuantileDefinitionType',
+        'vtkIOSSReader', 'vtkIOSSCellGridReader', 'vtkVRRenderWindowInteractor',
+        'vtkWebXRRenderWindowInteractor',
     ])
 
 disallowed_modules = set(
@@ -139,7 +141,7 @@ def create_module(base_cls_name, node):
     specification from node.
 
     """
-    if node.name in disallowed_modules: return []
+    if node.name in disallowed_modules or node.name.startswith(('vtkOpenGL', 'vtkWebGPU', 'vtkVR', 'vtkOpenVR', 'vtkOpenXR', 'vtkWebXR', 'vtkMPI', 'vtkIOSS', 'vtkQt')) and node.name != 'vtkOpenGLVolumeTextureMapper3D': return []
     if node.name == 'int': return [] #enum
     def obsolete_class_list():
         lst = []
@@ -172,7 +174,7 @@ def create_module(base_cls_name, node):
         return False
 
     try:
-        node.klass.__doc__.decode('latin-1')
+        node.klass.__doc__
     except UnicodeDecodeError:
         print("ERROR decoding docstring", node.name)
         raise
@@ -190,7 +192,7 @@ def create_module(base_cls_name, node):
     methods_last = hasattr(node.klass, 'SetRenderWindow')
 
     module_spec = ClassSpec(node.name, base_cls_name, node.name,
-                            node.klass.__doc__.decode('latin-1'), callback,
+                            node.klass.__doc__, callback,
                             tempfile, cacheable, input_ports, output_ports,
                             compute='Update', cleanup='_cleanup',
                             methods_last=methods_last, abstract=is_abstract())
@@ -923,6 +925,12 @@ def parse(filename="vtk_raw.xml"):
                     continue
                 specs_list.extend(create_module("vtkObjectBase", child))
 
+    known = {spec.module_name for spec in specs_list} | {'TransferFunction'}
+    def is_known(t):
+        return all(map(is_known, t)) if isinstance(t, (list, tuple)) else t.startswith('basic:') or t in known
+    for spec in specs_list:
+        spec.input_port_specs = [q for q in spec.input_port_specs if is_known(q.port_type)]
+        spec.output_port_specs = [q for q in spec.output_port_specs if is_known(q.port_type)]
     specs = SpecList(specs_list)
     specs.write_to_xml(filename)
 

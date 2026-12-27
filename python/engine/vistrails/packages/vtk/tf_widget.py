@@ -189,10 +189,12 @@ class TransferFunction(object):
             #it was serialized using pickle
             class FixUnpickler(pickle.Unpickler):
                 def find_class(self, module, name):
+                    if module == '__builtin__':
+                        module = 'builtins'
                     if module == 'packages.vtk.tf_widget':
                         module = 'vistrails.packages.vtk.tf_widget'
                     return pickle.Unpickler.find_class(self, module, name)
-            tf = FixUnpickler(io.StringIO(strNode.decode('hex'))).load()
+            tf = FixUnpickler(io.BytesIO(bytes.fromhex(strNode))).load()
             tf._pts.sort()
             return tf
         
@@ -202,11 +204,11 @@ class TransferFunction(object):
         tf = TransferFunction()
         tf._min_range = float(node.get('min_range', "0.0")) 
         tf._max_range = float(node.get('max_range', "1.0"))
-        for ptNode in node.getchildren():
+        for ptNode in list(node):
             if ptNode.tag == 'point':
                 scalar = float(ptNode.get('scalar','-1.0'))
                 opacity = float(ptNode.get('opacity', '1.0'))
-                for colorNode in ptNode.getchildren():
+                for colorNode in list(ptNode):
                     if colorNode.tag == 'color':
                         color = (float(colorNode.get('R','0.0')),
                                  float(colorNode.get('G','0.0')),

@@ -154,7 +154,7 @@ class TableCellWidget(QCellWidget):
     def dumpToFile(self, filename):
         ext = os.path.splitext(filename)[1].lower()
         if ext in ('.html', '.htm'):
-            with open(filename, 'wb') as fp:
+            with open(filename, 'w', encoding='utf-8', newline='') as fp:
                 fp.write(self.write_html())
         else:
             super(TableCellWidget, self).dumpToFile(filename)

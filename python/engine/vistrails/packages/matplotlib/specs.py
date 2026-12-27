@@ -140,7 +140,7 @@ class ModuleSpec(object):
         docstring = ""
         port_specs = []
         output_port_specs = []
-        for child in elt.getchildren():
+        for child in list(elt):
             if child.tag == "inputPortSpec":
                 port_specs.append(InputPortSpec.from_xml(child))
             elif child.tag == "outputPortSpec":
@@ -266,7 +266,7 @@ class PortSpec(object):
             obj.arg = arg
 
         child_elts = {}
-        for child in elt.getchildren():
+        for child in list(elt):
             if child.tag not in child_elts:
                 child_elts[child.tag] = []
             child_elts[child.tag].append(child)
@@ -538,7 +538,7 @@ class OutputPortSpec(PortSpec):
 #                     pass
 #         compute_parent = elt.get("compute_parent", "")
 #         docstring = ""
-#         for child in elt.getchildren():
+#         for child in list(elt):
 #             if child.tag == "docstring" and child.text:
 #                 docstring = child.text
 #         return cls(arg, name, compute_name, output_type, docstring,
@@ -652,7 +652,7 @@ class OutputPortSpec(PortSpec):
 #         translations = None
 #         docstring = ""
 #         alternate_specs = []
-#         for child in elt.getchildren():
+#         for child in list(elt):
 #             if child.tag == "entry_types":
 #                 entry_types = eval(child.text)
 #             elif child.tag == "values":
@@ -681,7 +681,7 @@ class OutputPortSpec(PortSpec):
 #             #         defaults = []
 #             #         translations = []
 #             #     entry_types.append(child.get("type", None))
-#             #     for subchild in child.getchildren():
+#             #     for subchild in list(child):
 #             #         if subchild.tag == "values":
 #             #             values.append(eval(subchild.text))
 #             #         elif subchild.tag == "translation":

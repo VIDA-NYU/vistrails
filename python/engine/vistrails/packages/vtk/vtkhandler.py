@@ -40,6 +40,7 @@ from vistrails.core.modules.vistrails_module import Module, NotCacheable
 from vistrails.gui.modules.source_configure import SourceConfigurationWidget
 from vistrails.gui.modules.python_source_configure import PythonEditor
 import urllib.request, urllib.parse, urllib.error
+from vistrails_engine.compat import python3
 
 ################################################################################
 class HandlerConfigurationWidget(SourceConfigurationWidget):
@@ -169,10 +170,10 @@ class vtkInteractionHandler(NotCacheable, Module):
             for e in vtkInteractionHandler.vtkEvents:
                 f = e[0].lower() + e[1:]
                 f = f.replace('Event', 'Handler')
-                source += ('\nif locals().has_key("%s"):\n' % f +
+                source += ('\nif "%s" in locals():\n' % f +
                            '\tobserver.AddObserver("%s", ' % e +
                            'self.eventHandler)\n')
-            exec(source)
+            exec(python3(source))
             if hasattr(self.observer.vtkInstance, 'PlaceWidget'):
                 self.observer.vtkInstance.PlaceWidget()
         self.set_output('Instance', self)
@@ -188,7 +189,7 @@ class vtkInteractionHandler(NotCacheable, Module):
             f = f.replace('Event', 'Handler')
             myGlobals = globals()
             myGlobals.update({'self':self})
-            exec((source + ('\nif locals().has_key("%s"):\n' % f)+
+            exec(python3(source + ('\nif "%s" in locals():\n' % f)+
                  ('\t%s(obj, self.shareddata)' % f)), myGlobals, locals())
 
     def clear(self):

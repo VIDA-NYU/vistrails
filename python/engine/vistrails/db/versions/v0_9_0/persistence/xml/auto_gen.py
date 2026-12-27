@@ -118,7 +118,7 @@ class DBModuleXMLDAOBase(XMLDAO):
         portSpecs = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag == 'location':
                 _data = self.getDao('location').fromXML(child)
                 location = _data
@@ -289,7 +289,7 @@ class DBLogXMLDAOBase(XMLDAO):
         machines = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag == 'workflowExec':
                 _data = self.getDao('workflow_exec').fromXML(child)
                 workflow_execs.append(_data)
@@ -408,7 +408,7 @@ class DBAddXMLDAOBase(XMLDAO):
         data = None
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag == 'module':
                 _data = self.getDao('module').fromXML(child)
                 data = _data
@@ -521,7 +521,7 @@ class DBOtherXMLDAOBase(XMLDAO):
         value = None
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag == 'value':
                 _data = self.convertFromStr(child.text,'')
                 value = _data
@@ -622,7 +622,7 @@ class DBWorkflowExecXMLDAOBase(XMLDAO):
         module_execs = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag == 'moduleExec':
                 _data = self.getDao('module_exec').fromXML(child)
                 module_execs.append(_data)
@@ -692,7 +692,7 @@ class DBFunctionXMLDAOBase(XMLDAO):
         parameters = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag == 'parameter':
                 _data = self.getDao('parameter').fromXML(child)
                 parameters.append(_data)
@@ -747,7 +747,7 @@ class DBAbstractionXMLDAOBase(XMLDAO):
         tags = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag == 'action':
                 _data = self.getDao('action').fromXML(child)
                 actions.append(_data)
@@ -815,7 +815,7 @@ class DBWorkflowXMLDAOBase(XMLDAO):
         modules = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag == 'connection':
                 _data = self.getDao('connection').fromXML(child)
                 connections.append(_data)
@@ -918,7 +918,7 @@ class DBAbstractionRefXMLDAOBase(XMLDAO):
         annotations = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag == 'location':
                 _data = self.getDao('location').fromXML(child)
                 location = _data
@@ -1037,7 +1037,7 @@ class DBChangeXMLDAOBase(XMLDAO):
         data = None
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag == 'module':
                 _data = self.getDao('module').fromXML(child)
                 data = _data
@@ -1199,7 +1199,7 @@ class DBConnectionXMLDAOBase(XMLDAO):
         ports = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag == 'port':
                 _data = self.getDao('port').fromXML(child)
                 ports.append(_data)
@@ -1258,7 +1258,7 @@ class DBActionXMLDAOBase(XMLDAO):
         operations = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag == 'annotation':
                 _data = self.getDao('annotation').fromXML(child)
                 annotations.append(_data)
@@ -1394,7 +1394,7 @@ class DBVistrailXMLDAOBase(XMLDAO):
         abstractions = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag == 'action':
                 _data = self.getDao('action').fromXML(child)
                 actions.append(_data)
@@ -1486,7 +1486,7 @@ class DBModuleExecXMLDAOBase(XMLDAO):
         annotations = []
         
         # read children
-        for child in node.getchildren():
+        for child in list(node):
             if child.tag == 'annotation':
                 _data = self.getDao('annotation').fromXML(child)
                 annotations.append(_data)

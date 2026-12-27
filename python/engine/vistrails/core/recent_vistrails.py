@@ -55,7 +55,7 @@ class RecentVistrailList(object):
         if root.tag != 'recentVistrails':
             return None
         vtlist = RecentVistrailList()
-        for node in root.getchildren():
+        for node in list(root):
             loc = FileLocator.from_xml(node)
             if loc is None:
                 loc = DBLocator.from_xml(node, include_name=True)

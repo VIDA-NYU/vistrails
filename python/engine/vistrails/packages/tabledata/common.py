@@ -167,7 +167,7 @@ def choose_column(nb_columns, column_names=None, name=None, index=None):
     """
     if name is not None:
         if isinstance(name, str):
-            name = name.encode('utf-8')
+            name = str(name)
         if column_names is None:
             raise ValueError("Unable to get column by name: table doesn't "
                              "have column names")
@@ -206,7 +206,7 @@ def choose_columns(nb_columns, column_names=None, names=None, indexes=None):
         result = []
         for name in names:
             if isinstance(name, str):
-                name = name.encode('utf-8')
+                name = str(name)
             try:
                 idx = column_names.index(name)
             except ValueError:
@@ -260,7 +260,7 @@ class ExtractColumn(Module):
                     column_idx,
                     self.get_input('numeric', allow_default=True)))
         except ValueError as e:
-            raise ModuleError(self, e.message)
+            raise ModuleError(self, str(e))
 
 
 class BuildTable(Module):
@@ -381,7 +381,7 @@ class TableToFileMode(FileMode, HtmlRendererMixin):
 
     def write_html(self, table, configuration):
         filename = self.get_filename(configuration, suffix='.html')
-        with open(filename, 'wb') as fp:
+        with open(filename, 'w', encoding='utf-8', newline='') as fp:
             fp.write(self.make_html(table))
 
     def write_csv(self, table, configuration):

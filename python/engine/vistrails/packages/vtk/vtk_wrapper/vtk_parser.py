@@ -50,12 +50,46 @@ type information, and organizes them.
 
 
 
+import ast
 import re
 
 # Local imports (these are relative imports for a good reason).
 from . import class_tree
 from . import vtk_module as vtk
 
+
+_VTK9_TYPES = {'str': 'string', 'unicode': 'string', 'bool': 'bool', 'int': 'int', 'float': 'float'}
+
+def _vtk9_type(node):
+    """The type of an annotation, as VTK 5 wrote it."""
+    if isinstance(node, ast.Tuple):
+        parts = [_vtk9_type(x) for x in node.elts]
+        return 'tuple' if None in parts else tuple(parts)
+    if isinstance(node, ast.List):
+        parts = [_vtk9_type(x) for x in node.elts]
+        return 'tuple' if None in parts else parts
+    if isinstance(node, ast.Name):
+        return _VTK9_TYPES.get(node.id, node.id if node.id.startswith('vtk') else 'tuple')
+    if isinstance(node, ast.Attribute):
+        return 'int'  # an enumeration
+    if isinstance(node, ast.Constant) and node.value is None:
+        return None
+    if isinstance(node, ast.Constant) and node.value is Ellipsis:
+        return None
+    return 'tuple'
+
+def vtk9_signatures(name, doc):
+    found = []
+    for line in doc.split('\n\n')[0].replace('\n    ', ' ').split('\n'):
+        if not line.startswith(name + '('):
+            continue
+        try:
+            made = ast.parse('def ' + line + ': pass').body[0]
+        except SyntaxError:
+            continue
+        args = tuple(_vtk9_type(a.annotation) for a in made.args.args if a.arg != 'self')
+        found.append(([_vtk9_type(made.returns)], args or None))
+    return found
 
 class VTKMethodParser:
     """This class provides useful methods for parsing methods of a VTK
@@ -343,11 +377,11 @@ class VTKMethodParser:
           A VTK method object.
 
         """
-        # Remove all the C++ function signatures.
         doc = method.__doc__
         if not doc:
-            print("Ignoring method %r, no __doc__" % method)
             return []
+        if not doc.startswith('V.'):
+            return vtk9_signatures(method.__name__, doc)
         doc = doc[:doc.find('\n\n')]
         sig = []
         c_sig = [] # The C++ signature
@@ -599,7 +633,7 @@ class VTKMethodParser:
                     for x in values[:]:
                         try:
                             getattr(obj, 'Set%sTo%s'%(key, x[0]))()
-                        except TypeError:
+                        except (TypeError, ValueError):
                             # vtkRenderedGraphRepresentation has some of
                             # its SetIvarToState methods that have
                             # non-standard arguments, this throws off
@@ -678,7 +712,7 @@ class VTKMethodParser:
                     else:
                         try:
                             default = getattr(obj, 'Get%s'%key)()
-                        except TypeError:
+                        except (TypeError, ValueError):
                             default = None
                     if value:
                         low = getattr(obj, 'Get%sMinValue'%key)()

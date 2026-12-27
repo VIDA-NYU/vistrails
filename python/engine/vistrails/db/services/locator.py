@@ -588,7 +588,7 @@ class XMLFileLocator(SaveTemporariesMixin, BaseLocator):
         data = node.get('type', '')
         type = str(data)
         if type == 'file':
-            for child in node.getchildren():
+            for child in list(node):
                 if child.tag == 'name':
                     filename = child.text.encode('latin-1').strip()
                     return XMLFileLocator(filename)
@@ -689,7 +689,7 @@ class ZIPFileLocator(XMLFileLocator):
         data = node.get('type', '')
         type = str(data)
         if type == 'file':
-            for child in node.getchildren():
+            for child in list(node):
                 if child.tag == 'name':
                     filename = child.text.encode('latin-1').strip()
                     return ZIPFileLocator(filename)
@@ -1025,7 +1025,7 @@ class DBLocator(BaseLocator):
             passwd = ""
             name = None
             if include_name:
-                for child in node.getchildren():
+                for child in list(node):
                     if child.tag == 'name':
                         name = str(child.text).strip(" \n\t")
             return DBLocator(host, port, database,

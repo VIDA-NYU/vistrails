@@ -257,7 +257,7 @@ class HTTPDownloader(Downloader):
             pass
         else:
             with open(self.local_filename + '.etag', 'w') as etag_file:
-                etag = etag_file.write(etag)
+                etag = etag_file.write(etag or '')
 
 
 class SSHDownloader(object):

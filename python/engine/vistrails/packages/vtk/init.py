@@ -40,6 +40,7 @@ import re
 import os.path
 
 import vtk
+from vistrails_engine import legacy_vtk
 
 from distutils.version import LooseVersion
 from vistrails.core.configuration import ConfigField
@@ -87,7 +88,7 @@ def render_to_image(output_filename, vtk_format, renderer, w, h):
     # FIXME think this may be fixed in VTK6 so we don't have this
     # dependency...
     widget = None
-    if systemType=='Darwin':
+    if False:
         from PyQt4 import QtCore, QtGui
         widget = QtGui.QWidget(None, QtCore.Qt.FramelessWindowHint)
         widget.resize(w, h)
@@ -295,7 +296,7 @@ def build_remap(module_name=None):
                 old_sigstring = \
                     reg.expand_port_spec_string(old_function.sigstring,
                                                 basic_pkg)
-                if port_spec.sigstring == old_sigstring:
+                if port_spec and port_spec.sigstring == old_sigstring:
                     new_function = build_function(old_function, port_name,
                                                   new_module)
                     new_module.add_function(new_function)
@@ -333,7 +334,7 @@ def build_remap(module_name=None):
             for i in range(1, port_num):
                 port_name = "%s_%d" % (port_prefix, i)
                 port_spec = get_port_spec(modules[idx], port_name)
-                if port_spec.sigstring == port.signature:
+                if port_spec and port_spec.sigstring == port.signature:
                     ports[idx] = port_name
                     new_conn = create_new_connection(_get_controller(),
                                                      modules[0],
@@ -407,7 +408,7 @@ def build_remap(module_name=None):
     def file_func(name):
         def remap(old_func, new_module):
             controller = _get_controller()
-            value = PathObject(old_func.params[0].strValue)
+            value = old_func.params[0].strValue
             new_function = create_function(new_module, name, [value])
             return [('add', new_function, 'module', new_module.id)]
         return remap
