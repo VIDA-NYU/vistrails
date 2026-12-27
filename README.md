@@ -213,8 +213,6 @@ same work, but people who explore data hardly ever repeat anything. So VisTrails
 versions in a tree. Version 1.0 came out in 2007, and the last release, 2.2.4, in 2016. It was used for climate data, habitats
 and quantum physics, among others, and has not been maintained since 2018.
 
-[A short history of VisTrails](https://ctsilva.github.io/vistrails-js/history.html) has more, with the people, papers and sources.
-
 ## Compared with VisTrails
 
 - A pipeline is a specification, the engine always gets all of it, and results are found by signature, as there.
