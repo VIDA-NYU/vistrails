@@ -175,14 +175,18 @@ export async function run(page) {
 
   // Code has a pane below the canvas. It runs with Ctrl+Enter, or when someone leaves it, and not for every key.
   await page.locator('.vt-items button', { hasText: 'Script' }).click();
-  await page.locator('.vt-inspector label', { hasText: /^in/ }).first().locator('select').selectOption('flights.out');
+  await page
+    .locator('.vt-inspector label', { hasText: /^first/ })
+    .first()
+    .locator('select')
+    .selectOption('flights.out');
   const pane = page.locator('.vt-code-pane');
   const problem = pane.locator('.vt-code-problem');
   assert.ok(await pane.isHidden());
   await page.locator('.vt-inspector button', { hasText: 'Edit code' }).click();
   const code = pane.locator('.cm-content');
   const state = pane.locator('.vt-code-state');
-  assert.match(await code.innerText(), /input\.rows\.slice/);
+  assert.match(await code.innerText(), /first\.rows\.slice/);
   await code.fill('() => 5');
   await state.filter({ hasText: 'Not run yet' }).waitFor();
   assert.ok(await problem.isHidden());
@@ -215,7 +219,7 @@ export async function run(page) {
   const run = (code) =>
     page.evaluate(async (code) => {
       const { runInSandbox } = await import('/examples/visflow/sandbox.js');
-      return runInSandbox(code, [1, 2]).catch(({ message }) => message);
+      return runInSandbox(code, [[1, 2]]).catch(({ message }) => message);
     }, code);
   assert.deepEqual(await run('(input) => input.map((n) => 2 * n)'), [2, 4]);
   assert.deepEqual(await run('() => [typeof document, typeof parent, self.origin]'), [

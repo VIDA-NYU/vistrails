@@ -5,11 +5,11 @@
 import { defineModule } from '@vistrails/dataflow';
 import { createTable, subset, wholeTable } from './subset.mjs';
 
-const EXAMPLE = `// input has columns, and rows with their values.
-// With a second input, it is a list of both.
-(input) => ({
-  columns: input.columns,
-  rows: input.rows.slice(0, 10),
+const EXAMPLE = `// Each table has columns, and rows with their values.
+// Without a second table, second is undefined.
+(first, second) => ({
+  columns: first.columns,
+  rows: first.rows.slice(0, 10),
 })`;
 
 const plain = ({ table: { names, columns }, rows }) => ({
@@ -17,22 +17,23 @@ const plain = ({ table: { names, columns }, rows }) => ({
   rows: Array.from(rows, (row) => names.map((name) => columns[name][row])),
 });
 
-/** @param run - Runs code that nobody has checked: `(code, input) => output`. */
+/** @param run - Runs code that nobody has checked: `(code, inputs) => output`, with the inputs as a list. */
 export const createScript = (run) =>
   defineModule({
     name: 'visflow.script',
+    version: 2,
     title: 'Script',
     description:
       'Makes a table with a function in JavaScript. It cannot reach the page or the network. What it made cannot be traced to single rows.',
     category: 'New tables',
     icon: 'M8 8l-4 4 4 4M16 8l4 4-4 4M13 6l-2 12',
     tags: 'code editor javascript function',
-    inputs: { in: subset, in2: { type: subset, isOptional: true } },
+    inputs: { first: subset, second: { type: subset, isOptional: true } },
     outputs: { out: subset },
     defaults: { code: EXAMPLE },
     parameters: { code: { kind: 'code' } },
-    async run({ in: first, in2: second }, { code }) {
-      const output = await run(code, second ? [first, second].map(plain) : plain(first));
+    async run({ first, second }, { code }) {
+      const output = await run(code, (second ? [first, second] : [first]).map(plain));
       return { outputs: { out: wholeTable(tableFrom(output)) } };
     },
   });

@@ -8,7 +8,7 @@ import { recall, remember } from '../examples/visflow/subset.mjs';
 
 // The scripts are those below. The page has a sandbox, which test/browser/visflow.mjs tries.
 // oxlint-disable-next-line no-eval
-const visflow = createVisFlow((code, input) => (0, eval)(code)(input));
+const visflow = createVisFlow((code, inputs) => (0, eval)(code)(...inputs));
 const typeOf = (name) => visflow.modules.find((type) => type.name === `visflow.${name}`);
 const PEOPLE = `name,city,age
 Ada,Bonn,30
@@ -128,9 +128,12 @@ test('a reservoir holds the rows that it was given', async () => {
 
 test('a script makes a table, or an error that says why not', async () => {
   const code = '({ rows }) => ({ columns: ["n"], rows: [[rows.length]] })';
-  assert.deepEqual((await use('script', { code })).lines, [[4]]);
+  assert.deepEqual((await use('script', { code }, { first: PEOPLE })).lines, [[4]]);
+  const both = '(first, second) => ({ columns: ["n"], rows: [[first.rows.length], [second?.rows.length ?? null]] })';
+  assert.deepEqual((await use('script', { code: both }, { first: PEOPLE })).lines, [[4], [null]]);
+  assert.deepEqual((await use('script', { code: both }, { first: PEOPLE, second: 'a\n1' })).lines, [[4], [1]]);
   await assert.rejects(
-    use('script', { code: '() => ({ columns: ["a", "b"], rows: [[1]] })' }),
+    use('script', { code: '() => ({ columns: ["a", "b"], rows: [[1]] })' }, { first: PEOPLE }),
     /value for each column/,
   );
 });

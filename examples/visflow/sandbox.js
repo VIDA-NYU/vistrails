@@ -11,13 +11,13 @@ const TIME_LIMIT_MS = 5000;
 function work() {
   let state = 1;
   Math.random = () => (state = (state * 48271) % 2147483647) / 2147483647;
-  onmessage = async ({ data: { code, input } }) => {
+  onmessage = async ({ data: { code, inputs } }) => {
     try {
       // This worker is the place for it: see above.
       // oxlint-disable-next-line no-eval
       const run = (0, eval)(code);
-      if (typeof run !== 'function') throw Error('The script has to be a function, such as (input) => input');
-      const output = await run(input);
+      if (typeof run !== 'function') throw Error('The script has to be a function, such as (first) => first');
+      const output = await run(...inputs);
       postMessage({ output: JSON.parse(JSON.stringify(output ?? null)) });
     } catch (error) {
       postMessage({ error: String(error?.message ?? error) });
@@ -40,11 +40,11 @@ const PAGE = `<!doctype html><meta http-equiv="Content-Security-Policy" content=
 
 /**
  * @param code - A function, as JavaScript.
- * @param input - JSON data.
+ * @param inputs - What the function gets, as a list of JSON data.
  * @returns What the function returned.
  * @throws If it fails, or takes too long.
  */
-export async function runInSandbox(code, input) {
+export async function runInSandbox(code, inputs) {
   const frame = document.createElement('iframe');
   frame.setAttribute('sandbox', 'allow-scripts');
   frame.hidden = true;
@@ -59,7 +59,7 @@ export async function runInSandbox(code, input) {
         TIME_LIMIT_MS,
       );
       // It has no origin that could be named here. Only the frame gets the port.
-      frame.onload = () => frame.contentWindow.postMessage({ code, input }, '*', [port2]);
+      frame.onload = () => frame.contentWindow.postMessage({ code, inputs }, '*', [port2]);
       document.body.append(frame);
     });
     if (error !== undefined) throw Error(error);
