@@ -38,7 +38,11 @@ people you trust.
 
 ## The examples
 
-The original VisTrails came with 124 examples. **86 of them run without an error.** The other 38 do not:
+The original VisTrails came with 124 examples. Of each file, the last version was tried, and **86 of them run without an error.** Other versions
+of the same file can still fail. Only `terminator.vt` was tried completely: all 12 versions with a name run, and the 10 that have an old
+picture look like it. Its cells do not follow each other when you move something, because they are pictures now.
+
+The other 38 do not run:
 
 | Examples | Why |
 | --- | --- |

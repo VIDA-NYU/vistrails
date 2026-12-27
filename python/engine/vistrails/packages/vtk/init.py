@@ -547,6 +547,13 @@ def build_remap(module_name=None):
             elif spec.name == 'TextScaleMode':
                 function_mappings['ScaledTextOn'] = \
                                            change_func('TextScaleMode', 'Prop')
+            elif desc.name == 'vtkTexture' and spec.name == 'ColorMode':
+                # VTK 8 replaced this setting
+                old_name = 'MapColorScalarsThroughLookupTable'
+                function_mappings[old_name + 'On'] = \
+                                           change_func('ColorMode', 'MapScalars')
+                function_mappings[old_name + 'Off'] = \
+                                           change_func('ColorMode', 'Default')
             elif spec.method_type == 'OnOff':
                 # Convert On/Off to single port
                 input_mappings[spec.name + 'On'] = spec.name
