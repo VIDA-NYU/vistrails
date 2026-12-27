@@ -114,7 +114,7 @@ test('a file has the steps of its versions, and nothing that was only tried', as
 
 test('other files are refused, and say why', () => {
   for (const other of ['', '{', 'null', '[]', '{"format":"other","version":1}'])
-    assert.throws(() => openDocument(other), /not a vistrails-js file/);
+    assert.throws(() => openDocument(other), /not a VisTrails 3 file/);
   assert.throws(
     damaged((file) => (file.app.version = 4), JSON.parse(text)),
     /newer version/,

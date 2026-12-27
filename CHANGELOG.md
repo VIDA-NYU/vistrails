@@ -6,6 +6,7 @@ The packages have no releases yet, so everything is in one list, with the newest
 
 ### Changed
 
+- **The name is VisTrails 3.** The repository, the names of the packages and the files stay as they are.
 - **One history for versions and runs**, in a package of its own, `@vistrails/history`. Everything that happens is a step,
   from something to something. An app without a pipeline can use this package alone. `docs/MODEL-PROPOSAL.md` explains it.
   - `new Session(types, history)` takes a `History`. `session.history` and `session.versions` replace

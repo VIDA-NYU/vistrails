@@ -25,7 +25,7 @@ pipeline, is the second layer. [The proposal](MODEL-PROPOSAL.md) explains why.
 | `annotations` | Anything else that someone said about a step, by its ID |
 | `annotationChanges` | Optional. Annotations that are similar to the state of the version, as a [difference](#differences) |
 | `current` | The ID of the version that was open |
-| `app` | The program that wrote it: `name` is `vistrails-js`, and `version` is that of this format: 3, or 2 without differences. `types` has the module types that any version uses, for a quick look. |
+| `app` | The program that wrote it: `name` is `vistrails-js`, the first name of VisTrails 3, and `version` is that of this format: 3, or 2 without differences. `types` has the module types that any version uses, for a quick look. |
 | `extra` | Optional. Anything that the app adds, as JSON data |
 
 A program should ignore names that it does not know. If the `version` in `app` is larger than what it knows, it should not

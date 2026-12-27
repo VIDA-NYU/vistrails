@@ -144,7 +144,7 @@ export async function saveOriginal(original: FileBlob, history: PipelineHistory)
 
 function assertOurs(zip: ZipReader): void {
   if (zip.has(HISTORY)) return;
-  throw Error(zip.has(VISTRAIL) ? 'This file is from the original VisTrails' : 'This is not a vistrails-js file');
+  throw Error(zip.has(VISTRAIL) ? 'This file is from the original VisTrails' : 'This is not a VisTrails 3 file');
 }
 
 async function openZip(file: FileBlob): Promise<ZipReader> {

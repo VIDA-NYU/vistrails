@@ -57,7 +57,7 @@ export async function run(page) {
 
   // Work goes on from there. A wrong file, or a second thought, changes nothing.
   await open({ name: 'wrong.vt', mimeType: '', buffer: Buffer.from('{}') });
-  await says('wrong.vt could not be opened. This is not a vistrails-js file');
+  await says('wrong.vt could not be opened. This is not a VisTrails 3 file');
   await item('Sort').click();
   await node('sort').waitFor();
   const asked = page.waitForEvent('dialog').then((dialog) => dialog.dismiss());

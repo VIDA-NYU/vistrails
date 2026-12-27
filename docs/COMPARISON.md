@@ -1,4 +1,4 @@
-# Provenance in vistrails-js and related systems
+# Provenance in VisTrails 3 and related systems
 
 Written on December 26, 2026, from the code and documentation of these commits:
 
@@ -6,17 +6,17 @@ Written on December 26, 2026, from the code and documentation of these commits:
 | --- | --- | --- |
 | [Curio](https://github.com/urban-toolkit/curio) | `221541bf5` | A web app for urban visual analytics, in which several people edit a dataflow together |
 | VisTrailsJL | `cc873d839` | VisTrails in Julia. The repository also has the original Python VisTrails |
-| vistrails-js | `b6e97ff` | Libraries that add versions, dataflow and provenance to web apps |
+| VisTrails 3 | `b6e97ff` | Libraries that add versions, dataflow and provenance to applications. Its repository is `vistrails-js` |
 | [MeshLab2](https://github.com/cnr-isti-vclab/meshlab2) | `d29a1d2b` | A desktop app to process and edit meshes and point clouds. It has no dataflow |
 | [VisFlow](https://github.com/yubowenok/visflow) | `bbfc19c` | A web app for visual data exploration with a dataflow |
 | [VisTrails SDK](https://github.com/VisTrails/sdk) | `b5549d4` | Version trees for any desktop app, without a dataflow. VisTrails, Inc. developed it from 2009 to 2011 |
 | [GeoJupyter Trail](https://github.com/geojupyter/prototype-trail) | `1f61fdec8` | A prototype that logs what happens to the files of a project, across Jupyter tools |
 | [JupyterGIS](https://github.com/geojupyter/jupytergis) | `11900652` | A map editor in Jupyter, in which several people edit a map together |
 
-The parts about vistrails-js were updated for `@vistrails/history`, which keeps versions and runs in one history. The others are as they
+The parts about VisTrails 3 were updated for `@vistrails/history`, which keeps versions and runs in one history. The others are as they
 were at the commits above.
 
-The unit tests of vistrails-js were run. The two C++ examples of the SDK were run too, after a port to Qt 6, because at this commit it needs Qt 4.
+The unit tests of VisTrails 3 were run. The two C++ examples of the SDK were run too, after a port to Qt 6, because at this commit it needs Qt 4.
 Everything about the others comes from reading.
 
 ## In short
@@ -24,7 +24,7 @@ Everything about the others comes from reading.
 They record different things.
 
 - **Curio** is best at who changed what, and when.
-- **vistrails-js** is best at what a result came from, and whether it can be trusted.
+- **VisTrails 3** is best at what a result came from, and whether it can be trusted.
 - **VisTrailsJL** keeps the model of VisTrails and has the most capable engine, but cannot save a version tree yet.
 - **MeshLab2** has a version tree without a workflow: its versions are states of the data.
 - **VisFlow** follows selected rows through a dataflow, and logs what the user does, but has no versions.
@@ -34,10 +34,10 @@ The version tree with an action behind each step comes from VisTrails. See [Chan
 
 ## Side by side
 
-The systems that are closest to vistrails-js. [MeshLab2](#meshlab2), [VisFlow](#visflow) and
+The systems that are closest to VisTrails 3. [MeshLab2](#meshlab2), [VisFlow](#visflow) and
 the [VisTrails SDK](#vistrails-sdk) are below.
 
-| | Curio | VisTrailsJL | vistrails-js |
+| | Curio | VisTrailsJL | VisTrails 3 |
 | --- | --- | --- | --- |
 | **What makes a version** | Adding or removing nodes and connections, a pause in typing, an agent's edit, a save, going back | An action from a `.vt` file, a commit, or a change of a live input | A result that the user accepts. Without a pipeline, whatever the app calls a change |
 | **Version tree** | Yes, shared live by all editors | Yes, drawn as SVG | Yes, with notes, pictures, search and hiding |
@@ -87,7 +87,7 @@ the [VisTrails SDK](#vistrails-sdk) are below.
 The Python code in the same repository still has what none of the newer projects has: analogies, parameter exploration, query
 by example, and export to PROV and OPM. It is the best reference when we design one of these.
 
-## vistrails-js
+## VisTrails 3
 
 **Strengths**
 
@@ -112,7 +112,7 @@ by example, and export to PROV and OPM. It is the best reference when we design 
 Its undo history is a tree. After an undo, a new action makes a branch, and the old one stays. Each state has the action that
 made it, with its parameters, and a snapshot of all layers and of the view.
 
-| | MeshLab2 | vistrails-js |
+| | MeshLab2 | VisTrails 3 |
 | --- | --- | --- |
 | **A version is** | The resulting data, and the action that made it | The pipeline that makes the data |
 | **Going back** | Copies the state from memory | Uses results that are kept, or computes them again |
@@ -212,7 +212,7 @@ After more than 20 years, much of this has become common. The systems in this ta
 | **Curio** | The dataflow, with its code | A log of changes, with a state for each day | Tree |
 | **MeshLab2** | The data | The action and the resulting state | Tree |
 | **VisFlow** | The dataflow | Events that can be undone | Stack, and a log |
-| **vistrails-js** | The pipeline, or any state of an app | The resulting state, and optionally a note of the action | Tree |
+| **VisTrails 3** | The pipeline, or any state of an app | The resulting state, and optionally a note of the action | Tree |
 
 **The SDK took the version tree out of the workflow system.** It has versions, a session with undo and redo, storage, search,
 playback and a gallery, but no modules and no engine. An app defines its own actions, and how to save, load and perform them. So
@@ -224,14 +224,14 @@ it does not have to replay actions to go back. Versions share what did not chang
 states with the same geometry, and selection, colors and scalars are layers of their own, stored only where they differ from it. A
 change of colors costs a layer, and not a copy of the mesh. Moving vertices costs a new copy of the geometry.
 
-**vistrails-js is the least change-based of them.** Its files have differences, but these are found by comparing two states. It can say what differs between two versions, but not in
+**VisTrails 3 is the least change-based of them.** Its files have differences, but these are found by comparing two states. It can say what differs between two versions, but not in
 which order the user did it, or what they tried on the way. That follows from having a version for each accepted result. An app without a pipeline can make a
 version for each change instead, and say in `how` what was done. But this is only a description, and is never performed.
 
 This table is about what the systems do. Whether one took an idea from another is a different question, and the code does not answer
 it. We found no mention of VisTrails in the code or documentation of MeshLab2.
 
-What is still rare is the rest of the picture. Among these systems, only vistrails-js traces a computed result back to the rows
+What is still rare is the rest of the picture. Among these systems, only VisTrails 3 traces a computed result back to the rows
 behind it, and only it can check a saved result. So this is where it can add something new, more than with the version tree.
 
 ## Provenance by observing
@@ -249,14 +249,14 @@ outside, because people move between notebooks, maps and other tools. This is de
 The prototype has the files, the log and checkpoints. A checkpoint groups events, with a message and an optional author. We found no
 JupyterGIS events in it. A separate prototype explores those, and we did not read it.
 
-| | Trail | vistrails-js |
+| | Trail | VisTrails 3 |
 | --- | --- | --- |
 | **Covers** | A project with many tools | One app |
 | **Knows** | That something happened, and when | What was computed, from what, and how |
 | **Going back to a state** | Not a goal | Yes |
 | **Identity of data** | An ID that is given once, for a file that can change | A hash of the content |
 
-They complement each other. An app with vistrails-js could tell Trail when a version is accepted, with the version's unique ID and the
+They complement each other. An app with VisTrails 3 could tell Trail when a version is accepted, with the version's unique ID and the
 content IDs of the data. Then the log of the project would lead to a version that can be opened and checked.
 
 **JupyterGIS itself has undo, but we found no versions in it.** Its document is a map as JSON data, shared through Yjs.
@@ -275,7 +275,7 @@ document can keep it elsewhere, and put only its content ID in the state.
 The version tree should not depend on how things run. MeshLab2 shows this from one side: its tree records which filter ran, but not how, and
 a filter that is cancelled is simply rolled back. VisTrailsJL shows it from the other: four engines run the same pipelines.
 
-In vistrails-js, the boundary is the signature and the run of a module. The history has pipelines, and an engine gives a finished run for each
+In VisTrails 3, the boundary is the signature and the run of a module. The history has pipelines, and an engine gives a finished run for each
 signature. `@vistrails/history` knows nothing about either. Three rules keep it that way:
 
 1. **The history package never refers to an engine.** How a result was computed is JSON data in `how`, which only the dataflow reads.
@@ -290,14 +290,14 @@ and old files stay valid.
 These are not gaps. Each choice fits what the project is for.
 
 **When to make a version.** Curio records everything, which suits people who edit together and need to see what others
-did. The cost is a long history with many small steps. vistrails-js asks the user to accept a result, which gives a short
+did. The cost is a long history with many small steps. VisTrails 3 asks the user to accept a result, which gives a short
 history of decisions, but forgets what was tried and rejected.
 
 **Where alternatives go.** Curio's scenarios put them next to each other in one dataflow, where a chart can compare their
-data. vistrails-js puts them in branches of the version tree. The dataflow stays small, but comparing the data of two
+data. VisTrails 3 puts them in branches of the version tree. The dataflow stays small, but comparing the data of two
 versions needs something new.
 
-## What vistrails-js could take from the others
+## What VisTrails 3 could take from the others
 
 Two of the first four are done, and versions and runs are now in one history instead of two logs:
 

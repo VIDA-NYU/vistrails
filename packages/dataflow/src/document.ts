@@ -13,6 +13,7 @@ import type { ModuleRun } from './provenance.ts';
 import { stepsOf, type PipelineHistory, type Version } from './record.ts';
 import { readVersion1 } from './version-1.ts';
 
+/** The first name of VisTrails 3. It stays, because all saved files have it. */
 const FORMAT = 'vistrails-js';
 /** Increase this if older programs could misunderstand a file. */
 const VERSION = 3;
@@ -54,7 +55,7 @@ export function saveDocument({ history, extra }: DocumentParts): string {
 export function openDocument(text: string, { who }: { who?: string } = {}): SavedDocument {
   const file = parse(text);
   const isOld = file?.format === FORMAT;
-  if (!isOld && file?.app?.name !== FORMAT) throw Error('This is not a vistrails-js file');
+  if (!isOld && file?.app?.name !== FORMAT) throw Error('This is not a VisTrails 3 file');
   const { version } = isOld ? file : file.app;
   if (!Number.isInteger(version) || version < 1) throw Error('The file is damaged: it has no version');
   if (version > VERSION) throw Error('This file comes from a newer version of the program');

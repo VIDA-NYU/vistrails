@@ -1,6 +1,6 @@
 /**
  * @module VisFlowPage
- * VisFlow with vistrails-js: its subset flow and its linked charts, with the editor and the version tree from here.
+ * VisFlow with VisTrails 3: its subset flow and its linked charts, with the editor and the version tree from here.
  */
 import { startApp } from '@vistrails/app';
 import { trace } from '@vistrails/dataflow';

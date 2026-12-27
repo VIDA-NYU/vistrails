@@ -1,6 +1,6 @@
 /**
  * @module Subsets
- * The subset flow of VisFlow (https://github.com/yubowenok/visflow) as modules of vistrails-js.
+ * The subset flow of VisFlow (https://github.com/yubowenok/visflow) as modules of VisTrails 3.
  *
  * No module here changes a table. They only choose rows, or change what these look like. Each says which row became which, so
  * a result can be traced.

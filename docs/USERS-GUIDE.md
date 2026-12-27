@@ -1,6 +1,6 @@
 # User's guide
 
-This is for people who use an app that was made with vistrails-js. You need no programming. If you want to make such an app,
+This is for people who use an app that was made with VisTrails 3. You need no programming. If you want to make such an app,
 read the [guide](GUIDE.md) instead.
 
 These apps remember what you tried. You can go back to every result that you kept, and go on from there in another

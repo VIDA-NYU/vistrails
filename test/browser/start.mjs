@@ -26,6 +26,6 @@ export async function run(page) {
     assert.notEqual(await page.title(), title, link);
     if (!link.includes('/examples/')) await page.locator('nav .home').click();
     else await page.goto(start);
-    assert.equal(await page.title(), 'vistrails-js');
+    assert.equal(await page.title(), 'VisTrails 3');
   }
 }

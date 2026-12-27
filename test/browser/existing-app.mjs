@@ -77,7 +77,7 @@ export async function useApp(page, { chart, panel, files }) {
   const open = (name, content) =>
     files.locator('[type=file]').setInputFiles({ name, mimeType: 'application/json', buffer: content });
   await open('other.json', Buffer.from('{}'));
-  await files.getByText('other.json could not be opened. This is not a vistrails-js file').waitFor();
+  await files.getByText('other.json could not be opened. This is not a VisTrails 3 file').waitFor();
   assert.equal(await nodes.count(), 4);
   await open('sightings.vt.json', buffer);
   await files.getByText('Opened sightings.vt.json').waitFor();

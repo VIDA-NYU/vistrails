@@ -1,6 +1,6 @@
-# VisFlow with vistrails-js
+# VisFlow with VisTrails 3
 
-The subset flow of [VisFlow](https://github.com/yubowenok/visflow), written again as modules of vistrails-js. No code is from
+The subset flow of [VisFlow](https://github.com/yubowenok/visflow), written again as modules of VisTrails 3. No code is from
 VisFlow. [Open it in your browser](https://ctsilva.github.io/vistrails-js/examples/visflow/index.html), or with `npm run dev`, at
 `/examples/visflow/`.
 

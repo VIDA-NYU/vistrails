@@ -181,7 +181,7 @@ the format, with a reader for both.
 - **Who changed a note, and when**
 - **Data of the app that people can change later** on each version, like the annotations of the SDK
 - **Performing or inverting actions**
-- **Times and failures of runs.** They belong to a [log of runs](COMPARISON.md#what-vistrails-js-could-take-from-the-others), next to
+- **Times and failures of runs.** They belong to a [log of runs](COMPARISON.md#what-vistrails-3-could-take-from-the-others), next to
   the engine
 
 # Steps
