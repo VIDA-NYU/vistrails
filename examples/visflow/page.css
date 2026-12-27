@@ -21,7 +21,7 @@ header {
   padding: 6px 12px;
   border-bottom: 1px solid var(--border);
 }
-header button {
+header :is(button, select) {
   padding: 3px 10px;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -170,11 +170,17 @@ header label {
 }
 .legend {
   position: absolute;
-  top: 3px;
-  right: 10px;
+  bottom: 3px;
+  left: 7px;
   display: flex;
-  gap: 10px;
-  font-size: 11px;
+  gap: 8px;
+  font-size: 10px;
+}
+.legend span {
+  max-width: 74px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .legend i {
   margin-right: 4px;
@@ -187,4 +193,81 @@ header label {
 }
 .brush[hidden] {
   display: none;
+}
+
+/* The heatmap */
+.chart .cells.some .line {
+  opacity: 0.35;
+}
+.chart .cells.some .line.selected {
+  opacity: 1;
+}
+.chart rect.marker {
+  fill: #111;
+}
+.chart .line.traced rect {
+  stroke: #7a2fb5;
+}
+.chart text.row {
+  font-size: 8.5px;
+}
+
+/* Lines and networks */
+.chart .lines g.traced polyline {
+  opacity: 1;
+  stroke: #7a2fb5;
+}
+.chart .links line {
+  opacity: 0.18;
+}
+.chart .links.some line.selected {
+  opacity: 0.8;
+}
+.chart text.point {
+  fill: var(--text);
+  font-size: 7px;
+  pointer-events: none;
+}
+
+/* Autark draws on a canvas. */
+.map :is(.drawing, canvas) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* While people select, the canvas must not get the pointer, or the map would move. */
+.map:not(.moving) canvas {
+  pointer-events: none;
+}
+
+/* Modules with buttons */
+#editor .vt-view:has(.control) {
+  width: 230px;
+  height: auto;
+}
+.control > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  background: white;
+}
+.control button {
+  padding: 2px 9px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.control button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.control input {
+  flex: 1;
+  min-width: 0;
 }

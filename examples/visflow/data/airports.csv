@@ -1,0 +1,306 @@
+airport,city,state,latitude,longitude
+ABE,Allentown,PA,40.652,-75.44
+ABI,Abilene,TX,32.411,-99.682
+ABQ,Albuquerque,NM,35.04,-106.609
+ABY,Albany,GA,31.536,-84.194
+ACK,Nantucket,MA,41.253,-70.06
+ACT,Waco,TX,31.611,-97.231
+ACV,Arcata/Eureka,CA,40.978,-124.109
+ACY,Atlantic City,NJ,39.458,-74.577
+ADK,Adak,AK,51.878,-176.646
+ADQ,Kodiak,AK,57.75,-152.494
+AEX,Alexandria,LA,31.327,-92.549
+AGS,Augusta,GA,33.37,-81.964
+AKN,King Salmon,AK,58.677,-156.649
+ALB,Albany,NY,42.748,-73.803
+ALO,Waterloo,IA,42.557,-92.4
+AMA,Amarillo,TX,35.219,-101.706
+ANC,Anchorage,AK,61.174,-149.996
+ASE,Aspen,CO,39.223,-106.869
+ATL,Atlanta,GA,33.64,-84.427
+ATW,Appleton,WI,44.257,-88.519
+AUS,Austin,TX,30.195,-97.67
+AVL,Asheville,NC,35.436,-82.542
+AVP,Wilkes-Barre/Scranton,PA,41.338,-75.724
+AZO,Kalamazoo,MI,42.235,-85.552
+BDL,Windsor Locks,CT,41.939,-72.683
+BET,Bethel,AK,60.78,-161.838
+BFL,Bakersfield,CA,35.434,-119.057
+BGM,Binghamton,NY,42.208,-75.98
+BGR,Bangor,ME,44.807,-68.828
+BHM,Birmingham,AL,33.563,-86.754
+BIL,Billings,MT,45.808,-108.543
+BIS,Bismarck,ND,46.774,-100.747
+BJI,Bemidji,MN,47.509,-94.934
+BLI,Bellingham,WA,48.793,-122.538
+BMI,Bloomington,IL,40.478,-88.916
+BNA,Nashville,TN,36.124,-86.678
+BOI,Boise,ID,43.564,-116.223
+BOS,Boston,MA,42.364,-71.005
+BPT,Beaumont/Port Arthur,TX,29.951,-94.021
+BQK,Brunswick,GA,31.259,-81.466
+BQN,Aguadilla,PR,18.495,-67.129
+BRO,Brownsville,TX,25.907,-97.426
+BRW,Barrow,AK,71.285,-156.766
+BTM,Butte,MT,45.955,-112.497
+BTR,Baton Rouge,LA,30.533,-91.15
+BTV,Burlington,VT,44.473,-73.15
+BUF,Buffalo,NY,42.941,-78.732
+BUR,Burbank,CA,34.201,-118.358
+BWI,Baltimore,MD,39.175,-76.668
+BZN,Bozeman,MT,45.777,-111.153
+CAE,Columbia,SC,33.939,-81.12
+CAK,Akron,OH,40.916,-81.442
+CDC,Cedar City,UT,37.701,-113.099
+CDV,Cordova,AK,60.492,-145.478
+CEC,Crescent City,CA,41.78,-124.237
+CHA,Chattanooga,TN,35.035,-85.204
+CHO,Charlottesville,VA,38.139,-78.453
+CHS,Charleston,SC,32.899,-80.041
+CIC,Chico,CA,39.795,-121.858
+CID,Cedar Rapids,IA,41.885,-91.711
+CLD,NA,NA,33.127,-117.279
+CLE,Cleveland,OH,41.411,-81.849
+CLL,College Station,TX,30.589,-96.364
+CLT,Charlotte,NC,35.214,-80.943
+CMH,Columbus,OH,39.998,-82.892
+CMI,Champaign/Urbana,IL,40.039,-88.278
+CMX,Hancock,MI,47.168,-88.489
+COD,Cody,WY,44.52,-109.024
+COS,Colorado Springs,CO,38.806,-104.7
+CPR,Casper,WY,42.908,-106.464
+CRP,Corpus Christi,TX,27.77,-97.501
+CRW,Charleston,WV,38.373,-81.593
+CSG,Columbus,GA,32.516,-84.939
+CVG,Covington,KY,39.046,-84.662
+CWA,Mosinee,WI,44.778,-89.667
+CYS,Cheyenne,WY,41.156,-104.812
+DAB,Daytona Beach,FL,29.18,-81.058
+DAL,Dallas,TX,32.847,-96.852
+DAY,Dayton,OH,39.902,-84.219
+DBQ,Dubuque,IA,42.403,-90.709
+DCA,Arlington,VA,38.852,-77.038
+DEN,Denver,CO,39.858,-104.667
+DFW,Dallas-Fort Worth,TX,32.896,-97.037
+DHN,Dothan,AL,31.321,-85.45
+DLG,Dillingham,AK,59.045,-158.503
+DLH,Duluth,MN,46.842,-92.194
+DRO,Durango,CO,37.152,-107.754
+DSM,Des Moines,IA,41.535,-93.661
+DTW,Detroit,MI,42.212,-83.349
+EGE,Eagle,CO,39.643,-106.918
+EKO,Elko,NV,40.825,-115.792
+ELM,Elmira,NY,42.16,-76.891
+ELP,El Paso,TX,31.807,-106.378
+ERI,Erie,PA,42.082,-80.176
+EUG,Eugene,OR,44.123,-123.219
+EVV,Evansville,IN,38.038,-87.531
+EWN,New Bern,NC,35.073,-77.043
+EWR,Newark,NJ,40.692,-74.169
+EYW,Key West,FL,24.556,-81.76
+FAI,Fairbanks,AK,64.814,-147.86
+FAR,Fargo,ND,46.919,-96.815
+FAT,Fresno,CA,36.776,-119.718
+FAY,Fayetteville,NC,34.991,-78.88
+FCA,Kalispell,MT,48.311,-114.255
+FLG,Flagstaff,AZ,35.138,-111.671
+FLL,Ft. Lauderdale,FL,26.073,-80.153
+FLO,Florence,SC,34.185,-79.724
+FNT,Flint,MI,42.966,-83.743
+FSD,Sioux Falls,SD,43.581,-96.742
+FSM,Fort Smith,AR,35.337,-94.367
+FWA,Fort Wayne,IN,40.978,-85.195
+GCC,Gillette,WY,44.349,-105.539
+GEG,Spokane,WA,47.62,-117.534
+GFK,Grand Forks,ND,47.949,-97.176
+GGG,Longview,TX,32.385,-94.712
+GJT,Grand Junction,CO,39.122,-108.527
+GNV,Gainesville,FL,29.69,-82.272
+GPT,Gulfport-Biloxi,MS,30.407,-89.07
+GRB,Green Bay,WI,44.485,-88.13
+GRK,Killeen,TX,31.065,-97.828
+GRR,Grand Rapids,MI,42.881,-85.523
+GSO,Greensboro,NC,36.098,-79.937
+GSP,Greer,SC,34.896,-82.219
+GST,Gustavus,AK,58.424,-135.707
+GTF,Great Falls,MT,47.482,-111.371
+GTR,Columbus-Starkville-West Point,MS,33.45,-88.591
+GUC,Gunnison,CO,38.534,-106.933
+HDN,Hayden,CO,40.481,-107.218
+HHH,NA,NA,32.224,-80.698
+HLN,Helena,MT,46.607,-111.983
+HNL,Honolulu,HI,21.319,-157.922
+HOU,Houston,TX,29.645,-95.279
+HPN,White Plains,NY,41.067,-73.708
+HRL,Harlingen,TX,26.229,-97.654
+HSV,Huntsville,AL,34.64,-86.773
+HTS,Huntington,WV,38.367,-82.558
+IAD,Chantilly,VA,38.945,-77.456
+IAH,Houston,TX,29.98,-95.34
+ICT,Wichita,KS,37.65,-97.433
+IDA,Idaho Falls,ID,43.515,-112.07
+ILM,Wilmington,NC,34.271,-77.903
+IND,Indianapolis,IN,39.717,-86.294
+INL,International Falls,MN,48.566,-93.403
+IPL,Imperial,CA,32.834,-115.579
+ISP,Islip,NY,40.795,-73.1
+ITH,Ithaca,NY,42.491,-76.458
+ITO,Hilo,HI,19.72,-155.048
+IYK,Inyokern,CA,35.659,-117.83
+JAC,Jackson,WY,43.607,-110.738
+JAN,Jackson,MS,32.311,-90.076
+JAX,Jacksonville,FL,30.494,-81.688
+JFK,New York,NY,40.64,-73.779
+JNU,Juneau,AK,58.355,-134.576
+KOA,Kailua/Kona,HI,19.739,-156.046
+KTN,Ketchikan,AK,55.356,-131.714
+LAN,Lansing,MI,42.779,-84.587
+LAS,Las Vegas,NV,36.08,-115.152
+LAW,Lawton,OK,34.568,-98.417
+LAX,Los Angeles,CA,33.943,-118.408
+LBB,Lubbock,TX,33.664,-101.823
+LCH,Lake Charles,LA,30.126,-93.223
+LEX,Lexington,KY,38.037,-84.605
+LFT,Lafayette,LA,30.205,-91.988
+LGA,New York,NY,40.777,-73.873
+LGB,Long Beach,CA,33.818,-118.152
+LIH,Lihue,HI,21.976,-159.339
+LIT,Little Rock,AR,34.729,-92.224
+LMT,Klamath Falls,OR,42.156,-121.733
+LNK,Lincoln,NE,40.851,-96.759
+LRD,Laredo,TX,27.544,-99.462
+LSE,La Crosse,WI,43.879,-91.257
+LWB,Lewisburg,WV,37.858,-80.399
+LWS,Lewiston,ID,46.374,-117.015
+LYH,Lynchburg,VA,37.327,-79.2
+MAF,Midland,TX,31.943,-102.202
+MBS,Saginaw,MI,43.533,-84.08
+MCI,Kansas City,MO,39.298,-94.714
+MCN,Macon,GA,32.693,-83.649
+MCO,Orlando,FL,28.429,-81.316
+MDT,Harrisburg,PA,40.193,-76.763
+MDW,Chicago,IL,41.786,-87.752
+MEI,Meridian,MS,32.333,-88.751
+MEM,Memphis,TN,35.042,-89.977
+MFE,McAllen,TX,26.176,-98.239
+MFR,Medford,OR,42.374,-122.873
+MGM,Montgomery,AL,32.301,-86.394
+MHT,Manchester,NH,42.935,-71.437
+MIA,Miami,FL,25.793,-80.291
+MKE,Milwaukee,WI,42.947,-87.897
+MKG,Muskegon,MI,43.169,-86.238
+MLB,Melbourne,FL,28.103,-80.646
+MLI,Moline,IL,41.449,-90.508
+MLU,Monroe,LA,32.511,-92.038
+MOB,Mobile,AL,30.691,-88.243
+MOD,Modesto,CA,37.626,-120.954
+MOT,Minot,ND,48.259,-101.28
+MQT,NA,NA,46.354,-87.395
+MRY,Monterey,CA,36.587,-121.843
+MSN,Madison,WI,43.14,-89.338
+MSO,Missoula,MT,46.916,-114.091
+MSP,Minneapolis,MN,44.881,-93.217
+MSY,New Orleans,LA,29.993,-90.258
+MTJ,Montrose,CO,38.509,-107.894
+MYR,Myrtle Beach,SC,33.68,-78.928
+OAJ,Jacksonville,NC,34.829,-77.612
+OAK,Oakland,CA,37.721,-122.221
+OGD,Ogden,UT,41.196,-112.012
+OGG,Kahului,HI,20.899,-156.43
+OKC,Oklahoma City,OK,35.393,-97.601
+OMA,Omaha,NE,41.303,-95.894
+OME,Nome,AK,64.512,-165.445
+ONT,Ontario,CA,34.056,-117.601
+ORD,Chicago,IL,41.98,-87.904
+ORF,Norfolk,VA,36.895,-76.201
+OTH,North Bend,OR,43.417,-124.246
+OTZ,Kotzebue,AK,66.885,-162.599
+OXR,Oxnard,CA,34.201,-119.207
+PBI,West Palm Beach,FL,26.683,-80.096
+PDX,Portland,OR,45.589,-122.597
+PFN,Panama City,FL,30.212,-85.683
+PHF,Newport News,VA,37.132,-76.493
+PHL,Philadelphia,PA,39.872,-75.241
+PHX,Phoenix,AZ,33.434,-112.008
+PIA,Peoria,IL,40.664,-89.693
+PIH,Pocatello,ID,42.911,-112.596
+PIR,Pierre,SD,44.383,-100.286
+PIT,Pittsburgh,PA,40.491,-80.233
+PLN,Pellston,MI,45.571,-84.797
+PMD,Palmdale,CA,34.629,-118.085
+PNS,Pensacola,FL,30.473,-87.187
+PSC,Pasco,WA,46.265,-119.119
+PSE,Ponce,PR,18.008,-66.563
+PSG,Petersburg,AK,56.802,-132.945
+PSP,Palm Springs,CA,33.829,-116.506
+PUB,Pueblo,CO,38.289,-104.497
+PVD,Providence,RI,41.724,-71.428
+PWM,Portland,ME,43.646,-70.309
+RAP,Rapid City,SD,44.045,-103.057
+RDD,Redding,CA,40.509,-122.293
+RDM,Redmond,OR,44.254,-121.15
+RDU,Raleigh,NC,35.878,-78.787
+RFD,Rockford,IL,42.195,-89.097
+RHI,Rhinelander,WI,45.631,-89.467
+RIC,Richmond,VA,37.505,-77.32
+RKS,Rock Springs,WY,41.594,-109.065
+RNO,Reno,NV,39.499,-119.768
+ROA,Roanoke,VA,37.325,-79.975
+ROC,Rochester,NY,43.119,-77.672
+ROW,Roswell,NM,33.302,-104.531
+RST,Rochester,MN,43.909,-92.498
+RSW,Ft. Myers,FL,26.536,-81.755
+SAN,San Diego,CA,32.734,-117.19
+SAT,San Antonio,TX,29.534,-98.47
+SAV,Savannah,GA,32.128,-81.202
+SBA,Santa Barbara,CA,34.426,-119.84
+SBN,South Bend,IN,41.709,-86.318
+SBP,San Luis Obispo,CA,35.237,-120.642
+SCC,Deadhorse,AK,70.195,-148.465
+SCE,NA,NA,40.851,-77.846
+SDF,Louisville,KY,38.174,-85.736
+SEA,Seattle,WA,47.449,-122.309
+SFO,San Francisco,CA,37.619,-122.375
+SGF,Springfield,MO,37.244,-93.387
+SGU,St George,UT,37.091,-113.593
+SHV,Shreveport,LA,32.447,-93.826
+SIT,Sitka,AK,57.047,-135.362
+SJC,San Jose,CA,37.362,-121.929
+SJT,San Angelo,TX,31.358,-100.496
+SJU,San Juan,PR,18.439,-66.002
+SLC,Salt Lake City,UT,40.788,-111.978
+SLE,Salem,OR,44.91,-123.002
+SMF,Sacramento,CA,38.695,-121.591
+SMX,Santa Maria,CA,34.899,-120.458
+SNA,Santa Ana,CA,33.676,-117.868
+SPI,Springfield,IL,39.844,-89.678
+SPS,Wichita Falls,TX,33.989,-98.492
+SRQ,Sarasota,FL,27.395,-82.554
+STL,St Louis,MO,38.748,-90.36
+STT,Charlotte Amalie,VI,18.337,-64.973
+STX,Christiansted,VI,17.702,-64.799
+SUN,Hailey,ID,43.505,-114.297
+SUX,Sioux City,IA,42.403,-96.384
+SWF,Newburgh,NY,41.504,-74.105
+SYR,Syracuse,NY,43.111,-76.106
+TEX,Telluride,CO,37.954,-107.908
+TLH,Tallahassee,FL,30.397,-84.35
+TOL,Toledo,OH,41.587,-83.808
+TPA,Tampa,FL,27.975,-82.533
+TRI,Bristol,TN,36.475,-82.407
+TUL,Tulsa,OK,36.198,-95.888
+TUP,Tupelo,MS,34.268,-88.77
+TUS,Tucson,AZ,32.116,-110.941
+TVC,Traverse City,MI,44.741,-85.582
+TWF,Twin Falls,ID,42.482,-114.488
+TXK,Texarkana,AR,33.454,-93.991
+TYR,Tyler,TX,32.354,-95.402
+TYS,Knoxville,TN,35.812,-83.993
+VLD,Valdosta,GA,30.782,-83.277
+VPS,Valparaiso,FL,30.483,-86.525
+WRG,Wrangell,AK,56.484,-132.37
+WYS,West Yellowstone,MT,44.688,-111.118
+XNA,Fayetteville/Springdale/Rogers,AR,36.282,-94.307
+YAK,Yakutat,AK,59.503,-139.66
+YKM,Yakima,WA,46.568,-120.544
+YUM,Yuma,AZ,32.657,-114.606

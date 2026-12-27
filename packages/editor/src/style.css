@@ -425,3 +425,27 @@
     border-left: 0;
   }
 }
+
+/* A list of choices, such as columns */
+.vt-inspector .vt-choices {
+  max-height: 180px;
+  margin: 0 0 8px;
+  padding: 4px 8px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.vt-inspector .vt-choices label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0;
+}
+.vt-inspector .vt-code {
+  display: block;
+}
+.vt-inspector .vt-code textarea {
+  box-sizing: border-box;
+  width: 100%;
+  white-space: pre;
+}

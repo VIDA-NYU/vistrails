@@ -15,8 +15,8 @@ import type { Relation } from './relation.ts';
 export interface ParameterInfo {
   /** By default, its name. */
   label?: string;
-  /** `file` is text that can come from a file. `data` can only be looked at. */
-  kind?: 'number' | 'text' | 'flag' | 'color' | 'file' | 'data';
+  /** `file` is text that can come from a file, and `code` is text with several lines. `data` can only be looked at. */
+  kind?: 'number' | 'text' | 'flag' | 'color' | 'file' | 'code' | 'data';
   /** It only matters for how the app draws the module, such as an axis or a color. So `run` does not get it, and changing it
    * computes nothing and makes no new version. A module without outputs does not need this. */
   isVisual?: boolean;
@@ -28,6 +28,8 @@ export interface ParameterInfo {
   step?: number;
   /** The values to choose from. They can depend on the inputs, such as the columns of a table. */
   options?: readonly string[] | ((inputs: any) => readonly string[]);
+  /** People can choose several of the `options`, such as columns. The value is a list. */
+  isList?: boolean;
 }
 
 export interface InputPort<T = any> {

@@ -1,9 +1,10 @@
-// Selects in the charts of the VisFlow example, and goes back to an earlier selection.
+// Selects in the charts of the VisFlow examples, goes back to an earlier selection, plays, and runs scripts.
 import assert from 'node:assert/strict';
 
 export const path = 'examples/visflow/';
 
 export async function run(page) {
+  const address = page.url();
   const chart = (name) => page.locator(`.vt-node[data-module="${name}"] .chart`);
   const message = page.locator('header output');
   const drag = async (name, [left, top], [right, bottom]) => {
@@ -59,4 +60,88 @@ export async function run(page) {
   await page.locator('.vt-inspector label', { hasText: /^in/ }).locator('select').selectOption('origin.out');
   await chart('parallel').locator('polyline').first().waitFor();
   if (process.env.SCREENSHOT) await page.screenshot({ path: process.env.SCREENSHOT });
+
+  const open = async (example) => {
+    await page.goto('about:blank');
+    await page.goto(`${address}#${example}`);
+  };
+
+  // The player goes through the years, and all of them together are one version.
+  await open('countries');
+  await chart('lines').locator('polyline').first().waitFor();
+  await drag('lines', [0.35, 0.5], [0.5, 0.75]);
+  await message.filter({ hasText: /^\d+ rows selected$/ }).waitFor();
+  assert.ok((await chart('scatterplot').locator('circle[fill="#d03b3b"]').count()) > 0);
+  const player = page.locator('.vt-node[data-module="year"] .control');
+  assert.equal(await player.locator('output').innerText(), '1955');
+  await player.locator('button').click();
+  await player.locator('output', { hasText: '1965' }).waitFor();
+  await player.locator('button').click();
+  await page.locator('.pv-bar', { hasText: 'Versions · 3' }).waitFor();
+
+  // Columns can be chosen from a list.
+  await open('learning');
+  await chart('heatmap').locator('.line').first().waitFor();
+  await page.locator('.vt-node[data-module="heatmap"] .vt-box').click({ position: { x: 90, y: 8 }, force: true });
+  const heads = chart('heatmap').locator('.name');
+  await page.locator('.vt-choices input[value="mpg"]').check();
+  await page.waitForFunction(() => document.querySelectorAll('[data-module="heatmap"] .name').length === 1);
+  await page.locator('.vt-choices input[value="weight"]').check();
+  await page.waitForFunction(() => document.querySelectorAll('[data-module="heatmap"] .name').length === 2);
+  assert.deepEqual(await heads.allTextContents(), ['mpg', 'weight']);
+
+  // What is selected on the map is red in the network. The west coast has fewer airports than the rest.
+  await page.route('https://tile.openstreetmap.org/**', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>',
+    }),
+  );
+  await open('airports');
+  await page.locator('.map canvas').waitFor();
+  await chart('network').locator('circle').first().waitFor();
+  const redPoints = chart('network').locator('circle[fill="#d03b3b"]');
+  const deadline = Date.now() + 8000;
+  // The map takes a moment after it is on the page.
+  while (!(await redPoints.count()) && Date.now() < deadline) {
+    await drag('map', [0.3, 0.1], [0.55, 0.9]);
+    await page.waitForTimeout(300);
+  }
+  const west = await redPoints.count();
+  assert.ok(west >= 5 && west <= 15, `${west} airports`);
+
+  // Code runs when someone leaves the field, and not for every key.
+  await page.locator('.vt-items button', { hasText: 'Script' }).click();
+  await page.locator('.vt-inspector label', { hasText: /^in/ }).first().locator('select').selectOption('flights.out');
+  const code = page.locator('.vt-inspector .vt-code textarea');
+  await code.fill('() => 5');
+  assert.ok(await page.locator('.vt-problem').isHidden());
+  await code.blur();
+  await page.locator('.vt-problem', { hasText: 'has to return' }).waitFor();
+  await code.fill('({ columns, rows }) => ({ columns, rows: rows.slice(0, 3) })');
+  // Selecting something else also leaves the field.
+  await page.locator('.vt-node[data-module="flights"] .vt-box').click({ position: { x: 20, y: 8 }, force: true });
+  await page.locator('.vt-inspector h2', { hasText: 'Data' }).waitFor();
+  await page.waitForFunction(
+    () => !document.querySelector('.vt-node[data-module="script"]').innerText.includes('Error'),
+  );
+  await page.locator('.vt-node[data-module="script"] .vt-box').click({ position: { x: 20, y: 8 }, force: true });
+  await code.waitFor();
+  assert.match(await code.inputValue(), /slice\(0, 3\)/);
+  await page.locator('.vt-problem').waitFor({ state: 'hidden' });
+
+  // Scripts cannot reach the page or the network, and cannot run forever.
+  const run = (code) =>
+    page.evaluate(async (code) => {
+      const { runInSandbox } = await import('/examples/visflow/sandbox.js');
+      return runInSandbox(code, [1, 2]).catch(({ message }) => message);
+    }, code);
+  assert.deepEqual(await run('(input) => input.map((n) => 2 * n)'), [2, 4]);
+  assert.deepEqual(await run('() => [typeof document, typeof parent, self.origin]'), [
+    'undefined',
+    'undefined',
+    'null',
+  ]);
+  assert.match(await run(`() => fetch('${address}').then(() => 'reached')`), /fetch/i);
+  assert.match(await run('() => { while (true); }'), /did not end within/);
 }

@@ -5,9 +5,19 @@
 import { startApp } from '@vistrails/app';
 import { trace } from '@vistrails/dataflow';
 import { PipelineEditor } from '@vistrails/editor';
-import cars from './cars.csv?raw';
-import { drawHistogram, drawParallel, drawScatterplot, drawTable, followSelections, markRows } from './charts.js';
-import { createExample } from './subsets.mjs';
+import airports from './data/airports.csv?raw';
+import cars from './data/cars.csv?raw';
+import countries from './data/countries.csv?raw';
+import flights from './data/flights.csv?raw';
+import { drawHistogram, drawParallel, drawScatterplot, drawTable } from './charts.js';
+import { drawPlayer, drawReservoir, followControls } from './controls.js';
+import { createVisFlow, examples } from './examples.mjs';
+import { drawHeatmap, drawLines, drawNetwork } from './more-charts.js';
+import { runInSandbox } from './sandbox.js';
+import { followSelections, markRows } from './selecting.js';
+
+const visflow = createVisFlow(runInSandbox);
+const text = { airports, cars, countries, flights };
 
 const byId = (id) => document.getElementById(id);
 const say = (message) => (document.querySelector('output').textContent = message);
@@ -40,27 +50,36 @@ async function showOrigins() {
   const { rows: found, table } = await engine.value(selection);
   const origins = await trace(engine, selection, 'rows', found.keys());
   if (app.pipeline !== pipeline) return;
-  const [source] = origins.filter(({ isSource }) => isSource);
+  const sources = origins.filter(({ isSource, elements }) => isSource && elements.length);
   const count = (number) => `${number} ${number === 1 ? 'row' : 'rows'}`;
-  if (!source) return say(count(found.length));
-  const { table: from } = await engine.value(source.ref);
-  const isSame = from.id === table.id;
-  markRows(elements, isSame ? undefined : from.id, source.elements);
-  say(
-    isSame
-      ? `${count(found.length)} selected`
-      : `${count(found.length)} selected, made from ${count(source.elements.length)}, which are outlined`,
-  );
+  if (!sources.length) return say(count(found.length));
+  const tables = await Promise.all(sources.map(async ({ ref }) => (await engine.value(ref)).table.id));
+  if (tables.includes(table.id)) {
+    markRows(elements);
+    return say(`${count(found.length)} selected`);
+  }
+  markRows(elements, new Map(sources.map(({ elements: rows }, i) => [tables[i], rows])));
+  const made = sources.map(({ elements: rows }) => count(rows.length)).join(' and ');
+  say(`${count(found.length)} selected, made from ${made}, which are outlined`);
 }
+
+/** Autark is large, and only some examples have a map. */
+const drawMap = async (...args) => (await import('./map.js')).drawMap(...args);
 
 async function open(file) {
   app = await startApp({
-    pipeline: createExample(cars),
+    pipeline: examples[byId('example').value](visflow, text),
     viewTypes: {
       'visflow.scatterplot': drawScatterplot,
       'visflow.histogram': drawHistogram,
       'visflow.parallel': drawParallel,
       'visflow.table': drawTable,
+      'visflow.heatmap': drawHeatmap,
+      'visflow.lines': drawLines,
+      'visflow.network': drawNetwork,
+      'visflow.map': drawMap,
+      'visflow.player': drawPlayer,
+      'visflow.reservoir': drawReservoir,
     },
     isEditable: true,
     saved: file,
@@ -93,6 +112,8 @@ followSelections(
   () => void app.commit(),
 );
 
+followControls(document.body, () => app, chartWith);
+
 byId('keep').onchange = keepSteps;
 byId('dashboard').onchange = ({ target }) => document.body.classList.toggle('dashboard', target.checked);
 byId('save').onclick = () => {
@@ -111,4 +132,16 @@ byId('file').onchange = async ({ target }) => {
   if (file) await open(file).catch(({ message }) => say(`${file.name} could not be opened. ${message}`));
 };
 
+byId('example').onchange = async ({ target }) => {
+  const isUsed = app.session.history.versions.length > 1 || app.session.isPreview;
+  if (isUsed && !confirm('Open the example without saving your work?')) {
+    target.value = shownExample;
+    return;
+  }
+  location.hash = target.value;
+};
+addEventListener('hashchange', () => location.reload());
+
+const shownExample = Object.hasOwn(examples, location.hash.slice(1)) ? location.hash.slice(1) : 'cars';
+byId('example').value = shownExample;
 await open();

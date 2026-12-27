@@ -642,7 +642,10 @@ const sort = defineModule({
 
 `defineModule` finds out from the defaults which field a parameter needs. `parameters` adds what they cannot say, such as
 limits, or choices that depend on the inputs. A parameter that is only in `parameters` has no default: the module chooses
-it in its `resolve`, which gets the inputs, and the record has what was chosen. `icon` is a small picture for the list, as
+it in its `resolve`, which gets the inputs, and the record has what was chosen. With `isList: true`, people can choose
+several of the `options`, and the value is a list. With `kind: 'code'`, a text has several lines, and the module runs when
+someone leaves the field. If a saved file can have code in it, opening the file runs it, so run it where it can do no harm:
+`examples/visflow/sandbox.js` shows how. `icon` is a small picture for the list, as
 an SVG path in a square of 24. `/tutorial/modules.html` shows all of this. If the engine is in a worker, the page needs these types as well.
 
 With Shift, a click adds a module to the selection, and dragging selects an area. What is selected can be moved, copied,

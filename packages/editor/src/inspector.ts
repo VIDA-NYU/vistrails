@@ -41,6 +41,7 @@ export class Inspector {
     const module = names.size === 1 && pipeline.find(first) ? first : undefined;
     if (names.size && !module) {
       this.shown = '';
+      this.lateField()?.blur();
       this.stop?.();
       this.stop = undefined;
       return this.form.show(this.element, pipeline, [...names]);
@@ -48,15 +49,25 @@ export class Inspector {
     const key = module ? this.keyFor(module) : 'none';
     if (key !== this.shown) {
       this.shown = key;
-      this.stop?.();
-      this.stop = undefined;
+      const late = this.lateField();
+      // Leaving the field makes the change.
+      if (late && !late.name.startsWith(`${module}.`)) late.blur();
       if (module) void this.draw(module, key);
-      else this.element.replaceChildren(create('p', {}, 'Select a module to change it. Select several with Shift.'));
+      else {
+        this.stop?.();
+        this.stop = undefined;
+        this.element.replaceChildren(create('p', {}, 'Select a module to change it. Select several with Shift.'));
+      }
     }
     const failure = module && this.app.failureOf(module);
     this.problem.textContent = failure ?? '';
     this.problem.hidden = !failure;
     if (module && pipeline.find(module)) refreshReadouts(this.element);
+  }
+
+  /** The field with text that is not yet a change, if someone is typing in one. */
+  private lateField(): HTMLTextAreaElement | null {
+    return this.element.querySelector<HTMLTextAreaElement>('[data-late]:focus');
   }
 
   /** Everything that decides which fields there are. */
@@ -80,6 +91,9 @@ export class Inspector {
     const depends = infos.some(([, { options }]) => typeof options === 'function');
     // Without its inputs, a choice becomes a text field.
     const inputs = depends ? await loadInputs(this.app.engine, pipeline, module).catch(() => undefined) : undefined;
+    const late = this.lateField();
+    // Another form would lose what they typed.
+    if (late) await new Promise((resolve) => late.addEventListener('focusout', resolve, { once: true }));
     if (key !== this.shown) return;
     // The user can have changed something in the meantime.
     const values = this.app.pipeline.find(module)!.parameters as Record<string, unknown>;
@@ -99,6 +113,7 @@ export class Inspector {
       ...this.createInputs(pipeline, module),
       remove,
     );
+    this.stop?.();
     this.stop = this.app.bind(form);
     refreshReadouts(form);
   }

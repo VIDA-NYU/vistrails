@@ -149,7 +149,7 @@ Also:
 - [examples/temperatures.mjs](examples/temperatures.mjs): the shortest complete pipeline
 - [examples/birds](examples/birds): a small app with a pipeline and the panel, and a question that it answers
 - [examples/tables](examples/tables): the editor, with modules for tables
-- [examples/visflow](examples/visflow): linked charts that follow subsets of a table, as in VisFlow
+- [examples/visflow](examples/visflow): linked charts, maps and networks that follow subsets of tables, as in VisFlow
 - [examples/shapes](examples/shapes): a drawing app with versions and no pipeline, whose files can be merged
 - [Changelog](CHANGELOG.md): what is new
 - [Roadmap](docs/ROADMAP.md): what is next, and known gaps

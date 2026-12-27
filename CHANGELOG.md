@@ -45,6 +45,10 @@ The packages have no releases yet, so everything is in one list, with the newest
 
 - **Charts can have outputs**, such as the rows that people select in them. `isVisual` marks the parameters that only matter for
   looks, so that changing them computes nothing and makes no version. `examples/visflow` uses this.
+- **Parameters that are lists or code**: `isList` lets people choose several of the `options`, and `kind: 'code'` is for text
+  with several lines. In a form of your own, use `data-list` and `data-late`.
+- **The VisFlow example has all the kinds of modules of VisFlow**: maps with Autark, networks, heatmaps, line charts, a player,
+  scripts, clusters, a neural network and more, and four pipelines to start from.
 - **Files with their data**: `app.pack()` makes a `.vt` file, which works for people who do not have the data. `openFile` reads it,
   and `pruneFile` removes data from it.
 - **The tutorials and examples are online**, at https://ctsilva.github.io/vistrails-js/.

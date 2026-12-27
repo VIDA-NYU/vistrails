@@ -2,62 +2,35 @@
  * @module Subsets
  * The subset flow of VisFlow (https://github.com/yubowenok/visflow) as modules of vistrails-js.
  *
- * What flows is a subset: some rows of a table, and their colors. No module here changes a table, except `average`, which
- * makes a new one. Every module says which row became which, so a result can be traced even through that one.
- *
- * A chart has an output with the rows that someone selected in it, as in VisFlow. They are a parameter, so another selection
- * is another computation, and gets a version. An axis is only visual, and gets none.
+ * No module here changes a table. They only choose rows, or change what these look like. Each says which row became which, so
+ * a result can be traced.
  */
-import { contentId, createPackage, defineModule, NO_ELEMENT, Pipeline } from '@vistrails/dataflow';
+import { defineModule } from '@vistrails/dataflow';
+import { CATEGORY_COLORS, colorAt, OTHER_COLOR, SCALES, shareIn } from './colors.mjs';
+import {
+  columnsOf,
+  compare,
+  constants,
+  createRandom,
+  createTable,
+  distinct,
+  keep,
+  numbersOf,
+  relate,
+  relatePairs,
+  shuffle,
+  subset,
+  valuesOf,
+  wholeTable,
+} from './subset.mjs';
 
-/** Colors for categories, in this order. The rest is gray. Any two of these can be told apart, also by color-blind people. */
-const CATEGORY_COLORS = ['#257de0', '#f47230', '#00b894'];
-const OTHER_COLOR = '#8a949e';
+/** The values in a line. Quotes are around those with a comma. */
+const cellsOf = (line) =>
+  Array.from(line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g), ([, quoted, plain]) =>
+    quoted === undefined ? plain : quoted.replaceAll('""', '"'),
+  );
 
-/** `rows` are positions in the table, in ascending order. `colors` has one for each of them, or `''`. The `legend` says what
- * colors mean. */
-export const subset = {
-  name: 'subset',
-  parts: ({ table, rows, colors, legend }) => ({ table: table.id, rows, colors, legend }),
-  elements: ({ rows }) => ({ rows: rows.length }),
-};
-
-function createTable(columns) {
-  const names = Object.keys(columns);
-  return { id: contentId(columns), names, columns, count: columns[names[0]]?.length ?? 0 };
-}
-
-const wholeTable = (table) => ({
-  table,
-  rows: Uint32Array.from({ length: table.count }, (_, row) => row),
-  colors: Array(table.count).fill(''),
-  legend: [],
-});
-
-const isNumeric = ({ columns }, name) => columns[name].every((value) => value === null || typeof value === 'number');
-const columnsOf = (port) => (inputs) => inputs[port].table.names;
-const numbersOf = (port) => (inputs) => inputs[port].table.names.filter((name) => isNumeric(inputs[port].table, name));
-
-function valuesOf({ table }, column) {
-  if (!Object.hasOwn(table.columns, column)) throw Error(column ? `There is no column "${column}"` : 'Choose a column');
-  return table.columns[column];
-}
-
-/** Say which rows of an input are in the output. */
-function relate(input, from, output, to) {
-  const places = new Map(Array.from(to.rows, (row, i) => [row, i]));
-  const targets = Uint32Array.from(from.rows, (row) => places.get(row) ?? NO_ELEMENT);
-  return { input, from: 'rows', output, to: 'rows', map: { kind: 'table', targets } };
-}
-
-/** The rows of a subset for which a test holds. They keep their colors. */
-function keep(from, test) {
-  const places = [...from.rows.keys()].filter((i) => test(from.rows[i]));
-  const rows = Uint32Array.from(places, (i) => from.rows[i]);
-  return { ...from, rows, colors: places.map((i) => from.colors[i]) };
-}
-
-const data = defineModule({
+export const data = defineModule({
   name: 'visflow.data',
   title: 'Data',
   description: 'Reads a table from text with commas. The first line has the names of the columns.',
@@ -71,10 +44,7 @@ const data = defineModule({
     return { text };
   },
   run(_, { text }) {
-    const [names, ...lines] = text
-      .trim()
-      .split(/\r?\n/)
-      .map((line) => line.split(','));
+    const [names, ...lines] = text.trim().split(/\r?\n/).map(cellsOf);
     if (lines.some(({ length }) => length !== names.length)) throw Error('Some lines have more or fewer values');
     const valueOf = (cell) => (cell === '' ? null : Number.isNaN(Number(cell)) ? cell : Number(cell));
     const columns = names.map((name, i) => [name, lines.map((line) => valueOf(line[i]))]);
@@ -82,98 +52,229 @@ const data = defineModule({
   },
 });
 
-const filter = defineModule({
+const MATCHES = {
+  contains: (value, wanted) => value.includes(wanted),
+  is: (value, wanted) => value === wanted,
+  matches: (value, wanted) => new RegExp(wanted, 'i').test(value),
+};
+
+export const filter = defineModule({
   name: 'visflow.filter',
   title: 'Filter',
-  description: 'Keeps the rows with a text in a column, or with a number between two limits.',
+  description:
+    'Keeps the rows with a text in a column, or with a number between two limits. The values can also come from Values.',
   category: 'Subsets',
   icon: 'M4 5h16l-6 8v7l-4-2v-5z',
-  tags: 'attribute range pattern search',
-  inputs: { in: subset },
+  tags: 'attribute range pattern search regular expression',
+  inputs: { in: subset, values: { type: constants, isOptional: true } },
   outputs: { out: subset },
-  defaults: { column: '', text: '' },
-  parameters: { column: { options: columnsOf('in') }, min: { kind: 'number' }, max: { kind: 'number' } },
-  run({ in: from }, { column, text, min = -Infinity, max = Infinity }) {
+  defaults: { column: '', how: 'contains', text: '' },
+  parameters: {
+    column: { options: columnsOf('in') },
+    how: { options: [...Object.keys(MATCHES), 'is between'] },
+    min: { kind: 'number' },
+    max: { kind: 'number' },
+  },
+  run({ in: from, values: given }, { column, how, text, min = -Infinity, max = Infinity }) {
     const values = valuesOf(from, column);
-    const hasLimits = min !== -Infinity || max !== Infinity;
+    const isBetween = how === 'is between';
+    const [low, high] = isBetween && given ? limitsIn(given) : [min, max];
+    const hasLimits = isBetween || low !== -Infinity || high !== Infinity;
+    const wanted = (given ? given.values.map(String) : [text]).map((each) =>
+      how === 'matches' ? each : each.toLowerCase(),
+    );
     const out = keep(from, (row) => {
       const value = values[row];
-      if (hasLimits && !(typeof value === 'number' && value >= min && value <= max)) return false;
-      return String(value ?? '')
-        .toLowerCase()
-        .includes(text.toLowerCase());
+      if (hasLimits && !(typeof value === 'number' && value >= low && value <= high)) return false;
+      const shown = String(value ?? '').toLowerCase();
+      return isBetween || wanted.some((each) => MATCHES[how](shown, each));
     });
     return { outputs: { out }, relations: [relate('in', from, 'out', out)] };
   },
 });
 
-const paint = defineModule({
-  name: 'visflow.paint',
-  title: 'Color',
-  description: 'Gives all rows one color, or a color for each value of a column. Every chart after it shows them.',
+function limitsIn({ values }) {
+  const numbers = values.map(Number).filter((value) => !Number.isNaN(value));
+  if (!numbers.length) throw Error('Give the limits as numbers');
+  return [Math.min(...numbers), Math.max(...numbers)];
+}
+
+export const sample = defineModule({
+  name: 'visflow.sample',
+  title: 'Sample',
+  description: 'Keeps some of the rows: the highest, the lowest or random ones, in all or in each group.',
   category: 'Subsets',
-  icon: 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',
-  tags: 'visual editor highlight encoding property',
+  icon: 'M4 18h16M6 14h12M9 10h6M11 6h2',
+  tags: 'filter extremum maximum minimum top random percent',
   inputs: { in: subset },
   outputs: { out: subset },
-  defaults: { color: '#d03b3b', by: '' },
-  parameters: { by: { label: 'or by', options: (inputs) => ['', ...columnsOf('in')(inputs)] } },
-  run({ in: from }, { color, by }) {
-    const relations = [relate('in', from, 'out', from)];
-    if (!by)
-      return { outputs: { out: { ...from, colors: Array(from.rows.length).fill(color), legend: [] } }, relations };
-    const values = valuesOf(from, by);
-    // From the whole table, so that a value keeps its color in every subset.
-    const categories = [...new Set(values)];
-    const colorOf = (value) => CATEGORY_COLORS[categories.indexOf(value)] ?? OTHER_COLOR;
-    const legend = CATEGORY_COLORS.slice(0, categories.length).map((color, i) => ({
-      label: String(categories[i] ?? 'none'),
-      color,
-    }));
-    if (categories.length > legend.length) legend.push({ label: 'other', color: OTHER_COLOR });
-    const colors = Array.from(from.rows, (row) => colorOf(values[row]));
-    return { outputs: { out: { ...from, colors, legend } }, relations };
+  defaults: { which: 'highest', column: '', amount: 10, unit: 'percent', group: '', distinct: false, seed: 1 },
+  parameters: {
+    which: { options: ['highest', 'lowest', 'random'] },
+    column: { options: (inputs) => ['', ...columnsOf('in')(inputs)] },
+    amount: { min: 0 },
+    unit: { options: ['percent', 'rows'] },
+    group: { label: 'in each', options: (inputs) => ['', ...columnsOf('in')(inputs)] },
+    distinct: { label: 'Count equal values once' },
+    seed: { label: 'random start', min: 1, step: 1 },
+  },
+  run({ in: from }, { which, column, amount, unit, group, distinct: isDistinct, seed }) {
+    const isRandom = which === 'random';
+    // Random rows need no column, unless equal values stay together.
+    const values = isRandom && !isDistinct ? undefined : valuesOf(from, column);
+    const groups = group ? valuesOf(from, group) : undefined;
+    const random = createRandom(seed);
+    const kept = new Set();
+    for (const rows of Map.groupBy(from.rows, (row) => groups?.[row] ?? '').values()) {
+      const known = isRandom ? rows : rows.filter((row) => values[row] !== null);
+      const keyOf = isDistinct ? (row) => values[row] : (row) => row;
+      const keys = [...new Set(known.map(keyOf))];
+      const ordered = isRandom
+        ? shuffle(keys, random)
+        : keys.sort((a, b) => compare(...(isDistinct ? [a, b] : [values[a], values[b]])));
+      if (which === 'highest') ordered.reverse();
+      const count = unit === 'rows' ? amount : Math.ceil((amount / 100) * keys.length);
+      const chosen = new Set(ordered.slice(0, count));
+      for (const row of known) if (chosen.has(keyOf(row))) kept.add(row);
+    }
+    const out = keep(from, (row) => kept.has(row));
+    return { outputs: { out }, relations: [relate('in', from, 'out', out)] };
   },
 });
 
-const combine = defineModule({
+export const paint = defineModule({
+  name: 'visflow.paint',
+  title: 'Color',
+  description: 'Gives all rows one color, or colors for the values of a column. Every chart after it shows them.',
+  category: 'Looks',
+  icon: 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',
+  tags: 'visual editor highlight encoding property scale',
+  inputs: { in: subset },
+  outputs: { out: subset },
+  defaults: { color: '#d03b3b', by: '', scale: 'categories' },
+  parameters: {
+    by: { label: 'or by', options: (inputs) => ['', ...columnsOf('in')(inputs)] },
+    scale: { label: 'with', options: ['categories', ...Object.keys(SCALES)] },
+  },
+  run({ in: from }, { color, by, scale }) {
+    const { colors, legend } = by
+      ? colorsBy(from, by, scale)
+      : { colors: Array(from.rows.length).fill(color), legend: [] };
+    return { outputs: { out: { ...from, colors, legend } }, relations: [relate('in', from, 'out', from)] };
+  },
+});
+
+/** From the whole table, so that a value keeps its color in every subset. */
+function colorsBy(from, column, scale) {
+  const values = valuesOf(from, column);
+  if (scale !== 'categories') {
+    if (values.some((value) => typeof value === 'string')) throw Error('This scale needs a column with numbers');
+    const share = shareIn(values);
+    const colorOf = (value) => (value === null ? OTHER_COLOR : colorAt(SCALES[scale], share(value)));
+    const known = distinct(values.filter((value) => value !== null));
+    const legend = [known[0], known.at(-1)].map((value) => ({ label: String(value), color: colorOf(value) }));
+    return { colors: Array.from(from.rows, (row) => colorOf(values[row])), legend };
+  }
+  const categories = [...new Set(values)];
+  const colorOf = (value) => CATEGORY_COLORS[categories.indexOf(value)] ?? OTHER_COLOR;
+  const legend = CATEGORY_COLORS.slice(0, categories.length).map((color, i) => ({
+    label: String(categories[i] ?? 'none'),
+    color,
+  }));
+  if (categories.length > legend.length) legend.push({ label: 'other', color: OTHER_COLOR });
+  return { colors: Array.from(from.rows, (row) => colorOf(values[row])), legend };
+}
+
+/** What someone sees first. */
+const LOOKS = { size: [4, 24], width: [1, 5], opacity: [0.2, 1] };
+
+export const look = defineModule({
+  name: 'visflow.look',
+  title: 'Size and border',
+  description:
+    'Sets the size, line width, opacity or border of the rows. All but the border can follow a column with numbers.',
+  category: 'Looks',
+  icon: 'M6 15a2 2 0 1 0 0 4a2 2 0 1 0 0-4M15 5a5 5 0 1 0 0 10a5 5 0 1 0 0-10',
+  tags: 'visual editor encoding property bubble transparent outline',
+  inputs: { in: subset },
+  outputs: { out: subset },
+  defaults: { what: 'size', by: '', border: '#111111' },
+  parameters: {
+    what: { options: [...Object.keys(LOOKS), 'border'] },
+    by: { options: (inputs) => ['', ...numbersOf('in')(inputs)] },
+    low: { label: 'value, or lowest', kind: 'number', min: 0 },
+    high: { label: 'highest', kind: 'number', min: 0 },
+    border: { label: 'border color' },
+  },
+  run({ in: from }, { what, by, border, ...given }) {
+    let valueOf = () => border;
+    if (what !== 'border') {
+      const { low = LOOKS[what][0], high = LOOKS[what][1] } = given;
+      const values = by ? valuesOf(from, by) : [];
+      const share = by ? shareIn(values) : () => 0;
+      // People compare the area of points, not their diameter.
+      const curve = what === 'size' ? Math.sqrt : (value) => value;
+      valueOf = by
+        ? (row) => (values[row] === null ? low : low + (high - low) * curve(share(values[row])))
+        : () => given.low ?? high;
+    }
+    const looks = { ...from.looks, [what]: Array.from(from.rows, valueOf) };
+    return { outputs: { out: { ...from, looks } }, relations: [relate('in', from, 'out', from)] };
+  },
+});
+
+const PORTS = ['first', 'second', 'third', 'fourth'];
+
+export const combine = defineModule({
   name: 'visflow.combine',
   title: 'Combine',
-  description: 'Union, intersection or difference of two subsets of one table. The colors of the second one win.',
+  description:
+    'Union, intersection or difference of up to four subsets of one table. The difference is the first without the others. The colors of the last one win.',
   category: 'Subsets',
   icon: 'M9 6a6 6 0 1 0 0 12a6 6 0 1 0 0-12M15 6a6 6 0 1 0 0 12a6 6 0 1 0 0-12',
   tags: 'set operator union intersection difference merge',
-  inputs: { first: subset, second: subset },
+  inputs: {
+    first: subset,
+    second: subset,
+    third: { type: subset, isOptional: true },
+    fourth: { type: subset, isOptional: true },
+  },
   outputs: { out: subset },
   defaults: { how: 'union' },
   parameters: { how: { options: ['union', 'intersection', 'difference'] } },
-  run({ first, second }, { how }) {
-    const { table } = first;
-    if (table.id !== second.table.id)
+  run(inputs, { how }) {
+    const ports = PORTS.filter((port) => inputs[port]);
+    const all = ports.map((port) => inputs[port]);
+    const [{ table }, ...others] = all;
+    if (others.some((other) => other.table.id !== table.id))
       throw Error('These rows are from different tables. Use Link to go from one to the other');
-    const [firstColors, secondColors] = [first, second].map(
-      ({ rows, colors }) => new Map(Array.from(rows, (row, i) => [row, colors[i]])),
-    );
+    const places = all.map(({ rows }) => new Map(Array.from(rows, (row, i) => [row, i])));
     const isIn = {
       union: () => true,
-      intersection: (row) => firstColors.has(row) && secondColors.has(row),
-      difference: (row) => !secondColors.has(row),
+      intersection: (row) => places.every((each) => each.has(row)),
+      difference: (row) => !places.slice(1).some((each) => each.has(row)),
     }[how];
-    const rows = Uint32Array.from(new Set([...first.rows, ...second.rows]))
+    const rows = Uint32Array.from(new Set(all.flatMap(({ rows }) => [...rows])))
       .sort()
       .filter(isIn);
-    const colors = Array.from(rows, (row) => secondColors.get(row) || firstColors.get(row) || '');
-    const legend = [...first.legend, ...second.legend].filter(
-      ({ label, color }, i, all) => all.findIndex((other) => other.label === label && other.color === color) === i,
-    );
-    const out = { table, rows, colors, legend };
-    const relations = [relate('first', first, 'out', out)];
-    if (how !== 'difference') relations.push(relate('second', second, 'out', out));
-    return { outputs: { out }, relations };
+    /** What the last input that says something says. */
+    const last = (row, listOf) => all.reduce((found, input, i) => listOf(input)?.[places[i].get(row)] || found, null);
+    const names = new Set(all.flatMap(({ looks = {} }) => Object.keys(looks)));
+    const looks = [...names].map((name) => [name, Array.from(rows, (row) => last(row, ({ looks }) => looks?.[name]))]);
+    const colors = Array.from(rows, (row) => last(row, ({ colors }) => colors) ?? '');
+    const legend = all
+      .flatMap((each) => each.legend)
+      .filter(
+        ({ label, color }, i, all) => all.findIndex((other) => other.label === label && other.color === color) === i,
+      );
+    const out = { table, rows, colors, legend, looks: Object.fromEntries(looks) };
+    // Nothing of the others is in a difference.
+    const sources = how === 'difference' ? ports.slice(0, 1) : ports;
+    return { outputs: { out }, relations: sources.map((port) => relate(port, inputs[port], 'out', out)) };
   },
 });
 
-const link = defineModule({
+export const link = defineModule({
   name: 'visflow.link',
   title: 'Link',
   description: 'Keeps the rows of one table whose value is also in a column of another table.',
@@ -190,153 +291,89 @@ const link = defineModule({
     keys.rows.forEach((row, i) => wanted.set(sources[row], [...(wanted.get(sources[row]) ?? []), i]));
     const out = keep(from, (row) => wanted.has(values[row]));
     const pairs = Array.from(out.rows, (row, i) => wanted.get(values[row]).flatMap((place) => [place, i])).flat();
-    const fromKeys = {
-      input: 'keys',
-      from: 'rows',
-      output: 'out',
-      to: 'rows',
-      map: { kind: 'pairs', pairs: Uint32Array.from(pairs) },
-    };
-    return { outputs: { out }, relations: [relate('in', from, 'out', out), fromKeys] };
+    return { outputs: { out }, relations: [relate('in', from, 'out', out), relatePairs('keys', pairs)] };
   },
 });
 
-/** What VisFlow calls a data mutation boundary. There, colors and selections end here. */
-const average = defineModule({
-  name: 'visflow.average',
-  title: 'Average',
-  description:
-    'Makes a new table: for each value of a column, how many rows have it, and the average of another column.',
-  category: 'New tables',
-  icon: 'M4 20h16M6 16v-5M12 16V5M18 16V9M4 12h16',
-  tags: 'aggregation group mean',
+export const values = defineModule({
+  name: 'visflow.constants',
+  title: 'Values',
+  description: 'Gives values to a filter. They are from a column, or typed, with commas between them.',
+  category: 'Subsets',
+  icon: 'M5 7h3v10M12 7h7M12 12h7M12 17h7',
+  tags: 'constants generator extract list',
+  inputs: { in: { type: subset, isOptional: true } },
+  outputs: { out: constants },
+  defaults: { text: '', column: '', distinct: true, sort: false },
+  parameters: {
+    text: { label: 'values' },
+    column: { label: 'or from', options: (inputs) => (inputs.in ? columnsOf('in')(inputs) : ['']) },
+    distinct: { label: 'Each only once' },
+  },
+  run({ in: from }, { text, column, distinct: isDistinct, sort }) {
+    let values;
+    if (from) {
+      const all = valuesOf(from, column);
+      values = Array.from(from.rows, (row) => all[row]).filter((value) => value !== null);
+    } else
+      values = text
+        .split(',')
+        .map((each) => each.trim())
+        .filter(Boolean)
+        .map((each) => (Number.isNaN(Number(each)) ? each : Number(each)));
+    if (isDistinct) values = [...new Set(values)];
+    if (sort) values = values.toSorted(compare);
+    return { outputs: { out: { values } } };
+  },
+});
+
+/** The app draws a slider and a button for it. */
+export const player = defineModule({
+  name: 'visflow.player',
+  title: 'Player',
+  description: 'Keeps the rows with one value of a column, such as a year, and can play through all of them.',
+  category: 'Subsets',
+  icon: 'M7 5l12 7-12 7z',
+  tags: 'series time animation sequence',
   inputs: { in: subset },
   outputs: { out: subset },
-  defaults: { group: '', column: '' },
-  parameters: { group: { options: columnsOf('in') }, column: { options: numbersOf('in') } },
-  run({ in: from }, { group, column }) {
-    const [labels, values] = [valuesOf(from, group), valuesOf(from, column)];
-    const groups = new Map();
-    const pairs = [];
-    from.rows.forEach((row, i) => {
-      const found = groups.get(labels[row]) ?? { place: groups.size, rows: 0, count: 0, sum: 0 };
-      groups.set(labels[row], found);
-      found.rows += 1;
-      if (values[row] !== null) {
-        found.count += 1;
-        found.sum += values[row];
-      }
-      pairs.push(i, found.place);
-    });
-    const all = [...groups.values()];
-    const table = createTable({
-      [group]: [...groups.keys()],
-      rows: all.map(({ rows }) => rows),
-      [`average ${column}`]: all.map(({ sum, count }) => (count ? sum / count : null)),
-    });
-    const relation = {
-      input: 'in',
-      from: 'rows',
-      output: 'out',
-      to: 'rows',
-      map: { kind: 'pairs', pairs: Uint32Array.from(pairs) },
-    };
-    return { outputs: { out: wholeTable(table) }, relations: [relation] };
+  defaults: { column: '' },
+  parameters: {
+    column: { options: columnsOf('in') },
+    at: { label: 'value' },
+    speed: { label: 'steps per second', kind: 'number', min: 0.5, max: 10, step: 0.5, default: 2, isVisual: true },
+  },
+  run({ in: from }, { column, at }) {
+    const values = valuesOf(from, column);
+    const all = distinct(Array.from(from.rows, (row) => values[row])).map(String);
+    // Another column does not have the old value.
+    const now = all.includes(at) ? at : all[0];
+    const out = keep(from, (row) => String(values[row]) === now);
+    return { outputs: { out }, relations: [relate('in', from, 'out', out)] };
   },
 });
 
-/** A chart that people can select in. The rows are positions in the table. It computes the selection, and the app draws it. */
-function defineChart({ name, parameters = {}, ...about }) {
-  const visual = Object.entries(parameters).map(([parameter, info]) => [parameter, { ...info, isVisual: true }]);
-  return defineModule({
-    ...about,
-    name,
-    category: 'Charts',
-    inputs: { in: subset },
-    outputs: { selection: subset },
-    defaults: { rows: [] },
-    parameters: { ...Object.fromEntries(visual), rows: { label: 'selected' } },
-    run({ in: from }, { rows }) {
-      const selected = new Set(rows);
-      const selection = keep(from, (row) => selected.has(row));
-      return { outputs: { selection }, relations: [relate('in', from, 'selection', selection)] };
-    },
-  });
-}
-
-const axis = { options: numbersOf('in') };
-
-export const scatterplot = defineChart({
-  name: 'visflow.scatterplot',
-  title: 'Scatterplot',
-  description: 'Drag over points to select them. With Shift, they are added.',
-  icon: 'M4 4v16h16M9 15v.01M12 10v.01M16 12v.01M17 7v.01M8 11v.01',
-  tags: 'points xy',
-  parameters: { x: axis, y: axis },
+/** The app draws a button that changes the rows. */
+export const reservoir = defineModule({
+  name: 'visflow.reservoir',
+  title: 'Reservoir',
+  description: 'Holds the rows that it had when someone released them, whatever comes in later.',
+  category: 'Subsets',
+  icon: 'M5 4v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4M5 11h14',
+  tags: 'data save hold release',
+  inputs: { in: subset },
+  outputs: { out: subset },
+  defaults: { rows: [] },
+  parameters: { rows: { label: 'held', kind: 'data' } },
+  run({ in: from }, { rows }) {
+    const held = new Set(rows);
+    const places = new Map(Array.from(from.rows, (row, i) => [row, i]));
+    const kept = Uint32Array.from(held)
+      .sort()
+      .filter((row) => row < from.table.count);
+    const listFor = (list, none) => Array.from(kept, (row) => list[places.get(row)] ?? none);
+    const looks = Object.entries(from.looks ?? {}).map(([name, list]) => [name, listFor(list, null)]);
+    const out = { ...from, rows: kept, colors: listFor(from.colors, ''), looks: Object.fromEntries(looks) };
+    return { outputs: { out }, relations: [relate('in', from, 'out', out)] };
+  },
 });
-
-export const histogram = defineChart({
-  name: 'visflow.histogram',
-  title: 'Histogram',
-  description: 'Drag over bars to select their rows. With Shift, they are added.',
-  icon: 'M4 20h16M6 20v-6h3v6M11 20V5h3v15M16 20v-9h3v9',
-  tags: 'bars distribution',
-  parameters: { column: axis, bins: { kind: 'number', min: 4, max: 40, step: 1 } },
-});
-
-export const parallel = defineChart({
-  name: 'visflow.parallel',
-  title: 'Parallel coordinates',
-  description: 'Drag along an axis to select the lines that go through there. With Shift, they are added.',
-  icon: 'M5 4v16M12 4v16M19 4v16M5 8l7 8 7-10M5 16l7-9 7 9',
-  tags: 'lines multivariate axes',
-});
-
-export const list = defineChart({
-  name: 'visflow.table',
-  title: 'Table',
-  description: 'Click on rows to select them, and again to take them out.',
-  icon: 'M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14',
-  tags: 'rows data',
-});
-
-export const visflow = createPackage({
-  name: 'visflow',
-  title: 'VisFlow',
-  description: 'Follows subsets of tables through charts.',
-  modules: [data, filter, paint, combine, link, average, scatterplot, histogram, parallel, list],
-});
-
-/** Where the modules of the example are, so that no connection crosses a chart. */
-const PLACES = {
-  cars: { x: 340, y: 0 },
-  origin: { x: 100, y: 90 },
-  scatterplot: { x: 0, y: 200 },
-  highlight: { x: 370, y: 380 },
-  all: { x: 390, y: 490 },
-  histogram: { x: 240, y: 610 },
-  average: { x: 640, y: 380 },
-  table: { x: 600, y: 490 },
-};
-
-/** The first steps of the guide of VisFlow: what is selected in the scatterplot is red in the histogram. */
-export function createExample(text) {
-  return new Pipeline([visflow])
-    .add('cars', data, { text })
-    .add('origin', paint, { by: 'origin' })
-    .add('scatterplot', scatterplot, { x: 'horsepower', y: 'mpg' })
-    .add('highlight', paint)
-    .add('all', combine)
-    .add('histogram', histogram, { column: 'weight' })
-    .add('average', average, { group: 'cylinders', column: 'mpg' })
-    .add('table', list)
-    .connect('cars.out', 'origin.in')
-    .connect('origin.out', 'scatterplot.in')
-    .connect('scatterplot.selection', 'highlight.in')
-    .connect('cars.out', 'all.first')
-    .connect('highlight.out', 'all.second')
-    .connect('all.out', 'histogram.in')
-    .connect('scatterplot.selection', 'average.in')
-    .connect('average.out', 'table.in')
-    .place(new Map(Object.entries(PLACES)));
-}

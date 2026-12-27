@@ -1,20 +1,55 @@
 # VisFlow with vistrails-js
 
-An experiment: the subset flow of [VisFlow](https://github.com/yubowenok/visflow), written again as modules of vistrails-js. No code is
-from VisFlow. Open it with `npm run dev`, at `/examples/visflow/`.
+The subset flow of [VisFlow](https://github.com/yubowenok/visflow), written again as modules of vistrails-js. No code is from
+VisFlow. Open it with `npm run dev`, at `/examples/visflow/`.
 
-Drag over points in the scatterplot. They become red in the histogram, and the table shows their averages. Click on a row of that
-table, and the cars behind it get an outline. Then select something else, and go back in the version tree.
+Choose an example at the top:
+
+- **Cars**: drag over points in the scatterplot. They become red in the histogram, and the table shows their averages. Click on
+  a row of that table, and the cars behind it get an outline. Then select something else, and go back in the version tree.
+- **Countries over time**: select lines, then press play. The same countries are red in the scatterplot in every year.
+- **Airports and flights**: drag over airports on the map. They become red in the network of flights.
+- **Learning from cars**: a neural network learns the mileage from most of the cars and predicts it for the rest. Clusters give
+  the colors at the side of the heatmap.
+
+## What became what
+
+| VisFlow | Here |
+| --- | --- |
+| Data source | Data |
+| Attribute filter | Filter, Sample |
+| Visual editor | Color, Size and border |
+| Set operator | Combine, for up to four subsets |
+| Linker | Link |
+| Constants generator | Values |
+| Series player | Player |
+| Data reservoir | Reservoir |
+| Aggregation, join, series transpose | Aggregate, Join, Columns to rows |
+| Script editor | Script |
+| k-means, neural network | Clusters, Neural network |
+| Scatterplot, histogram, parallel coordinates, table | The same |
+| Heatmap, line chart, network, map | The same. [Autark](https://autarkjs.org) draws the map |
+
+## What is different
 
 | VisFlow | Here |
 | --- | --- |
 | A chart has an output with the selected rows | The same. The selected rows are a parameter |
 | Undo is a stack | Each selection is a version in a tree. A new axis is not, because it computes nothing |
-| Colors and selections end where a node makes a new table | Colors do too, but a selection can be traced to the rows behind it |
+| Colors and selections end where a node makes a new table | Colors do too, but a selection can be traced to the rows behind it. Only a script ends that |
 | VisMode shows only the charts | Dashboard |
-| Set operators take any number of inputs | Combine takes two |
+| Scripts run in the page, can draw, and can keep a state | They run in a sandbox without the page and the network, for at most five seconds. They only make tables, so the same input always gives the same result |
+| The reservoir can close a loop | It holds rows, but a pipeline has no loops |
+| Selected edges of a network are chosen by hand | They are those between the selected points |
 
-Missing are maps, networks, heatmaps, line charts, scripts, FlowSense, accounts and the server.
+Missing are FlowSense, accounts and the server.
 
-`cars.csv` is made from `cars.json` in [vega-datasets](https://github.com/vega/vega-datasets). The data was collected for the 1983 exposition
-of the American Statistical Association.
+The map needs WebGPU. It loads its background from the servers of OpenStreetMap, so these see which area is shown.
+
+## Data
+
+All of it is made from files in [vega-datasets](https://github.com/vega/vega-datasets):
+
+- `cars.csv` from `cars.json`, collected for the 1983 exposition of the American Statistical Association
+- `countries.csv` from `gapminder.json`, with data of [Gapminder](https://www.gapminder.org)
+- `airports.csv` and `flights.csv` from `airports.csv` and `flights-airport.csv`, for the United States
