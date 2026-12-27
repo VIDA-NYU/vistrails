@@ -7,7 +7,8 @@ Provenance for web apps, after [VisTrails](https://www.vistrails.org/).
 An app built on it remembers how everything in it was made. People can go back to any version, continue from there in another
 direction, and ask where a result came from. The app gets this without writing it.
 
-**[Try the tutorials and examples](https://ctsilva.github.io/vistrails-js/)** in your browser.
+**[Try the tutorials and examples](https://ctsilva.github.io/vistrails-js/)** in your browser, or read
+[a short history of VisTrails](https://ctsilva.github.io/vistrails-js/history.html).
 
 ## What provenance is
 
@@ -151,6 +152,7 @@ Also:
 - [examples/tables](examples/tables): the editor, with modules for tables
 - [examples/visflow](examples/visflow): linked charts, maps and networks that follow subsets of tables, as in VisFlow
 - [examples/shapes](examples/shapes): a drawing app with versions and no pipeline, whose files can be merged
+- [Comparison](docs/COMPARISON.md): how related systems keep provenance
 - [Changelog](CHANGELOG.md): what is new
 - [Roadmap](docs/ROADMAP.md): what is next, and known gaps
 
@@ -203,6 +205,15 @@ document.body.append(panel.element);
 
 - **Faceta** aligns range scans and reconstructs surfaces. This code started there.
 - **birdvis-js** is BirdVis, for the occurrence of bird species, in the browser. It has pipelines of up to 500 modules.
+
+## Where it comes from
+
+Juliana Freire and Claudio Silva started VisTrails at the University of Utah in 2005. Workflow systems were made to repeat the
+same work, but people who explore data hardly ever repeat anything. So VisTrails recorded each change of a workflow, and kept all
+versions in a tree. Version 1.0 came out in 2007, and the last release, 2.2.4, in 2016. It was used for climate data, habitats
+and quantum physics, among others, and has not been maintained since 2018.
+
+[A short history of VisTrails](https://ctsilva.github.io/vistrails-js/history.html) has more, with the people, papers and sources.
 
 ## Compared with VisTrails
 

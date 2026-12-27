@@ -10,10 +10,29 @@
 .splash {
   display: block;
   width: 100%;
-  max-width: 720px;
+  max-width: 480px;
   height: auto;
   margin: 0 0 32px;
   border-radius: 10px;
+}
+.start > .table {
+  max-width: 720px;
+}
+.picture {
+  max-width: 720px;
+  margin: 24px 0;
+}
+.picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.picture figcaption {
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 14px;
 }
 .cards {
   display: grid;

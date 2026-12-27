@@ -1,7 +1,8 @@
 # VisFlow with vistrails-js
 
 The subset flow of [VisFlow](https://github.com/yubowenok/visflow), written again as modules of vistrails-js. No code is from
-VisFlow. Open it with `npm run dev`, at `/examples/visflow/`.
+VisFlow. [Open it in your browser](https://ctsilva.github.io/vistrails-js/examples/visflow/index.html), or with `npm run dev`, at
+`/examples/visflow/`.
 
 Choose an example at the top:
 

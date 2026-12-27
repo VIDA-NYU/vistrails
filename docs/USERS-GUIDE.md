@@ -15,8 +15,8 @@ direction, and nothing that you kept is replaced. All of this is in the panel ca
 
 ## Exercise: two answers to one question
 
-This takes about ten minutes, in the Birds example. Someone has to start it for you, or you do it as in the
-[README](../README.md#start) and choose **Birds** on the first page. It shows how many birds were seen in each habitat, and at the
+This takes about ten minutes, in the
+[Birds example](https://ctsilva.github.io/vistrails-js/examples/birds/index.html), which runs in your browser. It shows how many birds were seen in each habitat, and at the
 start it says grassland 11 and woodland 10.
 
 Click **woodland** below the chart. The list shows the three observations that make up the 10 birds. It stays there, and
@@ -174,7 +174,7 @@ that has the module, and everything works again. The person who made the app nee
 
 ## Building the computation yourself
 
-Some apps have an **editor**, in which you connect the modules yourself. **Tables**, on the same page as Birds, is an example:
+Some apps have an **editor**, in which you connect the modules yourself. [Tables](https://ctsilva.github.io/vistrails-js/examples/tables/index.html) is an example:
 
 <img src="../public/pictures/tables.jpg" width="600" alt="The Tables example: a list of modules, the canvas with connected modules, and the settings of one.">
 

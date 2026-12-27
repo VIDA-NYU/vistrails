@@ -51,7 +51,8 @@ The packages have no releases yet, so everything is in one list, with the newest
   scripts, clusters, a neural network and more, and four pipelines to start from.
 - **Files with their data**: `app.pack()` makes a `.vt` file, which works for people who do not have the data. `openFile` reads it,
   and `pruneFile` removes data from it.
-- **The tutorials and examples are online**, at https://ctsilva.github.io/vistrails-js/.
+- **The tutorials and examples are online**, at https://ctsilva.github.io/vistrails-js/. The start page says what provenance is, and
+  another page has a short history of VisTrails.
 - **The tutorials have pictures** of modules, pipelines, versions and relations. They are drawn from the code of the cells.
 - **Files of the original VisTrails open**, with their versions, tags, notes, pictures and logs. `saveOriginal` adds new versions to
   them, which VisTrails can open.

@@ -4,6 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>vistrails-js</title>
+    <meta
+      name="description"
+      content="Provenance for web apps, after VisTrails: versions in a tree, a record of what ran, and where each result came from."
+    />
     <link rel="icon" type="image/svg+xml" href="./pictures/icon.svg" />
     <link rel="stylesheet" href="./tutorial/tutorial.css" />
     <link rel="stylesheet" href="./tutorial/start.css" />
@@ -13,15 +17,97 @@
       <img class="splash" src="./pictures/splash.svg" width="800" height="498" alt="VisTrails 3" />
       <h1>vistrails-js</h1>
       <p class="lede">
-        Build web apps that remember how every result was made. You describe the work as a dataflow of modules. The
-        library runs what changed, and keeps a tree of the versions that people decided to keep.
+        Provenance for web apps. An app built with this library remembers how everything in it was made. People can go
+        back to any version, continue from there in another direction, and ask where a result came from.
       </p>
       <p>
-        It follows the model of <a href="https://www.vistrails.org/">VisTrails</a>, and works with any library that
-        draws.
+        It follows the model of <a href="./history.html">VisTrails</a>, and works with any library that draws.
+        <a href="#try">Try it</a>, <a href="#tutorials">learn to use it</a>, or read first what provenance is.
       </p>
 
-      <h2>A question to start with</h2>
+      <h2 id="provenance">What provenance is</h2>
+      <p>
+        For a painting, provenance is the record of where it came from and whose hands it passed through. A result on a
+        computer has such a history too: the data that it started from, each step that led to it, and the people who
+        chose those steps. It lets others understand a result, check it, and make it again.
+      </p>
+      <p>
+        Scientists kept it in laboratory notebooks. On a computer, people try so many things so quickly that nobody
+        writes them all down. Then simple questions become hard to answer:
+      </p>
+      <ul>
+        <li>Who made this, and when? Who changed it since?</li>
+        <li>What was done to get it, with which data and which settings?</li>
+        <li>One of the inputs was wrong. Which results depend on it?</li>
+        <li>What else was tried, and why was it given up?</li>
+      </ul>
+      <p>So the software should keep the record while people work. This library keeps several kinds of it:</p>
+      <div class="table">
+        <table>
+          <thead>
+            <tr>
+              <th>Kind</th>
+              <th>Says</th>
+              <th>Here</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>The recipe</th>
+              <td>what should be done</td>
+              <td>a pipeline of modules, or any other state of an app</td>
+            </tr>
+            <tr>
+              <th>The log</th>
+              <td>what ran, when, for whom, and whether it failed</td>
+              <td>runs</td>
+            </tr>
+            <tr>
+              <th>The evolution</th>
+              <td>how the recipe itself changed, with everything that was tried</td>
+              <td>versions, in a tree</td>
+            </tr>
+            <tr>
+              <th>The causes</th>
+              <td>what depends on what</td>
+              <td>links between all of these</td>
+            </tr>
+            <tr>
+              <th>The reasons</th>
+              <td>why someone did it</td>
+              <td>names and notes</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="how">How it works</h2>
+      <p>
+        One idea is behind all of this: <strong>a step says that something led to something else.</strong> A change
+        leads from one version to the next. A module that runs leads from its inputs to its results. If people go back
+        and try something else, the tree gets a new branch, and nothing is lost.
+      </p>
+      <figure class="picture">
+        <a href="./examples/shapes/index.html">
+          <img
+            src="./pictures/shapes-example.jpg"
+            width="1000"
+            height="700"
+            alt="A drawing with three shapes. Next to it is a tree of versions with two branches, one of them by Ben, and below it the versions that led to the picture."
+          />
+        </a>
+        <figcaption>
+          The Shapes example. Ana’s versions are blue, and Ben’s are orange. The line at the bottom says where a picture
+          of the drawing came from.
+        </figcaption>
+      </figure>
+      <p>
+        A drawing needs no more than that. If an app computes something, describe the work as a pipeline, such as “read,
+        smooth, count”. Then only what changed runs again, each run is recorded, and a bar in a chart leads back to the
+        rows of the table behind it.
+      </p>
+
+      <h2 id="try">Try it: which bird disappeared?</h2>
       <p>
         A bar says that 10 birds were seen in woodland. If the season starts in week 22, it says 8. Which observation
         disappeared? Open the <a href="./examples/birds/index.html">Birds example</a>, and find out:
@@ -37,7 +123,7 @@
         has the answers, and <a href="./tutorial/existing-app.html">An app that you have</a> shows how an app does it.
       </p>
 
-      <h2>Tutorials</h2>
+      <h2 id="tutorials">Tutorials</h2>
       <p>
         The code on these pages runs in the page, and you can change it. Each one can be read alone, so start with what
         you want to do:
@@ -92,7 +178,7 @@
         </li>
       </ul>
 
-      <h2>Examples</h2>
+      <h2 id="examples">Examples</h2>
       <ul class="cards">
         <li>
           <a href="./examples/birds/index.html">
@@ -115,9 +201,28 @@
             <p>A drawing that two people can change apart, and put together.</p>
           </a>
         </li>
+        <li>
+          <a href="./examples/visflow/index.html">
+            <img src="./pictures/visflow.jpg" alt="" />
+            <h3>VisFlow</h3>
+            <p>Linked charts, maps and networks. What you select in one is marked in the others.</p>
+          </a>
+        </li>
       </ul>
 
-      <h2>Read more</h2>
+      <h2 id="history">Where it comes from</h2>
+      <p>
+        VisTrails was a system for scientific workflows and visualization. Juliana Freire and Claudio Silva started it
+        at the University of Utah in 2005. Workflow systems were made to repeat the same work, but people who explore
+        data hardly ever repeat anything. So VisTrails kept every version of a workflow, in a tree. It was used for
+        climate data, habitats and quantum physics, among others. Its last release was in 2016.
+      </p>
+      <p>
+        This project brings the idea to web apps, and still opens the old files.
+        <a href="./history.html">Read the history of VisTrails</a>.
+      </p>
+
+      <h2 id="documentation">Documentation</h2>
       <p>These are on GitHub:</p>
       <ul>
         <li>
@@ -139,6 +244,15 @@
         <li>
           <a href="https://github.com/ctsilva/vistrails-js/blob/main/docs/FILE-FORMAT.md">File format</a>: what a saved
           file has
+        </li>
+        <li>
+          <a href="https://github.com/ctsilva/vistrails-js/blob/main/docs/COMPARISON.md">Comparison</a>: how related
+          systems keep provenance
+        </li>
+        <li>
+          <a href="https://github.com/ctsilva/vistrails-js/blob/main/CHANGELOG.md">Changelog</a> and
+          <a href="https://github.com/ctsilva/vistrails-js/blob/main/docs/ROADMAP.md">roadmap</a>: what is new, what is
+          next, and known gaps
         </li>
       </ul>
     </main>

@@ -6,6 +6,8 @@
 
 If your app computes nothing and only needs versions, read [Apps without a pipeline](#apps-without-a-pipeline). That is all.
 
+The [README](../README.md#what-provenance-is) says what provenance is, and why to keep it.
+
 This is for people who make apps or modules. For those who use an app, there is a [user's guide](USERS-GUIDE.md).
 
 ## Four parts
@@ -20,7 +22,7 @@ This is for people who make apps or modules. For those who use an app, there is 
 A `Session` joins them for an app. There is always one current pipeline. The user changes it, it
 runs, and the result becomes a version if the user accepts it.
 
-This is the model of [VisTrails](https://www.vistrails.org/): a pipeline is a specification, and the
+This is the model of [VisTrails](https://ctsilva.github.io/vistrails-js/history.html): a pipeline is a specification, and the
 engine always gets all of it. Unlike VisTrails, a history has one version per accepted result, not
 one per change. What the user did is the difference between the pipelines of a version and its parent.
 

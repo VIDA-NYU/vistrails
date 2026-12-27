@@ -1,4 +1,4 @@
-// The start page has all tutorials and examples, and its links and pictures work.
+// The start page has all tutorials and examples and the history of VisTrails, and its links and pictures work.
 import assert from 'node:assert/strict';
 import { readdir } from 'node:fs/promises';
 
@@ -11,6 +11,7 @@ export async function run(page) {
   const tutorials = (await readdir('tutorial')).filter((name) => name.endsWith('.html'));
   const examples = (await readdir('examples', { withFileTypes: true })).filter((entry) => entry.isDirectory());
   const expected = [
+    '/history.html',
     ...tutorials.map((name) => `/tutorial/${name}`),
     ...examples.map(({ name }) => `/examples/${name}/index.html`),
   ];
@@ -24,7 +25,7 @@ export async function run(page) {
     const title = await page.title();
     await page.goto(link);
     assert.notEqual(await page.title(), title, link);
-    if (link.includes('/tutorial/')) await page.locator('nav .home').click();
+    if (!link.includes('/examples/')) await page.locator('nav .home').click();
     else await page.goto(start);
     assert.equal(await page.title(), 'vistrails-js');
   }
