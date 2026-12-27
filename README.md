@@ -11,10 +11,9 @@ another direction, and ask where a result came from. The application gets this w
 The history and the engine do not need a browser, so they also work in Node, for example in a script or on a server. For web
 apps, there are a version tree, forms and an editor. The files are JSON, which other languages can read.
 
-It opens the files of the original VisTrails, with their versions, but does not run their Python modules. The repository and the
-folder are still called `vistrails-js`.
+It opens the files of the original VisTrails, with their versions, but does not run their Python modules.
 
-**[Try the tutorials and examples](https://ctsilva.github.io/vistrails-js/)** in your browser.
+**[Try the tutorials and examples](https://vida-nyu.github.io/vistrails/)** in your browser.
 
 ## What provenance is
 
@@ -130,15 +129,17 @@ This is an early version. The API still changes, and the packages are not on npm
 
 ## Start
 
-It needs Node 24 or later.
+It needs Node 24 or later. The projects that use it expect the folder name `vistrails-js`:
 
 ```sh
+git clone https://github.com/VIDA-NYU/vistrails.git vistrails-js
+cd vistrails-js
 npm install
 npm run example   # which sightings are behind each bar?
 npm run dev       # then open the address that it prints
 ```
 
-The page of `npm run dev` has all tutorials and examples. It is also [online](https://ctsilva.github.io/vistrails-js/). In the tutorials, you can change the code and run it:
+The page of `npm run dev` has all tutorials and examples. It is also [online](https://vida-nyu.github.io/vistrails/). In the tutorials, you can change the code and run it:
 
 - **Just enough JavaScript**: what the other tutorials use, for people who know another language
 - **Your first app**: modules, a pipeline, a form and versions, step by step

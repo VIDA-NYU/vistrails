@@ -6,7 +6,8 @@ The packages have no releases yet, so everything is in one list, with the newest
 
 ### Changed
 
-- **The name is VisTrails 3.** The repository, the names of the packages and the files stay as they are.
+- **The name is VisTrails 3**, and the repository is https://github.com/VIDA-NYU/vistrails. The packages keep their names, and all
+  saved files still open.
 - **One history for versions and runs**, in a package of its own, `@vistrails/history`. Everything that happens is a step,
   from something to something. An app without a pipeline can use this package alone. `docs/MODEL-PROPOSAL.md` explains it.
   - `new Session(types, history)` takes a `History`. `session.history` and `session.versions` replace
@@ -52,7 +53,7 @@ The packages have no releases yet, so everything is in one list, with the newest
   scripts, clusters, a neural network and more, and four pipelines to start from.
 - **Files with their data**: `app.pack()` makes a `.vt` file, which works for people who do not have the data. `openFile` reads it,
   and `pruneFile` removes data from it.
-- **The tutorials and examples are online**, at https://ctsilva.github.io/vistrails-js/. The start page says what provenance is
+- **The tutorials and examples are online**, at https://vida-nyu.github.io/vistrails/. The start page says what provenance is
   and where this comes from.
 - **The tutorials have pictures** of modules, pipelines, versions and relations. They are drawn from the code of the cells.
 - **Files of the original VisTrails open**, with their versions, tags, notes, pictures and logs. `saveOriginal` adds new versions to

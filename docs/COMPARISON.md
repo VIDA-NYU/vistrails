@@ -6,7 +6,7 @@ Written on December 26, 2026, from the code and documentation of these commits:
 | --- | --- | --- |
 | [Curio](https://github.com/urban-toolkit/curio) | `221541bf5` | A web app for urban visual analytics, in which several people edit a dataflow together |
 | VisTrailsJL | `cc873d839` | VisTrails in Julia. The repository also has the original Python VisTrails |
-| VisTrails 3 | `b6e97ff` | Libraries that add versions, dataflow and provenance to applications. Its repository is `vistrails-js` |
+| VisTrails 3 | `b6e97ff` | Libraries that add versions, dataflow and provenance to applications. |
 | [MeshLab2](https://github.com/cnr-isti-vclab/meshlab2) | `d29a1d2b` | A desktop app to process and edit meshes and point clouds. It has no dataflow |
 | [VisFlow](https://github.com/yubowenok/visflow) | `bbfc19c` | A web app for visual data exploration with a dataflow |
 | [VisTrails SDK](https://github.com/VisTrails/sdk) | `b5549d4` | Version trees for any desktop app, without a dataflow. VisTrails, Inc. developed it from 2009 to 2011 |

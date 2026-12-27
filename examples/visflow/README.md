@@ -1,7 +1,7 @@
 # VisFlow with VisTrails 3
 
 The subset flow of [VisFlow](https://github.com/yubowenok/visflow), written again as modules of VisTrails 3. No code is from
-VisFlow. [Open it in your browser](https://ctsilva.github.io/vistrails-js/examples/visflow/index.html), or with `npm run dev`, at
+VisFlow. [Open it in your browser](https://vida-nyu.github.io/vistrails/examples/visflow/index.html), or with `npm run dev`, at
 `/examples/visflow/`.
 
 Choose an example at the top:
