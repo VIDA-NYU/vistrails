@@ -2,15 +2,15 @@
  * @module MoreCharts
  * The heatmap, the line chart and the network.
  */
+import { scaleLinear, scalePoint, select } from 'd3';
 import { colorAt, SCALES, shareIn } from './colors.mjs';
 import {
   ACROSS,
-  axes,
-  createDot,
   createPlot,
+  drawAxes,
+  drawDots,
   format,
   HEIGHT,
-  inFront,
   isInside,
   legendOf,
   limitsOf,
@@ -18,7 +18,7 @@ import {
   MARGIN,
   numbersIn,
   rangeOf,
-  scale,
+  rowsOfDots,
   show,
   style,
   svg,
@@ -116,31 +116,31 @@ export function drawLines(
   const rows = [...subset.rows];
   const known = distinct(rows.map((row) => columns[xName][row]).filter((value) => value !== null));
   const hasNumbers = columns[xName].every((value) => value === null || typeof value === 'number');
-  // Text, such as names of months, is in a row with equal distances.
-  const across = new Map(known.map((value, i) => [value, i]));
-  const placeOf = (row) => (hasNumbers ? columns[xName][row] : across.get(columns[xName][row]));
-  const limits = hasNumbers ? rangeOf(subset, xName, range) : limitsOf(known.map((_, i) => i));
-  const yLimits = rangeOf(subset, yName, range);
   const names = columns[group];
   const isNamed = names && new Set(rows.map((row) => names[row])).size <= MAX_NAMES;
-  const [x, y] = [scale(limits, isNamed ? [ACROSS[0], ACROSS[1] - 50] : ACROSS), scale(yLimits, UP)];
+  const width = isNamed ? [ACROSS[0], ACROSS[1] - 50] : ACROSS;
+  // Text, such as names of months, is in a row with equal distances.
+  const x = hasNumbers ? scaleLinear(rangeOf(subset, xName, range), width) : scalePoint(known, width);
+  const y = scaleLinear(rangeOf(subset, yName, range), UP);
   const selected = new Set(selection);
   const places = [...rows.keys()].filter((i) => columns[xName][rows[i]] !== null && columns[yName][rows[i]] !== null);
   const marks = [...Map.groupBy(places, (i) => names?.[rows[i]] ?? '')].map(([name, members]) => {
-    const ordered = members.toSorted((a, b) => placeOf(rows[a]) - placeOf(rows[b]));
-    const points = ordered.map((i) => [x(placeOf(rows[i])), y(columns[yName][rows[i]])]);
+    const ordered = members.toSorted((a, b) => x(columns[xName][rows[a]]) - x(columns[xName][rows[b]]));
+    const points = ordered.map((i) => [x(columns[xName][rows[i]]), y(columns[yName][rows[i]])]);
     const own = ordered.map((i) => rows[i]);
     const isSelected = own.every((row) => selected.has(row));
     const look = lookOf(subset, ordered[0]);
     const line = svg('polyline', { points: points.join(' '), stroke: look.color });
     if (isSelected) line.classList.add('selected');
-    const dots = hasPoints ? ordered.map((i, at) => createDot(subset, i, ...points[at], false, String(name))) : [];
-    const node = svg(
-      'g',
-      { class: isSelected ? 'selected' : '' },
-      style(line, { ...look, border: undefined }),
-      ...dots,
-    );
+    const node = svg('g', { class: isSelected ? 'selected' : '' }, style(line, { ...look, border: undefined }));
+    if (hasPoints) {
+      const dots = ordered.map((i, at) => ({ row: rows[i], i, x: points[at][0], y: points[at][1], title: name }));
+      drawDots(
+        select(node),
+        subset,
+        dots.map((dot) => ({ ...dot, isSelected: false })),
+      );
+    }
     if (isNamed) node.append(textAt(points.at(-1)[0] + 4, points.at(-1)[1] + 3, String(name).slice(0, 10)));
     node.append(svg('title', {}, String(name)));
     return { node, rows: own, points };
@@ -151,15 +151,11 @@ export function drawLines(
       : points.slice(1).some((point, i) => isCrossing(points[i], point, box));
   const rowsIn = (box) => marks.filter((mark) => isIn(box, mark)).flatMap(({ rows }) => rows);
   const lines = svg('g', { class: selected.size ? 'lines some' : 'lines' }, ...marks.map(({ node }) => node));
-  const frame = axes(hasNumbers ? limits : [0, 0.1], hasNumbers ? x : () => -100, yLimits, y, xName, yName);
-  if (!hasNumbers) {
-    const step = Math.ceil(known.length / 6);
-    const shown = known.filter((_, i) => i % step === 0);
-    frame.append(
-      ...shown.map((value) => textAt(x(across.get(value)), UP[0] + 13, String(value).slice(0, 10), 'middle')),
-    );
-  }
-  show(element, subset, selection, marks, rowsIn, createPlot(frame, lines), legendOf(subset));
+  const plot = select(createPlot());
+  const step = Math.ceil(known.length / 6);
+  drawAxes(plot, x, y, xName, yName, hasNumbers ? undefined : known.filter((_, i) => i % step === 0));
+  plot.append(() => lines);
+  show(element, subset, selection, marks, rowsIn, plot.node(), legendOf(subset));
 }
 
 const ROUNDS = 220;
@@ -251,16 +247,15 @@ export function drawNetwork(
     if (ends[i].every((end) => selected.has(rows[end]))) line.classList.add('selected');
     return style(line, { ...look, border: undefined });
   });
-  const marks = rows.map((row, i) => {
-    const node = createDot(
-      nodes,
-      i,
-      ...points[i],
-      selected.has(row),
-      String(columns[label]?.[row] ?? columns[id][row]),
-    );
-    return { node, rows: [row], x: points[i][0], y: points[i][1] };
-  });
+  const dots = svg('g');
+  const marks = drawDots(
+    select(dots),
+    nodes,
+    rows.map((row, i) => {
+      const title = columns[label]?.[row] ?? columns[id][row];
+      return { row, i, x: points[i][0], y: points[i][1], isSelected: selected.has(row), title };
+    }),
+  );
   const texts = rows.map((row, i) => {
     const { size } = lookOf(nodes, i, { size: 8 });
     return textAt(
@@ -270,8 +265,6 @@ export function drawNetwork(
       'point',
     );
   });
-  const rowsIn = ({ left, right, top, bottom }) =>
-    marks.filter((mark) => isInside(left, mark.x, right) && isInside(top, mark.y, bottom)).flatMap(({ rows }) => rows);
   const web = svg('g', { class: selected.size ? 'links some' : 'links' }, ...lines);
-  show(element, nodes, selection, marks, rowsIn, createPlot(web, ...inFront(marks, nodes), ...texts), legendOf(nodes));
+  show(element, nodes, selection, marks, rowsOfDots(marks), createPlot(web, dots, ...texts), legendOf(nodes));
 }

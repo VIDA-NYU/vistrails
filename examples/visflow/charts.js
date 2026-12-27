@@ -2,23 +2,26 @@
  * @module Charts
  * The scatterplot, the histogram, parallel coordinates and the table. They know nothing about the pipeline.
  */
+import { bin, group, max, scaleLinear, stack } from 'd3';
 import {
   ACROSS,
-  axes,
-  createDot,
+  addTitles,
   createPlot,
+  drawAxes,
+  drawDots,
   drawn,
   format,
   html,
-  inFront,
   isInside,
+  layerOf,
   legendOf,
   lookOf,
   MARGIN,
   numbersIn,
   PLAIN_COLOR,
+  plotIn,
   rangeOf,
-  scale,
+  rowsOfDots,
   show,
   style,
   svg,
@@ -40,20 +43,19 @@ export function drawScatterplot(
 ) {
   const { columns, names } = subset.table;
   if (!columns[xName] || !columns[yName]) throw Error('Choose two columns with numbers');
-  const [xLimits, yLimits] = [xName, yName].map((name) => rangeOf(subset, name, range));
-  const [x, y] = [scale(xLimits, ACROSS), scale(yLimits, UP)];
+  const x = scaleLinear(rangeOf(subset, xName, range), ACROSS);
+  const y = scaleLinear(rangeOf(subset, yName, range), UP);
   const selected = new Set(selection);
-  const marks = [...subset.rows].flatMap((row, i) => {
-    const [left, top] = [columns[xName][row], columns[yName][row]];
-    if (left === null || top === null) return [];
-    const text = [columns[names[0]][row], `${xName} ${format(left)}`, `${yName} ${format(top)}`].join('\n');
-    const dot = createDot(subset, i, x(left), y(top), selected.has(row), text);
-    return [{ node: dot, rows: [row], x: x(left), y: y(top) }];
+  const dots = Array.from(subset.rows, (row, i) => {
+    const [across, up] = [columns[xName][row], columns[yName][row]];
+    if (across === null || up === null) return undefined;
+    const title = [columns[names[0]][row], `${xName} ${format(across)}`, `${yName} ${format(up)}`].join('\n');
+    return { row, i, x: x(across), y: y(up), isSelected: selected.has(row), title };
   });
-  const rowsIn = ({ left, right, top, bottom }) =>
-    marks.filter((mark) => isInside(left, mark.x, right) && isInside(top, mark.y, bottom)).flatMap(({ rows }) => rows);
-  const plot = createPlot(axes(xLimits, x, yLimits, y, xName, yName), ...inFront(marks, subset));
-  show(element, subset, selection, marks, rowsIn, plot, legendOf(subset));
+  const plot = plotIn(element);
+  drawAxes(plot, x, y, xName, yName);
+  const marks = drawDots(layerOf(plot, 'dots'), subset, dots.filter(Boolean));
+  show(element, subset, selection, marks, rowsOfDots(marks), plot.node(), legendOf(subset));
 }
 
 export function drawHistogram(
@@ -63,62 +65,64 @@ export function drawHistogram(
 ) {
   const values = subset.table.columns[column];
   if (!values) throw Error('Choose a column with numbers');
-  const limits = rangeOf(subset, column, shown);
-  const width = (limits[1] - limits[0]) / count;
-  const selected = new Set(selection);
+  const [low, high] = rangeOf(subset, column, shown);
+  const edges = Array.from({ length: count - 1 }, (_, i) => low + ((i + 1) * (high - low)) / count);
+  const colorOf = (i) => subset.colors[i] || PLAIN_COLOR;
+  const bins = bin()
+    .domain([low, high])
+    .thresholds(edges)
+    .value((i) => values[subset.rows[i]])([...subset.rows.keys()]);
   // A bar has a segment for each color.
-  const bins = Array.from({ length: count }, () => new Map());
-  subset.rows.forEach((row, i) => {
-    if (values[row] === null) return;
-    const bin = bins[Math.min(count - 1, Math.floor((values[row] - limits[0]) / width))];
-    const color = subset.colors[i] || PLAIN_COLOR;
-    bin.set(color, [...(bin.get(color) ?? []), row]);
-  });
-  const highest = Math.max(1, ...bins.map((bin) => [...bin.values()].flat().length));
-  const [x, y] = [scale(limits, ACROSS), scale([0, highest], UP)];
-  const order = [...new Set(subset.colors)].map((color) => color || PLAIN_COLOR).sort();
-  const marks = bins.flatMap((bin, i) => {
-    let below = 0;
-    const [left, right] = [x(limits[0] + i * width) + 1, x(limits[0] + (i + 1) * width) - 1];
-    return order.flatMap((color) => {
-      const rows = bin.get(color);
+  const byColor = bins.map((places) => group(places, colorOf));
+  const colors = [...new Set(subset.colors.map((color) => color || PLAIN_COLOR))].sort();
+  const segments = stack()
+    .keys(colors)
+    .value((bar, color) => bar.get(color)?.length ?? 0)(byColor);
+  const highest = max(bins, ({ length }) => length) || 1;
+  const x = scaleLinear([low, high], ACROSS);
+  const y = scaleLinear([0, highest], UP);
+  const selected = new Set(selection);
+  const marks = segments.flatMap((segment) =>
+    segment.flatMap(([from, to], i) => {
+      const rows = byColor[i].get(segment.key)?.map((place) => subset.rows[place]);
       if (!rows) return [];
-      const [top, bottom] = [y(below + rows.length), y(below)];
-      below += rows.length;
-      const bar = svg('rect', {
-        x: left,
-        y: top,
-        width: right - left,
-        height: Math.max(1, bottom - top - 1),
-        fill: color,
-      });
-      bar.classList.toggle(
-        'selected',
-        rows.every((row) => selected.has(row)),
-      );
-      const range = [i, i + 1].map((edge) => format(limits[0] + edge * width)).join(' to ');
-      bar.append(svg('title', {}, `${column} ${range}\n${rows.length} rows`));
-      return [{ node: bar, rows, left, right, top, bottom }];
-    });
-  });
-  const rowsIn = (box) =>
+      const { x0, x1 } = bins[i];
+      const title = `${column} ${format(x0)} to ${format(x1)}\n${rows.length} rows`;
+      const box = { left: x(x0) + 1, right: x(x1) - 1, top: y(to), bottom: y(from) };
+      return [{ ...box, rows, title, key: `${i} ${segment.key}`, color: segment.key }];
+    }),
+  );
+  const plot = plotIn(element);
+  drawAxes(plot, x, y, column, 'rows');
+  layerOf(plot, 'bars')
+    .selectAll('rect')
+    .data(marks, ({ key }) => key)
+    .join('rect')
+    .attr('class', ({ rows }) => (rows.every((row) => selected.has(row)) ? 'selected' : null))
+    .attr('x', ({ left }) => left)
+    .attr('y', ({ top }) => top)
+    .attr('width', ({ left, right }) => right - left)
+    .attr('height', ({ top, bottom }) => Math.max(1, bottom - top - 1))
+    .attr('fill', ({ color }) => color)
+    .each(function (mark) {
+      mark.node = this;
+    })
+    .call(addTitles);
+  const rowsIn = ({ left, right, top, bottom }) =>
     marks
-      .filter(
-        (mark) => mark.left <= box.right && mark.right >= box.left && mark.top <= box.bottom && mark.bottom >= box.top,
-      )
+      .filter((bar) => bar.left <= right && bar.right >= left && bar.top <= bottom && bar.bottom >= top)
       .flatMap(({ rows }) => rows);
-  const plot = createPlot(axes(limits, x, [0, highest], y, column, 'rows'), ...marks.map(({ node }) => node));
-  show(element, subset, selection, marks, rowsIn, plot, legendOf(subset));
+  show(element, subset, selection, marks, rowsIn, plot.node(), legendOf(subset));
 }
 
 export function drawParallel(element, { in: subset }, { rows: selection = [], range }) {
   const { columns, names } = subset.table;
   const numeric = numbersIn(subset);
   if (numeric.length < 2) throw Error('This needs two columns with numbers');
-  const across = scale([0, numeric.length - 1], [MARGIN.left - 8, WIDTH - MARGIN.right - 14]);
+  const across = scaleLinear([0, numeric.length - 1], [MARGIN.left - 8, WIDTH - MARGIN.right - 14]);
   const axesOf = numeric.map((name, i) => {
     const limits = rangeOf(subset, name, range);
-    return { name, limits, x: across(i), y: scale(limits, UP) };
+    return { name, limits, x: across(i), y: scaleLinear(limits, UP) };
   });
   const selected = new Set(selection);
   const marks = Array.from(subset.rows, (row, i) => {

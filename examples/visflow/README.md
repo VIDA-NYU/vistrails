@@ -29,7 +29,7 @@ Choose an example at the top:
 | Script editor | Script |
 | k-means, neural network | Clusters, Neural network |
 | Scatterplot, histogram, parallel coordinates, table | The same |
-| Heatmap, line chart, network, map | The same. [Autark](https://autarkjs.org) draws the map |
+| Heatmap, line chart, network, map | The same. [D3](https://d3js.org) draws the points, bars and axes, and [Autark](https://autarkjs.org) the map |
 
 ## What is different
 

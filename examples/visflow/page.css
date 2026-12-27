@@ -101,6 +101,9 @@ header label {
 .axes line {
   stroke: #e6ecf0;
 }
+.axes .domain {
+  display: none;
+}
 .axes.strong line {
   stroke: var(--text-muted);
 }

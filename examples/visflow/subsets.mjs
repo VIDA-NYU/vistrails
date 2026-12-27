@@ -6,7 +6,7 @@
  * a result can be traced.
  */
 import { defineModule } from '@vistrails/dataflow';
-import { csvParseRows } from 'd3-dsv';
+import { csvParseRows } from 'd3';
 import { CATEGORY_COLORS, colorAt, OTHER_COLOR, SCALES, shareIn } from './colors.mjs';
 import {
   columnsOf,
