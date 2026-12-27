@@ -11,8 +11,7 @@ another direction, and ask where a result came from. The application gets this w
 The history and the engine do not need a browser, so they also work in Node, for example in a script or on a server. For web
 apps, there are a version tree, forms and an editor. The files are JSON, which other languages can read.
 
-**[Try the tutorials and examples](https://ctsilva.github.io/vistrails-js/)** in your browser, or read
-[a short history of VisTrails](https://ctsilva.github.io/vistrails-js/history.html).
+**[Try the tutorials and examples](https://ctsilva.github.io/vistrails-js/)** in your browser.
 
 ## What provenance is
 
