@@ -691,8 +691,8 @@ const sort = defineModule({
 `defineModule` finds out from the defaults which field a parameter needs. `parameters` adds what they cannot say, such as
 limits, or choices that depend on the inputs. A parameter that is only in `parameters` has no default: the module chooses
 it in its `resolve`, which gets the inputs, and the record has what was chosen. With `isList: true`, people can choose
-several of the `options`, and the value is a list. With `kind: 'code'`, a text has several lines, and the module runs when
-someone leaves the field. If a saved file can have code in it, opening the file runs it, so run it where it can do no harm:
+several of the `options`, and the value is a list. With `kind: 'code'`, a text is
+[code](#writing-code). If a saved file can have code in it, opening the file runs it, so run it where it can do no harm:
 `examples/visflow/sandbox.js` shows how. `icon` is a small picture for the list, as
 an SVG path in a square of 24. `/tutorial/modules.html` shows all of this. If the engine is in a worker, the page needs these types as well.
 
@@ -704,6 +704,35 @@ types.
 
 The editor has its own undo for every single edit, also of views and positions. The versions only have what was accepted.
 `examples/tables` is a complete example.
+
+### Writing code
+
+A module with a parameter of `kind: 'code'` has a button **Edit code**, and a double click on it does the same. The code opens in a wide
+pane below the canvas, so the views stay visible. It runs with **Run**, with Ctrl+Enter (Cmd+Enter on a Mac), or when someone leaves the pane,
+and not for every key. What went wrong is above the code. The bar at the top changes the height.
+
+By default, this is a plain text field, so the editor needs no other package. An app can give a better one:
+
+```js
+new PipelineEditor(app, {
+  createCodeField(changed) {
+    const element = document.createElement('textarea');
+    element.oninput = changed;
+    return {
+      element,
+      get value() {
+        return element.value;
+      },
+      set value(text) {
+        element.value = text;
+      },
+      focus: () => element.focus(),
+    };
+  },
+});
+```
+
+`examples/visflow/code-field.js` does this with CodeMirror, for colors, line numbers and search.
 
 ## Charts with outputs
 

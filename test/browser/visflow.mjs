@@ -173,25 +173,43 @@ export async function run(page) {
   await message.filter({ hasText: /^1 row selected$/ }).waitFor();
   assert.ok((await long.evaluate((element) => element.scrollTop)) > 500);
 
-  // Code runs when someone leaves the field, and not for every key.
+  // Code has a pane below the canvas. It runs with Ctrl+Enter, or when someone leaves it, and not for every key.
   await page.locator('.vt-items button', { hasText: 'Script' }).click();
   await page.locator('.vt-inspector label', { hasText: /^in/ }).first().locator('select').selectOption('flights.out');
-  const code = page.locator('.vt-inspector .vt-code textarea');
+  const pane = page.locator('.vt-code-pane');
+  const problem = pane.locator('.vt-code-problem');
+  assert.ok(await pane.isHidden());
+  await page.locator('.vt-inspector button', { hasText: 'Edit code' }).click();
+  const code = pane.locator('.cm-content');
+  const state = pane.locator('.vt-code-state');
+  assert.match(await code.innerText(), /input\.rows\.slice/);
   await code.fill('() => 5');
-  assert.ok(await page.locator('.vt-problem').isHidden());
-  await code.blur();
-  await page.locator('.vt-problem', { hasText: 'has to return' }).waitFor();
+  await state.filter({ hasText: 'Not run yet' }).waitFor();
+  assert.ok(await problem.isHidden());
+  await page.keyboard.press('ControlOrMeta+Enter');
+  await problem.filter({ hasText: 'has to return' }).waitFor();
+  assert.equal(await state.innerText(), '');
+  if (process.env.SHOT_CODE) await page.screenshot({ path: process.env.SHOT_CODE });
   await code.fill('({ columns, rows }) => ({ columns, rows: rows.slice(0, 3) })');
-  // Selecting something else also leaves the field.
-  await page.locator('.vt-node[data-module="flights"] .vt-box').click({ position: { x: 20, y: 8 }, force: true });
-  await page.locator('.vt-inspector h2', { hasText: 'Data' }).waitFor();
-  await page.waitForFunction(
-    () => !document.querySelector('.vt-node[data-module="script"]').innerText.includes('Error'),
-  );
-  await page.locator('.vt-node[data-module="script"] .vt-box').click({ position: { x: 20, y: 8 }, force: true });
-  await code.waitFor();
-  assert.match(await code.inputValue(), /slice\(0, 3\)/);
-  await page.locator('.vt-problem').waitFor({ state: 'hidden' });
+  // Selecting something else runs it, and leaves the pane open.
+  const boxOf = (name) => page.locator(`.vt-node[data-module="${name}"] .vt-box`);
+  await boxOf('table').click({ position: { x: 30, y: 8 }, force: true });
+  await page.locator('.vt-inspector h2', { hasText: 'Table' }).waitFor();
+  await problem.waitFor({ state: 'hidden' });
+  assert.match(await code.innerText(), /slice\(0, 3\)/);
+  // Undo in the editor also changes the text, and Backspace in the text does not remove the module.
+  await page.locator('.vt-tools button', { hasText: 'Undo' }).click();
+  await code.filter({ hasText: '() => 5' }).waitFor();
+  await page.locator('.vt-tools button', { hasText: 'Redo' }).click();
+  await code.filter({ hasText: 'slice(0, 3)' }).waitFor();
+  await code.press('End');
+  await code.press('Backspace');
+  assert.ok(await boxOf('script').isVisible());
+  await code.press('ControlOrMeta+z');
+  await pane.getByLabel('Close').click();
+  assert.ok(await pane.isHidden());
+  await boxOf('script').dblclick({ position: { x: 20, y: 8 }, force: true });
+  await code.filter({ hasText: 'slice(0, 3)' }).waitFor();
 
   // Scripts cannot reach the page or the network, and cannot run forever.
   const run = (code) =>

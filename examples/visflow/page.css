@@ -85,6 +85,24 @@ body:has(#comparison > :not([hidden])) #versions {
   left: 14px;
 }
 
+/* Code is below, so the versions are above it. */
+body:has(.vt-code-pane:not([hidden])) #versions {
+  top: 54px;
+  bottom: auto;
+}
+.dashboard .vt-code-pane {
+  display: none;
+}
+#editor .cm-focused {
+  outline: none;
+}
+.cm-editor {
+  font-size: 13px;
+}
+.vt-code-pane .cm-scroller {
+  overflow: auto;
+}
+
 /* The charts. Their size is that in charts.js. */
 #editor .vt-view {
   width: 324px;

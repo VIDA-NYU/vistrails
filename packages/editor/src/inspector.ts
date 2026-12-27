@@ -21,15 +21,23 @@ export class Inspector {
   private readonly commands: Commands;
   private readonly form: GroupForm;
   private readonly edit: (pipeline: Pipeline) => void;
+  private readonly editCode: (module: string, parameter: string) => void;
   private readonly problem = create('p', { className: 'vt-problem', role: 'status' });
   /** What the form was made for. While that stays the same, only its values change. */
   private shown = '';
   private stop: (() => void) | undefined;
 
-  constructor(app: App, edit: (pipeline: Pipeline) => void, commands: Commands) {
+  /** @param editCode - Called when someone wants to change the code of a module. */
+  constructor(
+    app: App,
+    edit: (pipeline: Pipeline) => void,
+    commands: Commands,
+    editCode: (module: string, parameter: string) => void,
+  ) {
     this.app = app;
     this.edit = edit;
     this.commands = commands;
+    this.editCode = editCode;
     this.form = new GroupForm(commands);
     this.update();
   }
@@ -41,7 +49,6 @@ export class Inspector {
     const module = names.size === 1 && pipeline.find(first) ? first : undefined;
     if (names.size && !module) {
       this.shown = '';
-      this.lateField()?.blur();
       this.stop?.();
       this.stop = undefined;
       return this.form.show(this.element, pipeline, [...names]);
@@ -49,9 +56,6 @@ export class Inspector {
     const key = module ? this.keyFor(module) : 'none';
     if (key !== this.shown) {
       this.shown = key;
-      const late = this.lateField();
-      // Leaving the field makes the change.
-      if (late && !late.name.startsWith(`${module}.`)) late.blur();
       if (module) void this.draw(module, key);
       else {
         this.stop?.();
@@ -63,11 +67,6 @@ export class Inspector {
     this.problem.textContent = failure ?? '';
     this.problem.hidden = !failure;
     if (module && pipeline.find(module)) refreshReadouts(this.element);
-  }
-
-  /** The field with text that is not yet a change, if someone is typing in one. */
-  private lateField(): HTMLTextAreaElement | null {
-    return this.element.querySelector<HTMLTextAreaElement>('[data-late]:focus');
   }
 
   /** Everything that decides which fields there are. */
@@ -91,9 +90,6 @@ export class Inspector {
     const depends = infos.some(([, { options }]) => typeof options === 'function');
     // Without its inputs, a choice becomes a text field.
     const inputs = depends ? await loadInputs(this.app.engine, pipeline, module).catch(() => undefined) : undefined;
-    const late = this.lateField();
-    // Another form would lose what they typed.
-    if (late) await new Promise((resolve) => late.addEventListener('focusout', resolve, { once: true }));
     if (key !== this.shown) return;
     // The user can have changed something in the meantime.
     const values = this.app.pipeline.find(module)!.parameters as Record<string, unknown>;
@@ -102,6 +98,8 @@ export class Inspector {
       return createField(`${module}.${name}`, info, values[name] ?? info.default, options);
     });
     const form = create('form', {}, ...fields);
+    for (const button of form.querySelectorAll<HTMLButtonElement>('[data-code]'))
+      button.onclick = () => this.editCode(module, button.dataset.code!.slice(module.length + 1));
     const remove = create('button', { type: 'button', className: 'vt-remove' }, 'Remove');
     remove.onclick = () => this.edit(this.app.pipeline.remove(module));
     this.element.replaceChildren(

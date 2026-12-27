@@ -6,5 +6,6 @@
  * Load `style.css` of this package and `theme.css` of `@vistrails/provenance-view`.
  */
 export { canConnect, freeInput, nameFor, outputsFor } from './connections.ts';
+export type { CodeField, CreateCodeField } from './code-pane.ts';
 export { EditHistory } from './edit-history.ts';
 export { PipelineEditor, type EditorOptions } from './pipeline-editor.ts';

@@ -12,7 +12,7 @@
 export type { ComparedSide, DataActions } from './data-comparison-view.ts';
 export { listDataDifferences, slowModulesFor } from './data-differences.ts';
 export type { DataflowActions } from './dataflow-view.ts';
-export { listDifferences, type Difference } from './differences.ts';
+export { listDifferences, uniqueTitle, type Difference } from './differences.ts';
 export { treeLayout } from './layout.ts';
 export {
   FRAME,

@@ -8,7 +8,6 @@ import { create } from './elements.ts';
 type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
 const FILE_ROWS = 4;
-const CODE_ROWS = 12;
 
 /**
  * @param name - Module and parameter, such as `smooth.reach`.
@@ -25,19 +24,22 @@ export function createField(
     const size = Array.isArray(value) ? `${value.length} values` : JSON.stringify(value);
     return create('p', {}, `${text}: ${size}`);
   }
+  // The editor has more room for it elsewhere.
+  if (kind === 'code') {
+    const open = create('button', { type: 'button' }, 'Edit code');
+    open.dataset.code = name;
+    return create('div', { className: 'vt-code' }, open);
+  }
   if (info.isList && options) return createList(name, text, options, value);
   let field: Field;
   if (options) field = createChoice(options, value);
-  else if (kind === 'file' || kind === 'code')
-    field = create('textarea', { rows: kind === 'code' ? CODE_ROWS : FILE_ROWS, spellcheck: false });
+  else if (kind === 'file') field = create('textarea', { rows: FILE_ROWS, spellcheck: false });
   else field = createInput(kind, info);
   field.name = name;
   if (field instanceof HTMLInputElement && kind === 'flag') field.checked = !!value;
   else field.value = Array.isArray(value) ? value.join(', ') : String(value ?? '');
   // Without its options, nobody can choose, but they can see what it is.
   if (info.isList) field.disabled = true;
-  // Half of a line of code only makes errors.
-  if (kind === 'code') field.dataset.late = '';
   if (info.default === undefined) field.dataset.optional = '';
   const row = create('label', { className: `vt-${kind}` }, create('span', {}, text), field);
   if (field.type === 'range') row.append(createReadout(field));

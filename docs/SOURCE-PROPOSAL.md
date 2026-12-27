@@ -1,6 +1,6 @@
 # Proposal: modules with code that people write
 
-Status: a draft to decide on. Nothing is built or tried.
+Status: a draft to decide on. Only the field for code is built, and the VisFlow example has a script module of its own.
 
 ## The problem
 
@@ -86,7 +86,7 @@ one fails with a message.
 
 ### 3. A field for code
 
-- A new `kind` of parameter, `code`. By default it is a plain text field, so the editor gets no new dependency. An app can
+- **Built.** A new `kind` of parameter, `code`. By default it is a plain text field, so the editor gets no new dependency. An app can
   give a better one, such as CodeMirror, which the tutorials already use.
 - The code runs when the user asks, not at every key.
 - The comparison of two versions shows which lines differ.

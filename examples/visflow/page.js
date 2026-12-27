@@ -9,6 +9,7 @@ import airports from './data/airports.csv?raw';
 import cars from './data/cars.csv?raw';
 import countries from './data/countries.csv?raw';
 import flights from './data/flights.csv?raw';
+import { createCodeField } from './code-field.js';
 import { drawHistogram, drawParallel, drawScatterplot, drawTable } from './charts.js';
 import { drawPlayer, drawReservoir, followControls } from './controls.js';
 import { drawn } from './drawing.js';
@@ -112,7 +113,7 @@ async function open(file) {
   });
   byId('versions').replaceChildren(app.panel.element);
   byId('comparison').replaceChildren(app.comparison);
-  byId('editor').replaceChildren(new PipelineEditor(app).element);
+  byId('editor').replaceChildren(new PipelineEditor(app, { createCodeField }).element);
 }
 
 followSelections(

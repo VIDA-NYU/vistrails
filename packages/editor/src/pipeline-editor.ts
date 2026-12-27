@@ -8,6 +8,7 @@
 import type { App } from '@vistrails/app';
 import type { Available, ModuleType, Pipeline } from '@vistrails/dataflow';
 import { Canvas } from './canvas.ts';
+import { CodePane, type CreateCodeField } from './code-pane.ts';
 import { Commands } from './commands.ts';
 import { nameFor } from './connections.ts';
 import { EditHistory } from './edit-history.ts';
@@ -23,6 +24,8 @@ const ZOOM_STEP = 1.25;
 export interface EditorOptions {
   /** The packages and module types in the list. By default, all that the pipeline can use. */
   available?: readonly Available[];
+  /** Where people write code. By default, this is a plain text field. */
+  createCodeField?: CreateCodeField;
 }
 
 export class PipelineEditor {
@@ -33,6 +36,7 @@ export class PipelineEditor {
   private readonly canvas: Canvas;
   private readonly commands: Commands;
   private readonly inspector: Inspector;
+  private readonly code: CodePane;
   private readonly list: ModuleList;
   private readonly message = create('p', { className: 'vt-message', role: 'status', hidden: true });
   private readonly undo = create('button', { type: 'button', onclick: () => this.travel('undo') }, 'Undo');
@@ -40,13 +44,13 @@ export class PipelineEditor {
   private messageTimer: ReturnType<typeof setTimeout> | undefined;
   private frame = 0;
 
-  constructor(app: App, { available = app.pipeline.available }: EditorOptions = {}) {
+  constructor(app: App, { available = app.pipeline.available, createCodeField }: EditorOptions = {}) {
     this.app = app;
     this.history = new EditHistory(app);
     const edit = (pipeline: Pipeline) => this.edit(pipeline);
     this.canvas = new Canvas(app, {
       edit,
-      selected: () => this.inspector.update(this.canvas.selection.names),
+      selected: () => this.followSelection(),
       tell: (message) => this.tell(message),
       toggle: (group) => this.commands.toggle(group),
       group: (names) => this.commands.group(names),
@@ -55,10 +59,17 @@ export class PipelineEditor {
     });
     this.commands = new Commands(app, this.canvas, edit, (message) => this.tell(message));
     this.canvas.element.tabIndex = -1;
-    this.inspector = new Inspector(app, edit, this.commands);
+    this.inspector = new Inspector(app, edit, this.commands, (module, parameter) => this.editCode(module, parameter));
+    this.code = new CodePane(app, createCodeField, () => this.canvas.element.focus());
+    this.canvas.element.addEventListener('dblclick', () => {
+      // The canvas gets the event, because it follows the pointer. The first click has selected the module.
+      const { names } = this.canvas.selection;
+      if (names.size === 1) this.editCode([...names][0]);
+    });
     this.list = new ModuleList(available, { add: (type, point) => this.add(type, point) });
     const stage = create('div', { className: 'vt-stage' }, this.canvas.element, this.createTools(), this.message);
-    const columns = create('div', { className: 'vt-columns' }, this.list.element, stage, this.inspector.element);
+    const middle = create('div', { className: 'vt-middle' }, stage, this.code.element);
+    const columns = create('div', { className: 'vt-columns' }, this.list.element, middle, this.inspector.element);
     this.element = create('div', { className: 'vt-editor' }, columns);
     this.element.addEventListener('keydown', (event) => this.handleKey(event));
     for (const type of ['copy', 'cut', 'paste'] as const)
@@ -114,8 +125,32 @@ export class PipelineEditor {
     this.canvas.update();
     this.list.update(this.app.pipeline.types);
     this.inspector.update(this.canvas.selection.names);
+    this.code.update();
     this.undo.disabled = !this.history.canUndo;
     this.redo.disabled = !this.history.canRedo;
+  }
+
+  private followSelection(): void {
+    const { names } = this.canvas.selection;
+    this.inspector.update(names);
+    // Other modules leave the pane as it is, so that people can look at what the code gets.
+    const [first] = names;
+    if (this.code.isOpen && names.size === 1 && this.codeOf(first)) this.code.open(first, this.codeOf(first)!);
+  }
+
+  /** The parameter of a module that has its code. */
+  private codeOf(module: string): string | undefined {
+    const { pipeline } = this.app;
+    if (!pipeline.find(module)) return undefined;
+    const parameters = Object.entries(pipeline.typeOf(module).parameters ?? {});
+    return parameters.find(([, { kind, isHidden }]) => kind === 'code' && !isHidden)?.[0];
+  }
+
+  private editCode(module: string, parameter = this.codeOf(module)): void {
+    if (!parameter) return;
+    this.code.open(module, parameter);
+    this.canvas.show(module);
+    this.code.focus();
   }
 
   /** Make an edit. Everything keeps its place, also what was laid out automatically. */
@@ -182,5 +217,7 @@ export class PipelineEditor {
 
 /** Whether the user is writing, so that keys mean something else. */
 function isText({ target }: Event): boolean {
-  return (target as Element).matches('input:not([type=range], [type=color], [type=checkbox]), textarea');
+  const element = target as Element;
+  if (element.closest('.vt-code-pane')) return true;
+  return element.matches('input:not([type=range], [type=color], [type=checkbox]), textarea');
 }
