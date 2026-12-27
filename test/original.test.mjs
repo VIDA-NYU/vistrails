@@ -269,10 +269,17 @@ test('new versions are added to an old file, and nothing else changes', async ()
   history.annotate(branch, { label: 'Good', isNamed: true, note: 'One & two\né' });
   history.annotate(one, { label: 'Start', isNamed: true });
 
-  const { file, problems } = await saveOriginal(old, history);
+  const { file, problems, places } = await saveOriginal(old, history);
   assert.deepEqual(problems, []);
   const text = await textIn(file);
   assert.ok(text.includes(first + unknown));
+  // Another program can run the file, and finds each version and its modules.
+  for (const { id, state } of history.versions) {
+    const { number, modules } = places.get(id);
+    assert.ok(number === 0 || new RegExp(`<action [^>]*\\bid="${number}"`).test(text));
+    assert.deepEqual([...modules.values()].sort(), state.modules.map(({ name }) => name).sort());
+  }
+  assert.equal(new Set([...places.values()].map(({ number }) => number)).size, history.versions.length);
   // The original program cannot open other letters.
   assert.match(text, /^[\0-\x7f]*$/);
   assert.match(

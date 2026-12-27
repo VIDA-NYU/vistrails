@@ -38,7 +38,7 @@ export {
   type ParameterInfo,
   type Result,
 } from './module-type.ts';
-export type { SavedOriginal } from './original-save.ts';
+export type { OriginalPlace, SavedOriginal } from './original-save.ts';
 export type { PackedData } from './packed-data.ts';
 export {
   isOriginal,
@@ -71,7 +71,14 @@ export {
   type Status,
   type Steps,
 } from './provenance.ts';
-export { recordRun, type PipelineHistory, type RunRecordOptions, type Version } from './record.ts';
+export {
+  recordLog,
+  recordRun,
+  type HowLogged,
+  type PipelineHistory,
+  type RunRecordOptions,
+  type Version,
+} from './record.ts';
 export { NO_ELEMENT, type ElementMap, type Relation } from './relation.ts';
 export { RunError, type Failure } from './run-error.ts';
 export { listRuns, type ListedModule, type ListedRun } from './run-list.ts';

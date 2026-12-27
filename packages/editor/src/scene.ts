@@ -9,7 +9,7 @@ import { FRAME, layoutPipeline, titleOf } from '@vistrails/provenance-view';
 import { create } from './elements.ts';
 import { FrameView } from './frame-view.ts';
 import { Lines } from './lines.ts';
-import { NodeView, shapeOf } from './node-view.ts';
+import { NodeView, shapeOf, type Mark } from './node-view.ts';
 import type { Selection } from './selection.ts';
 import type { Box } from './viewport.ts';
 
@@ -35,6 +35,8 @@ export class Scene {
   readonly lines = new Lines();
   /** By module or closed group. */
   readonly nodes = new Map<string, NodeView>();
+  /** What another program does, by module. */
+  marks: ReadonlyMap<string, Mark> = new Map();
   /** By open group. Outer ones come first. */
   private readonly frames = new Map<string, FrameView>();
   /** Every module, also those that are not shown. */
@@ -65,7 +67,7 @@ export class Scene {
         this.element.append(node.element);
       }
       const failures = pipeline.modulesIn(name).flatMap((module) => this.app.failureOf(module) ?? []);
-      node.update(pipeline, statuses, failures[0], selection.names.has(name));
+      node.update(pipeline, statuses, failures[0], selection.names.has(name), this.marks.get(name));
     }
     this.updateFrames(pipeline, shown.frames, selection);
     if (!isStill) this.places = this.findPlaces(pipeline);

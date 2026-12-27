@@ -16,6 +16,13 @@ const PORTS_WIDTH = 210;
 const PORT_STEP = 13;
 const PORT_MARGIN = 5;
 
+/** What another program does with a module that the engine of the app cannot run. */
+export interface Mark {
+  status: 'waiting' | 'running' | 'done' | 'failed';
+  /** A few words for the box, such as why it failed. */
+  text?: string;
+}
+
 export type Side = 'input' | 'output';
 
 /** The ports in a box. */
@@ -93,16 +100,18 @@ export class NodeView {
     statuses: ReadonlyMap<string, Status>,
     failure: string | undefined,
     isSelected: boolean,
+    mark?: Mark,
   ): void {
     const { name, element } = this;
     const title = titleOf(pipeline, name);
     const status = this.isGroup ? groupStatus(pipeline, statuses, name) : statuses.get(name)!;
-    const detail = (failure ?? statusText(pipeline, name, status)) || this.textOf(pipeline, title);
+    const problem = mark ? mark.text : (failure ?? statusText(pipeline, name, status));
+    const detail = problem || this.textOf(pipeline, title);
     this.title.textContent = title;
     this.detail.textContent = detail;
     this.box.title = detail;
     this.toggle.title = this.toggle.ariaLabel = `Open ${title}`;
-    element.className = `vt-node vt-${failure ? 'failed' : status}${this.kind}`;
+    element.className = `vt-node vt-${mark?.status ?? (failure ? 'failed' : status)}${this.kind}`;
     element.toggleAttribute('data-selected', isSelected);
     element.setAttribute('aria-label', `${title}, ${detail}`);
     this.describePorts(pipeline);

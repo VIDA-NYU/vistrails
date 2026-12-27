@@ -21,6 +21,7 @@ const NAMES =
         'tables-file',
         'visflow',
         'javascript',
+        'original',
       ];
 const TIMEOUT_MS = 10_000;
 /** Pictures for the documentation are sharper. */

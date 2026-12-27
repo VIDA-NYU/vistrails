@@ -219,7 +219,7 @@ Above the editor of **Tables** are three buttons:
 **Open** also takes `.vt` files of the original VisTrails. You see the versions, notes and pictures, each workflow, and in the **Log** what
 ran and what failed. The modules are red, because their code is not in the file.
 You can still change parameters and connections, or add notes. **Save for VisTrails** then adds your versions to the old file, so that
-VisTrails can open them.
+VisTrails can open them. To run such a workflow, use [the window with the old engine](../python/README.md).
 
 A change that you have not accepted is not saved. The page tells you.
 

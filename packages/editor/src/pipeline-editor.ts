@@ -15,6 +15,7 @@ import { EditHistory } from './edit-history.ts';
 import { create } from './elements.ts';
 import { Inspector } from './inspector.ts';
 import { ModuleList } from './module-list.ts';
+import type { Mark } from './node-view.ts';
 import type { ShowValue } from './value-preview.ts';
 import { selectionOf } from './selection.ts';
 
@@ -84,6 +85,14 @@ export class PipelineEditor {
   /** Show the whole pipeline. */
   fit(): void {
     this.canvas.fit();
+  }
+
+  /** Show what another program does with the modules, for example with those of the original VisTrails. This takes the place
+   * of what was shown before, and stays until the next call.
+   * @param marks - By module. Others look as usual. */
+  mark(marks: ReadonlyMap<string, Mark>): void {
+    this.canvas.scene.marks = marks;
+    this.schedule();
   }
 
   private createTools(): HTMLElement {

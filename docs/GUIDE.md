@@ -860,7 +860,11 @@ missing unless your app has types with the same names, see [File format](FILE-FO
 kept is in `problems`.
 
 `saveOriginal(file, history)` adds the versions that are new to such a file, so that the original VisTrails can open them. It takes the old
-file, because everything in it stays, and returns `{ file, problems }`. `isOriginal(file)` says whether a file is of this kind.
+file, because everything in it stays, and returns `{ file, problems, places }`. `isOriginal(file)` says whether a file is of this kind.
+
+Another program can run such a file, as [`python`](../python/README.md) does. `places.get(version.id)` has the `number` of a version in the file,
+and the names of its `modules` by their numbers. `editor.mark(marks)` shows what the program does with each module, for example
+`new Map([['While 25', { status: 'running', text: '40%' }]])`, and `recordLog(history, version, log)` keeps the run in the log.
 
 Values have to be JSON data, which can have typed arrays in it. If a data type has something else, such as a `Map`, give it `pack` and
 `unpack`, which turn a value into such data and back.

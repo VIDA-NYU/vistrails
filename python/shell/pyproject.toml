@@ -1,0 +1,21 @@
+[project]
+name = "vistrails-shell"
+version = "0.1.0"
+description = "A window for VisTrails 3 that can run workflows of the original VisTrails"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["pywebview>=6"]
+
+[project.scripts]
+vistrails = "vistrails_shell.__main__:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -11,7 +11,8 @@ another direction, and ask where a result came from. The application gets this w
 The history and the engine do not need a browser, so they also work in Node, for example in a script or on a server. For web
 apps, there are a version tree, forms and an editor. The files are JSON, which other languages can read.
 
-It opens the files of the original VisTrails, with their versions, but does not run their Python modules.
+It opens the files of the original VisTrails, with their versions. On your own computer, it can also
+[run many of their workflows](python/README.md) with the old engine.
 
 **[Try the tutorials and examples](https://vida-nyu.github.io/vistrails/)** in your browser.
 

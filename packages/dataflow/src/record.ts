@@ -61,6 +61,11 @@ export interface HowLogged {
   }[];
 }
 
+/** Record that another program ran a version, such as the original VisTrails. */
+export function recordLog(history: PipelineHistory, version: Version, log: HowLogged['log'], label = 'Run'): void {
+  history.record({ from: { [PIPELINE]: version }, how: { log }, label });
+}
+
 /** What a history already has. */
 interface Known {
   count: number;

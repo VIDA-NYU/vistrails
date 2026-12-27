@@ -28,6 +28,15 @@ export interface SavedOriginal {
   file: FileBlob;
   /** What could not be written as it is. */
   problems: string[];
+  /** Where the versions are in the file, by our ID. A program that runs the file needs this. */
+  places: ReadonlyMap<string, OriginalPlace>;
+}
+
+/** What the original VisTrails calls a version and its modules. */
+export interface OriginalPlace {
+  number: number;
+  /** The names of the modules, by their numbers in the file. */
+  modules: ReadonlyMap<number, string>;
 }
 
 interface Written extends Named {
@@ -64,7 +73,7 @@ export async function saveOriginal(original: FileBlob, history: PipelineHistory)
   writer.write(history);
   const target = new ZipWriter();
   for (const name of zip.names) await target.add(name, name === VISTRAIL ? encode(writer.text) : await zip.read(name));
-  return { file: target.finish(), problems: [...writer.problems] };
+  return { file: target.finish(), problems: [...writer.problems], places: writer.places };
 }
 
 class Writer {
@@ -107,6 +116,15 @@ class Writer {
     for (const { start, end, text } of edits.reverse().sort((a, b) => b.start - a.start || b.end - a.end))
       source = source.slice(0, start) + text + source.slice(end);
     return source;
+  }
+
+  get places(): Map<string, OriginalPlace> {
+    return new Map(
+      [...this.written].map(([version, { number, ids }]) => {
+        const modules = new Map([...ids].map(([name, id]) => [Number(id), name]));
+        return [version, { number: Number(number), modules }];
+      }),
+    );
   }
 
   write(history: PipelineHistory): void {
