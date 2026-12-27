@@ -26,10 +26,43 @@ export const constants = {
   elements: ({ values }) => ({ values: values.length }),
 };
 
-export function createTable(columns) {
+/** @param key - A column with a different value in each row, which says what the row is about, also in a later table. */
+export function createTable(columns, key) {
   const names = Object.keys(columns);
-  return { id: contentId(columns), names, columns, count: columns[names[0]]?.length ?? 0 };
+  const id = contentId(key === undefined ? columns : { columns, key });
+  return { id, names, columns, key, count: columns[names[0]]?.length ?? 0 };
 }
+
+/** The parameters of a module that remembers rows. Positions mean nothing in another table, so it remembers the table too. If
+ * the table has a key, it remembers the values of that instead, which can be found again.
+ * @param positions - In the table. */
+export function remember({ id, key, columns }, positions) {
+  if (!positions.length) return { rows: [], table: '' };
+  if (key === undefined) return { rows: [...positions], table: id };
+  return { rows: positions.map((row) => columns[key][row]), table: `by ${key}` };
+}
+
+/** The positions of remembered rows, or none if these are from another table. */
+export function recall({ id, key, columns }, { rows = [], table = '' }) {
+  if (table === id) return rows;
+  if (key === undefined || table !== `by ${key}`) return [];
+  const wanted = new Set(rows);
+  return [...columns[key].keys()].filter((row) => wanted.has(columns[key][row]));
+}
+
+/** For the types of modules that remember rows. */
+export const REMEMBERED = {
+  defaults: { rows: [], table: '' },
+  parametersFor: (label) => ({ rows: { label, kind: 'data' }, table: { isHidden: true } }),
+};
+
+/** A number, or text. An ID such as 001 or a very long one is not a number, because it would change. */
+export function readValue(text) {
+  if (text === '') return null;
+  return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(text) && !isCode(text) ? Number(text) : text;
+}
+
+export const isCode = (text) => /^[+-]?0\d/.test(text) || /^\d{16,}$/.test(text);
 
 export const wholeTable = (table) => ({
   table,

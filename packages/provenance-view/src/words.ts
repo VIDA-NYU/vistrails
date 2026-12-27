@@ -37,7 +37,10 @@ export function statusText(pipeline: Pipeline, module: string, status: Status): 
 
 /** The parameters of a module, one per line. */
 export function linesOf(pipeline: Pipeline, module: string): string[] {
-  return Object.entries(pipeline.find(module)!.parameters).map(settingText);
+  const { parameters: infos = {} } = pipeline.typeOf(module);
+  return Object.entries(pipeline.find(module)!.parameters)
+    .filter(([name]) => !infos[name]?.isHidden)
+    .map(settingText);
 }
 
 function settingText([name, value]: [string, unknown]): string {
@@ -74,7 +77,8 @@ function describeModule(module: string, after: Pipeline, before: Pipeline): stri
   const now = Object.entries(after.find(module)!.parameters);
   const { parameters: infos = {} } = after.typeOf(module);
   const settings = now.filter(
-    ([name, value]) => !infos[name]?.isVisual && JSON.stringify(value) !== JSON.stringify(old[name]),
+    ([name, value]) =>
+      !infos[name]?.isVisual && !infos[name]?.isHidden && JSON.stringify(value) !== JSON.stringify(old[name]),
   );
   const title = titleOf(after, module);
   return settings.length ? `${title}: ${settings.map(settingText).join(', ')}` : `Change ${title}`;

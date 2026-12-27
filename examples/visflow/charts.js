@@ -7,16 +7,17 @@ import {
   axes,
   createDot,
   createPlot,
+  drawn,
   format,
   html,
   inFront,
   isInside,
   legendOf,
-  limitsOf,
   lookOf,
   MARGIN,
   numbersIn,
   PLAIN_COLOR,
+  rangeOf,
   scale,
   show,
   style,
@@ -26,17 +27,20 @@ import {
   WIDTH,
 } from './drawing.js';
 
-const MAX_ROWS = 100;
+/** A table gets more rows when someone scrolls. */
+const PAGE = 100;
+const NEAR_END = 200;
+/** What each table shows. */
+const shownIn = new WeakMap();
 
 export function drawScatterplot(
   element,
   { in: subset },
-  { rows: selection = [], x: xName = numbersIn(subset)[0], y: yName = numbersIn(subset)[1] },
+  { rows: selection = [], x: xName = numbersIn(subset)[0], y: yName = numbersIn(subset)[1], range },
 ) {
   const { columns, names } = subset.table;
   if (!columns[xName] || !columns[yName]) throw Error('Choose two columns with numbers');
-  const valuesOf = (name) => Array.from(subset.rows, (row) => columns[name][row]);
-  const [xLimits, yLimits] = [xName, yName].map((name) => limitsOf(valuesOf(name)));
+  const [xLimits, yLimits] = [xName, yName].map((name) => rangeOf(subset, name, range));
   const [x, y] = [scale(xLimits, ACROSS), scale(yLimits, UP)];
   const selected = new Set(selection);
   const marks = [...subset.rows].flatMap((row, i) => {
@@ -55,11 +59,11 @@ export function drawScatterplot(
 export function drawHistogram(
   element,
   { in: subset },
-  { rows: selection = [], column = numbersIn(subset)[0], bins: count = 12 },
+  { rows: selection = [], column = numbersIn(subset)[0], bins: count = 12, range: shown },
 ) {
   const values = subset.table.columns[column];
   if (!values) throw Error('Choose a column with numbers');
-  const limits = limitsOf(Array.from(subset.rows, (row) => values[row]));
+  const limits = rangeOf(subset, column, shown);
   const width = (limits[1] - limits[0]) / count;
   const selected = new Set(selection);
   // A bar has a segment for each color.
@@ -107,13 +111,13 @@ export function drawHistogram(
   show(element, subset, selection, marks, rowsIn, plot, legendOf(subset));
 }
 
-export function drawParallel(element, { in: subset }, { rows: selection = [] }) {
+export function drawParallel(element, { in: subset }, { rows: selection = [], range }) {
   const { columns, names } = subset.table;
   const numeric = numbersIn(subset);
   if (numeric.length < 2) throw Error('This needs two columns with numbers');
   const across = scale([0, numeric.length - 1], [MARGIN.left - 8, WIDTH - MARGIN.right - 14]);
   const axesOf = numeric.map((name, i) => {
-    const limits = limitsOf(Array.from(subset.rows, (row) => columns[name][row]));
+    const limits = rangeOf(subset, name, range);
     return { name, limits, x: across(i), y: scale(limits, UP) };
   });
   const selected = new Set(selection);
@@ -154,23 +158,42 @@ export function drawParallel(element, { in: subset }, { rows: selection = [] }) 
 }
 
 export function drawTable(element, { in: subset }, { rows: selection = [] }) {
-  const { columns, names } = subset.table;
+  const { table, rows, colors } = subset;
+  const { columns, names } = table;
   const selected = new Set(selection);
-  const marks = [...subset.rows.slice(0, MAX_ROWS)].map((row, i) => {
-    const swatch = html('i');
-    swatch.style.background = subset.colors[i] || 'transparent';
-    const line = html(
-      'tr',
-      {},
-      html('td', {}, swatch),
-      ...names.map((name) => html('td', {}, format(columns[name][row]))),
-    );
-    line.classList.toggle('selected', selected.has(row));
-    return { node: line, rows: [row] };
-  });
+  const before = shownIn.get(element);
+  // A selection does not move what someone looks at.
+  const isSame = before?.id === table.id && before.length === rows.length;
+  const state = { id: table.id, length: rows.length, count: 0 };
+  shownIn.set(element, state);
+  let traced = new Set();
+  const marks = [];
+  const body = html('tbody');
+  const note = html('p');
+  const addUntil = (count) => {
+    for (; state.count < Math.min(count, rows.length); state.count++) {
+      const row = rows[state.count];
+      const swatch = html('i');
+      swatch.style.background = colors[state.count] || 'transparent';
+      const cells = names.map((name) => html('td', {}, format(columns[name][row])));
+      const line = html('tr', {}, html('td', {}, swatch), ...cells);
+      line.classList.toggle('selected', selected.has(row));
+      line.classList.toggle('traced', traced.has(row));
+      marks.push({ node: line, rows: [row] });
+      body.append(line);
+    }
+    const { length } = rows;
+    note.textContent = state.count < length ? `${state.count} of ${length} rows. Scroll for more` : `${length} rows`;
+  };
+  addUntil(isSame ? before.count : PAGE);
   const head = html('tr', {}, html('th'), ...names.map((name) => html('th', {}, name)));
-  const table = html('table', {}, html('thead', {}, head), html('tbody', {}, ...marks.map(({ node }) => node)));
-  const { length } = subset.rows;
-  const note = length > MAX_ROWS ? `The first ${MAX_ROWS} of ${length} rows` : `${length} rows`;
-  show(element, subset, selection, marks, undefined, table, html('p', {}, note));
+  const { scrollTop } = element;
+  show(element, subset, selection, marks, undefined, html('table', {}, html('thead', {}, head), body), note);
+  element.scrollTop = isSame ? scrollTop : 0;
+  // Rows that come later get their outline too.
+  drawn.get(element).trace = (found) => (traced = found);
+  element.onscroll = () => {
+    const { scrollTop: top, clientHeight, scrollHeight } = element;
+    if (state.count < rows.length && top + clientHeight > scrollHeight - NEAR_END) addUntil(state.count + PAGE);
+  };
 }

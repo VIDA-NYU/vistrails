@@ -17,6 +17,7 @@ import {
   lookOf,
   MARGIN,
   numbersIn,
+  rangeOf,
   scale,
   show,
   style,
@@ -108,18 +109,18 @@ function isCrossing([x1, y1], [x2, y2], { left, right, top, bottom }) {
 export function drawLines(
   element,
   { in: subset },
-  { rows: selection = [], x: xName, y: yName = numbersIn(subset)[0], group, hasPoints },
+  { rows: selection = [], x: xName, y: yName = numbersIn(subset)[0], group, range, hasPoints },
 ) {
   const { columns } = subset.table;
   if (!columns[xName] || !columns[yName]) throw Error('Choose a column for each axis');
   const rows = [...subset.rows];
   const known = distinct(rows.map((row) => columns[xName][row]).filter((value) => value !== null));
-  const hasNumbers = known.every((value) => typeof value === 'number');
+  const hasNumbers = columns[xName].every((value) => value === null || typeof value === 'number');
   // Text, such as names of months, is in a row with equal distances.
   const across = new Map(known.map((value, i) => [value, i]));
   const placeOf = (row) => (hasNumbers ? columns[xName][row] : across.get(columns[xName][row]));
-  const limits = limitsOf(hasNumbers ? known : known.map((_, i) => i));
-  const yLimits = limitsOf(rows.map((row) => columns[yName][row]));
+  const limits = hasNumbers ? rangeOf(subset, xName, range) : limitsOf(known.map((_, i) => i));
+  const yLimits = rangeOf(subset, yName, range);
   const names = columns[group];
   const isNamed = names && new Set(rows.map((row) => names[row])).size <= MAX_NAMES;
   const [x, y] = [scale(limits, isNamed ? [ACROSS[0], ACROSS[1] - 50] : ACROSS), scale(yLimits, UP)];

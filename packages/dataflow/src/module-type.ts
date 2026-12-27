@@ -20,6 +20,8 @@ export interface ParameterInfo {
   /** It only matters for how the app draws the module, such as an axis or a color. So `run` does not get it, and changing it
    * computes nothing and makes no new version. A module without outputs does not need this. */
   isVisual?: boolean;
+  /** People do not see it in forms and descriptions, such as an ID that the app needs. */
+  isHidden?: boolean;
   /** Without one, the module chooses it. */
   default?: unknown;
   /** For numbers. With both limits, there is a slider. */

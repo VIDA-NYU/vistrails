@@ -30,6 +30,7 @@ const SUMMARIES = {
 
 export const aggregate = defineModule({
   name: 'visflow.aggregate',
+  version: 2,
   title: 'Aggregate',
   description:
     'Makes a table with a row for each value of a column: how many rows have it, and a summary of another column.',
@@ -60,7 +61,7 @@ export const aggregate = defineModule({
       });
     }
     const pairs = [...groups.values()].flatMap((places, target) => places.flatMap((i) => [i, target]));
-    return { outputs: { out: wholeTable(createTable(columns)) }, relations: [relatePairs('in', pairs)] };
+    return { outputs: { out: wholeTable(createTable(columns, group)) }, relations: [relatePairs('in', pairs)] };
   },
 });
 
@@ -150,11 +151,11 @@ export const unpivot = defineModule({
 
 /** The rows of a subset with one more column. They keep their looks, because each is still the same row. */
 export function withColumn(from, name, values) {
-  const { names, columns } = from.table;
+  const { names, columns, key } = from.table;
   const entries = names.map((each) => [each, Array.from(from.rows, (row) => columns[each][row])]);
   let free = name;
   for (let i = 2; names.includes(free); i++) free = `${name} ${i}`;
-  const out = wholeTable(createTable({ ...Object.fromEntries(entries), [free]: values }));
+  const out = wholeTable(createTable({ ...Object.fromEntries(entries), [free]: values }, key));
   const places = [...from.rows.keys()];
   return { ...out, ...stylesAt(from, places), legend: from.legend };
 }

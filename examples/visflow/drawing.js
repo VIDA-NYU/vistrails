@@ -7,7 +7,7 @@ export const HEIGHT = 230;
 export const MARGIN = { left: 40, right: 12, top: 34, bottom: 32 };
 export const PLAIN_COLOR = '#667380';
 const TICKS = 5;
-/** What was last drawn in each element: the table, its marks with their rows, and how to select. */
+/** What was last drawn in each element: the table, its marks with their rows, and how to select. Rows are positions. */
 export const drawn = new WeakMap();
 
 export const format = (value) =>
@@ -34,6 +34,12 @@ export function limitsOf(values) {
   const known = values.filter((value) => value !== null);
   const [low, high] = known.length ? [Math.min(...known), Math.max(...known)] : [0, 1];
   return low === high ? [low - 1, high + 1] : [low, high];
+}
+
+/** The ends of an axis: of the whole table, unless someone wants only the rows shown. */
+export function rangeOf({ table, rows }, name, range) {
+  const values = table.columns[name];
+  return limitsOf(range === 'rows shown' ? Array.from(rows, (row) => values[row]) : values);
 }
 
 function ticksIn([low, high]) {

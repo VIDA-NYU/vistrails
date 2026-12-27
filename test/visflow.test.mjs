@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Engine, Pipeline, trace } from '@vistrails/dataflow';
+import { describeChange } from '@vistrails/provenance-view';
 import { createVisFlow } from '../examples/visflow/examples.mjs';
+import { recall, remember } from '../examples/visflow/subset.mjs';
 
 // The scripts are those below. The page has a sandbox, which test/browser/visflow.mjs tries.
 // oxlint-disable-next-line no-eval
@@ -120,7 +122,8 @@ test('a player shows one value, and the lowest at first', async () => {
 });
 
 test('a reservoir holds the rows that it was given', async () => {
-  assert.deepEqual(names(await use('reservoir', { rows: [0, 3] })), ['Ada', 'Di']);
+  const { table: people } = (await use('filter', { column: 'name' })).out;
+  assert.deepEqual(names(await use('reservoir', remember(people, [0, 3]))), ['Ada', 'Di']);
 });
 
 test('a script makes a table, or an error that says why not', async () => {
@@ -130,4 +133,110 @@ test('a script makes a table, or an error that says why not', async () => {
     use('script', { code: '() => ({ columns: ["a", "b"], rows: [[1]] })' }),
     /value for each column/,
   );
+});
+
+/** A chart that selects cities behind one that selects people. */
+async function selectCities(people, texts = PEOPLE, cities) {
+  const engine = new Engine([visflow]);
+  const start = new Pipeline([visflow])
+    .add('data', typeOf('data'), { text: texts })
+    .add('people', typeOf('table'))
+    .add('cities', typeOf('aggregate'), { group: 'city', how: 'count only' })
+    .add('list', typeOf('table'))
+    .connect('data.out', 'people.in')
+    .connect('people.selection', 'cities.in')
+    .connect('cities.out', 'list.in');
+  const valueOf = async (pipeline, output) => {
+    await engine.run(pipeline);
+    return engine.value(pipeline.output(output));
+  };
+  const { table } = await valueOf(start, 'data.out');
+  const some = start.configure('people', remember(table, people));
+  const groups = await valueOf(some, 'cities.out');
+  const pipeline = some.configure('list', cities ?? remember(groups.table, [0]));
+  const { rows, table: from } = await valueOf(pipeline, 'list.selection');
+  const origins = await trace(engine, pipeline.output('list.selection'), 'rows', rows.keys());
+  return {
+    pipeline,
+    cities: Array.from(rows, (row) => from.columns.city[row]),
+    people: [...(origins.find(({ isSource }) => isSource)?.elements ?? [])],
+  };
+}
+
+test('a selected group stays the same group, or nothing', async () => {
+  const first = await selectCities([1, 2]);
+  assert.deepEqual([first.cities, first.people], [['Rome'], [1, 2]]);
+  const { parameters: rome } = first.pipeline.find('list');
+  // Bonn is now at the position where Rome was.
+  const moved = await selectCities([0, 2], PEOPLE, rome);
+  assert.deepEqual([moved.cities, moved.people], [['Rome'], [2]]);
+  const gone = await selectCities([0, 3], PEOPLE, rome);
+  assert.deepEqual([gone.cities, gone.people], [[], []]);
+});
+
+test('rows of another table are not selected', async () => {
+  const inTwo = { key: 'year', columns: ['cats', 'dogs'] };
+  const { out: old } = await use('unpivot', inTwo, { in: 'year,cats,dogs\n2000,1,2\n2001,3,4' });
+  const { out: other } = await use('unpivot', inTwo, { in: 'year,cats,dogs\n2000,1,2\n2001,3,5' });
+  const remembered = remember(old.table, [1, 2]);
+  assert.deepEqual(recall(old.table, remembered), [1, 2]);
+  assert.deepEqual(recall(other.table, remembered), []);
+  // Nothing says which table these are from.
+  assert.deepEqual(recall(old.table, { rows: [1, 2] }), []);
+});
+
+test('descriptions do not have the ID of the table', async () => {
+  const { pipeline } = await selectCities([1, 2]);
+  const { rows } = pipeline.find('people').parameters;
+  const other = pipeline.configure('people', { rows: rows.slice(1), table: 'another' });
+  assert.equal(describeChange(other, pipeline), 'Table: 1 rows');
+});
+
+test('a chart passes everything on', async () => {
+  const engine = new Engine([visflow]);
+  const pipeline = new Pipeline([visflow])
+    .add('data', typeOf('data'), { text: PEOPLE })
+    .add('chart', typeOf('scatterplot'))
+    .connect('data.out', 'chart.in');
+  await engine.run(pipeline);
+  assert.equal((await engine.value(pipeline.output('chart.out'))).rows.length, 4);
+  const [{ elements }] = (await trace(engine, pipeline.output('chart.out'), 'rows', [2])).filter(
+    (each) => each.isSource,
+  );
+  assert.deepEqual([...elements], [2]);
+});
+
+test('zero is a look, and the last look wins', async () => {
+  const engine = new Engine([visflow]);
+  const pipeline = new Pipeline([visflow])
+    .add('data', typeOf('data'), { text: PEOPLE })
+    .add('faint', typeOf('look'), { what: 'opacity', low: 0 })
+    .add('all', typeOf('combine'))
+    .connect('data.out', 'faint.in')
+    .connect('data.out', 'all.first')
+    .connect('faint.out', 'all.second');
+  await engine.run(pipeline);
+  assert.deepEqual((await engine.value(pipeline.output('all.out'))).looks, { opacity: [0, 0, 0, 0] });
+});
+
+test('IDs stay text, and values can have several lines', async () => {
+  const engine = new Engine([visflow]);
+  const text = 'id,size,note\r\n001,1.5,"two\nlines"\r\n1,-2e3,\r\n12345678901234567890,.5,"a ""b"""\r\n';
+  const pipeline = new Pipeline([visflow]).add('data', typeOf('data'), { text });
+  await engine.run(pipeline);
+  const { columns } = (await engine.value(pipeline.output('data.out'))).table;
+  assert.deepEqual(
+    { ...columns },
+    {
+      id: ['001', '1', '12345678901234567890'],
+      size: [1.5, -2000, 0.5],
+      note: ['two\nlines', null, 'a "b"'],
+    },
+  );
+  const joined = await use(
+    'join',
+    { leftColumn: 'id', rightColumn: 'code' },
+    { left: 'id\n001\n1', right: 'code\n1\n001' },
+  );
+  assert.deepEqual(names(joined), ['001', '1']);
 });

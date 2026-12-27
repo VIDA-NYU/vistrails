@@ -11,10 +11,12 @@ import countries from './data/countries.csv?raw';
 import flights from './data/flights.csv?raw';
 import { drawHistogram, drawParallel, drawScatterplot, drawTable } from './charts.js';
 import { drawPlayer, drawReservoir, followControls } from './controls.js';
+import { drawn } from './drawing.js';
 import { createVisFlow, examples } from './examples.mjs';
 import { drawHeatmap, drawLines, drawNetwork } from './more-charts.js';
 import { runInSandbox } from './sandbox.js';
 import { followSelections, markRows } from './selecting.js';
+import { recall, remember } from './subset.mjs';
 
 const visflow = createVisFlow(runInSandbox);
 const text = { airports, cars, countries, flights };
@@ -49,19 +51,29 @@ async function showOrigins() {
   }
   const { rows: found, table } = await engine.value(selection);
   const origins = await trace(engine, selection, 'rows', found.keys());
-  if (app.pipeline !== pipeline) return;
-  const sources = origins.filter(({ isSource, elements }) => isSource && elements.length);
   const count = (number) => `${number} ${number === 1 ? 'row' : 'rows'}`;
-  if (!sources.length) return say(count(found.length));
-  const tables = await Promise.all(sources.map(async ({ ref }) => (await engine.value(ref)).table.id));
-  if (tables.includes(table.id)) {
-    markRows(elements);
-    return say(`${count(found.length)} selected`);
+  const nameOf = ({ step, output }) =>
+    pipeline.modules.find(({ name }) => pipeline.signatures.get(name) === step && pipeline.typeOf(name).outputs[output])
+      ?.name;
+  const sources = [];
+  for (const { ref, elements: rows, isSource } of origins) {
+    if (!isSource || !rows.length) continue;
+    const { table: from } = await engine.value(ref);
+    // In its own table, the selection can be seen already.
+    if (from.id !== table.id) sources.push({ id: from.id, rows, text: `${count(rows.length)} of ${nameOf(ref)}` });
   }
-  markRows(elements, new Map(sources.map(({ elements: rows }, i) => [tables[i], rows])));
-  const made = sources.map(({ elements: rows }) => count(rows.length)).join(' and ');
-  say(`${count(found.length)} selected, made from ${made}, which are outlined`);
+  if (app.pipeline !== pipeline) return;
+  markRows(elements, new Map(sources.map(({ id, rows }) => [id, rows])));
+  const selected = `${count(found.length)} selected`;
+  if (!sources.length) return say(selected);
+  say(`${selected}, made from ${sources.map(({ text }) => text).join(' and ')}, which are outlined`);
 }
+
+/** The drawings get positions in the table that is there now. */
+const withSelection = (draw) => (element, inputs, parameters) => {
+  const { table } = inputs.in ?? inputs.nodes;
+  return draw(element, inputs, { ...parameters, rows: recall(table, parameters) });
+};
 
 /** Autark is large, and only some examples have a map. */
 const drawMap = async (...args) => (await import('./map.js')).drawMap(...args);
@@ -70,14 +82,14 @@ async function open(file) {
   app = await startApp({
     pipeline: examples[byId('example').value](visflow, text),
     viewTypes: {
-      'visflow.scatterplot': drawScatterplot,
-      'visflow.histogram': drawHistogram,
-      'visflow.parallel': drawParallel,
-      'visflow.table': drawTable,
-      'visflow.heatmap': drawHeatmap,
-      'visflow.lines': drawLines,
-      'visflow.network': drawNetwork,
-      'visflow.map': drawMap,
+      'visflow.scatterplot': withSelection(drawScatterplot),
+      'visflow.histogram': withSelection(drawHistogram),
+      'visflow.parallel': withSelection(drawParallel),
+      'visflow.table': withSelection(drawTable),
+      'visflow.heatmap': withSelection(drawHeatmap),
+      'visflow.lines': withSelection(drawLines),
+      'visflow.network': withSelection(drawNetwork),
+      'visflow.map': withSelection(drawMap),
       'visflow.player': drawPlayer,
       'visflow.reservoir': drawReservoir,
     },
@@ -106,8 +118,10 @@ followSelections(
   document.body,
   (element, rows) => {
     latest = chartWith(element);
-    const { rows: before = [] } = app.pipeline.find(latest).parameters;
-    if (JSON.stringify(rows) !== JSON.stringify(before)) app.adjust(latest, { rows });
+    const { table } = drawn.get(element).subset;
+    const now = remember(table, rows);
+    const { rows: before = [], table: from = '' } = app.pipeline.find(latest).parameters;
+    if (JSON.stringify(now) !== JSON.stringify({ rows: before, table: from })) app.adjust(latest, now);
   },
   () => void app.commit(),
 );

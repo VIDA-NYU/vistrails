@@ -669,17 +669,26 @@ const scatterplot = defineModule({
   name: 'table.scatterplot',
   inputs: { table },
   outputs: { selection: table },
-  defaults: { rows: [] },
-  parameters: { x: { isVisual: true }, y: { isVisual: true } },
-  run: ({ table }, { rows }) => ({ outputs: { selection: rows.map((row) => table[row]) } }),
+  defaults: { rows: [], from: '' },
+  parameters: { x: { isVisual: true }, y: { isVisual: true }, from: { isHidden: true } },
+  run({ table }, { rows, from }) {
+    const isSame = from === contentId(table);
+    return { outputs: { selection: isSame ? rows.map((row) => table[row]) : [] } };
+  },
 });
 ```
+
+**Save what the selection is about, not only positions.** If something before the chart changes, the second row can be about
+something else. The record would still be correct, but nobody selected that. So this chart also has the ID of the table, and
+in another one, nothing is selected. If the rows have a key, such as the name of a group, save the keys instead, and find them again
+in the new table. `isHidden` keeps the ID out of forms and descriptions. `examples/visflow/subset.mjs` does both, in `remember`
+and `recall`.
 
 Another selection is another computation, so the modules after it run, and it can become a version. Another axis changes
 only the drawing, as in a view. To be sure of that, `run` does not get visual parameters, and neither does the record.
 
 The app draws it like a view, with `viewTypes` or `views`, after it ran. The function gets all parameters. While someone
-drags, call `app.adjust(name, { rows })`, and at the end `app.commit()`. `examples/visflow` has such charts.
+drags, call `app.adjust(name, { rows, from: contentId(table) })`, and at the end `app.commit()`. `examples/visflow` has such charts.
 
 ## Saving
 

@@ -27,6 +27,9 @@ The packages have no releases yet, so everything is in one list, with the newest
 
 ### Fixed
 
+- **Selections in charts could change their meaning.** The guide and the VisFlow example saved only the positions of rows, and in a
+  table that was computed again, these can be other rows. Now they save which table it was, or the keys of the rows. `isHidden` keeps
+  such a parameter out of forms and descriptions.
 - `startApp` opens a file even if its data is out of reach. Before, one missing source kept the whole history from opening.
 - An `arrangement` in a file, or from a merge, that computes something else than its version is no longer used. Before, a
   version could show results that were not its own.

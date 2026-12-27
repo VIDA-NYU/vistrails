@@ -36,6 +36,7 @@ Choose an example at the top:
 | VisFlow | Here |
 | --- | --- |
 | A chart has an output with the selected rows | The same. The selected rows are a parameter |
+| A selection is remembered by the positions of rows | Also by the table, so nothing else gets selected when the data changes. In the table of an aggregate, the group is remembered, and found again |
 | Undo is a stack | Each selection is a version in a tree. A new axis is not, because it computes nothing |
 | Colors and selections end where a node makes a new table | Colors do too, but a selection can be traced to the rows behind it. Only a script ends that |
 | VisMode shows only the charts | Dashboard |
@@ -44,6 +45,9 @@ Choose an example at the top:
 | Selected edges of a network are chosen by hand | They are those between the selected points |
 
 Missing are FlowSense, accounts and the server.
+
+A chart also passes on all of its rows, at `out`. What is connected there runs again after each selection, although its data is the
+same. Before something slow, such as the neural network, connect what is before the chart.
 
 The map needs WebGPU. It loads its background from the servers of OpenStreetMap, so these see which area is shown.
 

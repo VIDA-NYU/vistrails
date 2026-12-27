@@ -5,29 +5,36 @@
  */
 import { defineModule } from '@vistrails/dataflow';
 import { SCALES } from './colors.mjs';
-import { columnsOf, keep, numbersOf, relate, subset, valuesOf } from './subset.mjs';
+import { columnsOf, keep, numbersOf, recall, relate, REMEMBERED, subset, valuesOf } from './subset.mjs';
 
-/** A chart that people can select in. The rows are positions in the table. It computes the selection, and the app draws it. */
+/** A chart that people can select in. It computes the selection, and the app draws it. `out` has everything that came in, so
+ * that what is selected can be combined with it. */
 function defineChart({ name, parameters = {}, ...about }) {
   const visual = Object.entries(parameters).map(([parameter, info]) => [parameter, { ...info, isVisual: true }]);
   return defineModule({
     ...about,
     name,
+    version: 2,
     category: 'Charts',
     inputs: { in: subset },
-    outputs: { selection: subset },
-    defaults: { rows: [] },
-    parameters: { ...Object.fromEntries(visual), rows: { label: 'selected', kind: 'data' } },
-    run({ in: from }, { rows }) {
-      const selected = new Set(rows);
+    outputs: { selection: subset, out: subset },
+    defaults: REMEMBERED.defaults,
+    parameters: { ...Object.fromEntries(visual), ...REMEMBERED.parametersFor('selected') },
+    run({ in: from }, remembered) {
+      const selected = new Set(recall(from.table, remembered));
       const selection = keep(from, (row) => selected.has(row));
-      return { outputs: { selection }, relations: [relate('in', from, 'selection', selection)] };
+      return {
+        outputs: { selection, out: from },
+        relations: [relate('in', from, 'selection', selection), relate('in', from, 'out', from)],
+      };
     },
   });
 }
 
 const axis = { options: numbersOf('in') };
 const anyColumn = { options: columnsOf('in') };
+/** The whole table is the default, so that charts of different rows can be compared, and nothing jumps in the player. */
+const range = { label: 'axes for', options: ['whole table', 'rows shown'], default: 'whole table' };
 
 export const scatterplot = defineChart({
   name: 'visflow.scatterplot',
@@ -35,7 +42,7 @@ export const scatterplot = defineChart({
   description: 'Drag over points to select them. With Shift, they are added.',
   icon: 'M4 4v16h16M9 15v.01M12 10v.01M16 12v.01M17 7v.01M8 11v.01',
   tags: 'points xy',
-  parameters: { x: axis, y: axis },
+  parameters: { x: axis, y: axis, range },
 });
 
 export const histogram = defineChart({
@@ -44,7 +51,7 @@ export const histogram = defineChart({
   description: 'Drag over bars to select their rows. With Shift, they are added.',
   icon: 'M4 20h16M6 20v-6h3v6M11 20V5h3v15M16 20v-9h3v9',
   tags: 'bars distribution',
-  parameters: { column: axis, bins: { kind: 'number', min: 4, max: 40, step: 1 } },
+  parameters: { column: axis, bins: { kind: 'number', min: 4, max: 40, step: 1 }, range },
 });
 
 export const parallel = defineChart({
@@ -53,6 +60,7 @@ export const parallel = defineChart({
   description: 'Drag along an axis to select the lines that go through there. With Shift, they are added.',
   icon: 'M5 4v16M12 4v16M19 4v16M5 8l7 8 7-10M5 16l7-9 7 9',
   tags: 'lines multivariate axes',
+  parameters: { range },
 });
 
 export const list = defineChart({
@@ -88,6 +96,7 @@ export const lines = defineChart({
     x: anyColumn,
     y: axis,
     group: { label: 'a line for each', ...anyColumn },
+    range,
     hasPoints: { label: 'Points', default: false },
   },
 });
@@ -109,6 +118,7 @@ export const map = defineChart({
 /** VisFlow selects lines too. Here they follow from the points, so there is only one selection. */
 export const graph = defineModule({
   name: 'visflow.network',
+  version: 2,
   title: 'Network',
   description:
     'Draws one table as points, and another as lines between them. Drag over points to select them, and the lines between them.',
@@ -116,25 +126,30 @@ export const graph = defineModule({
   icon: 'M6 5a2 2 0 1 0 0 4a2 2 0 1 0 0-4M18 8a2 2 0 1 0 0 4a2 2 0 1 0 0-4M9 16a2 2 0 1 0 0 4a2 2 0 1 0 0-4M8 7.5l8 2M7 9l1.5 7M16.5 11.5l-6 5',
   tags: 'graph nodes edges links topology',
   inputs: { nodes: subset, edges: subset },
-  outputs: { selection: subset, edges: subset },
-  defaults: { id: '', source: '', target: '', rows: [] },
+  outputs: { selection: subset, edges: subset, out: subset, allEdges: subset },
+  defaults: { id: '', source: '', target: '', ...REMEMBERED.defaults },
   parameters: {
     id: { label: 'points by', options: columnsOf('nodes') },
     source: { label: 'lines from', options: columnsOf('edges') },
     target: { label: 'lines to', options: columnsOf('edges') },
     label: { options: columnsOf('nodes'), isVisual: true },
     distance: { label: 'length of lines', kind: 'number', min: 10, max: 120, step: 5, default: 50, isVisual: true },
-    rows: { label: 'selected', kind: 'data' },
+    ...REMEMBERED.parametersFor('selected'),
   },
-  run({ nodes, edges }, { id, source, target, rows }) {
+  run({ nodes, edges }, { id, source, target, ...remembered }) {
     const [ids, from, to] = [valuesOf(nodes, id), valuesOf(edges, source), valuesOf(edges, target)];
-    const selected = new Set(rows);
+    const selected = new Set(recall(nodes.table, remembered));
     const selection = keep(nodes, (row) => selected.has(row));
     const names = new Set(Array.from(selection.rows, (row) => ids[row]));
     const between = keep(edges, (row) => names.has(from[row]) && names.has(to[row]));
     return {
-      outputs: { selection, edges: between },
-      relations: [relate('nodes', nodes, 'selection', selection), relate('edges', edges, 'edges', between)],
+      outputs: { selection, edges: between, out: nodes, allEdges: edges },
+      relations: [
+        relate('nodes', nodes, 'selection', selection),
+        relate('edges', edges, 'edges', between),
+        relate('nodes', nodes, 'out', nodes),
+        relate('edges', edges, 'allEdges', edges),
+      ],
     };
   },
 });

@@ -6,6 +6,7 @@
  * a result can be traced.
  */
 import { defineModule } from '@vistrails/dataflow';
+import { csvParseRows } from 'd3-dsv';
 import { CATEGORY_COLORS, colorAt, OTHER_COLOR, SCALES, shareIn } from './colors.mjs';
 import {
   columnsOf,
@@ -14,24 +15,23 @@ import {
   createRandom,
   createTable,
   distinct,
+  isCode,
   keep,
   numbersOf,
+  readValue,
+  recall,
   relate,
   relatePairs,
+  REMEMBERED,
   shuffle,
   subset,
   valuesOf,
   wholeTable,
 } from './subset.mjs';
 
-/** The values in a line. Quotes are around those with a comma. */
-const cellsOf = (line) =>
-  Array.from(line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g), ([, quoted, plain]) =>
-    quoted === undefined ? plain : quoted.replaceAll('""', '"'),
-  );
-
 export const data = defineModule({
   name: 'visflow.data',
+  version: 2,
   title: 'Data',
   description: 'Reads a table from text with commas. The first line has the names of the columns.',
   category: 'Subsets',
@@ -44,10 +44,14 @@ export const data = defineModule({
     return { text };
   },
   run(_, { text }) {
-    const [names, ...lines] = text.trim().split(/\r?\n/).map(cellsOf);
+    const [names, ...lines] = csvParseRows(text.replace(/^\uFEFF/, '').trim());
     if (lines.some(({ length }) => length !== names.length)) throw Error('Some lines have more or fewer values');
-    const valueOf = (cell) => (cell === '' ? null : Number.isNaN(Number(cell)) ? cell : Number(cell));
-    const columns = names.map((name, i) => [name, lines.map((line) => valueOf(line[i]))]);
+    const columns = names.map((name, i) => {
+      const cells = lines.map((line) => line[i]);
+      // With one ID such as 001, the others in the column are IDs too.
+      const read = cells.some(isCode) ? (cell) => cell || null : readValue;
+      return [name, cells.map(read)];
+    });
     return { outputs: { out: wholeTable(createTable(Object.fromEntries(columns))) } };
   },
 });
@@ -227,6 +231,7 @@ const PORTS = ['first', 'second', 'third', 'fourth'];
 
 export const combine = defineModule({
   name: 'visflow.combine',
+  version: 2,
   title: 'Combine',
   description:
     'Union, intersection or difference of up to four subsets of one table. The difference is the first without the others. The colors of the last one win.',
@@ -258,7 +263,12 @@ export const combine = defineModule({
       .sort()
       .filter(isIn);
     /** What the last input that says something says. */
-    const last = (row, listOf) => all.reduce((found, input, i) => listOf(input)?.[places[i].get(row)] || found, null);
+    const last = (row, listOf) =>
+      all.reduce((found, input, i) => {
+        const value = listOf(input)?.[places[i].get(row)];
+        // Zero says something, such as an opacity.
+        return value === '' ? found : (value ?? found);
+      }, null);
     const names = new Set(all.flatMap(({ looks = {} }) => Object.keys(looks)));
     const looks = [...names].map((name) => [name, Array.from(rows, (row) => last(row, ({ looks }) => looks?.[name]))]);
     const colors = Array.from(rows, (row) => last(row, ({ colors }) => colors) ?? '');
@@ -297,6 +307,7 @@ export const link = defineModule({
 
 export const values = defineModule({
   name: 'visflow.constants',
+  version: 2,
   title: 'Values',
   description: 'Gives values to a filter. They are from a column, or typed, with commas between them.',
   category: 'Subsets',
@@ -320,7 +331,7 @@ export const values = defineModule({
         .split(',')
         .map((each) => each.trim())
         .filter(Boolean)
-        .map((each) => (Number.isNaN(Number(each)) ? each : Number(each)));
+        .map(readValue);
     if (isDistinct) values = [...new Set(values)];
     if (sort) values = values.toSorted(compare);
     return { outputs: { out: { values } } };
@@ -356,21 +367,19 @@ export const player = defineModule({
 /** The app draws a button that changes the rows. */
 export const reservoir = defineModule({
   name: 'visflow.reservoir',
+  version: 2,
   title: 'Reservoir',
-  description: 'Holds the rows that it had when someone released them, whatever comes in later.',
+  description: 'Holds the rows that it had when someone released them, whatever comes in later from the same table.',
   category: 'Subsets',
   icon: 'M5 4v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4M5 11h14',
   tags: 'data save hold release',
   inputs: { in: subset },
   outputs: { out: subset },
-  defaults: { rows: [] },
-  parameters: { rows: { label: 'held', kind: 'data' } },
-  run({ in: from }, { rows }) {
-    const held = new Set(rows);
+  defaults: REMEMBERED.defaults,
+  parameters: REMEMBERED.parametersFor('held'),
+  run({ in: from }, held) {
     const places = new Map(Array.from(from.rows, (row, i) => [row, i]));
-    const kept = Uint32Array.from(held)
-      .sort()
-      .filter((row) => row < from.table.count);
+    const kept = Uint32Array.from(recall(from.table, held)).sort();
     const listFor = (list, none) => Array.from(kept, (row) => list[places.get(row)] ?? none);
     const looks = Object.entries(from.looks ?? {}).map(([name, list]) => [name, listFor(list, null)]);
     const out = { ...from, rows: kept, colors: listFor(from.colors, ''), looks: Object.fromEntries(looks) };

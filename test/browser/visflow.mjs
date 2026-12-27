@@ -52,6 +52,16 @@ export async function run(page) {
 
   // The dashboard has only the charts. A chart that is added later is drawn too.
   await page.click('.pv-bar button:has-text("Versions")');
+  // Other points can put another group at the same place. The selected group stays, or nothing is selected.
+  const table = chart('table').locator('tbody tr');
+  const group = await table.first().locator('td').nth(1).innerText();
+  const before = await table.count();
+  await table.first().click();
+  await message.filter({ hasText: 'which are outlined' }).waitFor();
+  await drag('scatterplot', [0.1, 0.1], [0.95, 0.85]);
+  await page.waitForFunction((old) => document.querySelectorAll('[data-module="table"] tbody tr').length > old, before);
+  assert.deepEqual(await chart('table').locator('tr.selected td:nth-child(2)').allInnerTexts(), [group]);
+
   await page.click('#dashboard');
   await page.locator('.vt-node[data-module="cars"]').waitFor({ state: 'hidden' });
   assert.ok(await chart('histogram').isVisible());
@@ -74,10 +84,14 @@ export async function run(page) {
   assert.ok((await chart('scatterplot').locator('circle[fill="#d03b3b"]').count()) > 0);
   const player = page.locator('.vt-node[data-module="year"] .control');
   assert.equal(await player.locator('output').innerText(), '1955');
+  // The axes stay, so that people can see what moves.
+  const axis = () => chart('scatterplot').locator('.axes text').allTextContents();
+  const axisBefore = await axis();
   await player.locator('button').click();
   await player.locator('output', { hasText: '1965' }).waitFor();
   await player.locator('button').click();
   await page.locator('.pv-bar', { hasText: 'Versions · 3' }).waitFor();
+  assert.deepEqual(await axis(), axisBefore);
 
   // Columns can be chosen from a list.
   await open('learning');
@@ -109,6 +123,20 @@ export async function run(page) {
   }
   const west = await redPoints.count();
   assert.ok(west >= 5 && west <= 15, `${west} airports`);
+
+  // Both sources of the airports are named.
+  await message.filter({ hasText: /made from \d+ rows of airports and \d+ rows of flights/ }).waitFor();
+
+  // A table shows all rows, if someone scrolls.
+  await page.locator('.vt-items button', { hasText: /^Table$/ }).click();
+  await page.locator('.vt-inspector label', { hasText: /^in/ }).first().locator('select').selectOption('flights.out');
+  const long = page.locator('.vt-node .chart:has(table)');
+  await long.locator('p', { hasText: '100 of 5366 rows' }).waitFor();
+  await long.evaluate((element) => element.scrollTo(0, element.scrollHeight));
+  await long.locator('p', { hasText: '200 of 5366 rows' }).waitFor();
+  await long.locator('tbody tr').nth(150).click();
+  await message.filter({ hasText: /^1 row selected$/ }).waitFor();
+  assert.ok((await long.evaluate((element) => element.scrollTop)) > 500);
 
   // Code runs when someone leaves the field, and not for every key.
   await page.locator('.vt-items button', { hasText: 'Script' }).click();

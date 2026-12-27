@@ -3,7 +3,7 @@
  * Modules that people use with buttons: the player, and the reservoir.
  */
 import { html } from './drawing.js';
-import { distinct } from './subset.mjs';
+import { distinct, recall, remember } from './subset.mjs';
 
 /** What each element shows. */
 const shown = new WeakMap();
@@ -30,14 +30,15 @@ export function drawPlayer(element, { in: subset }, { column, at, speed = 2 }) {
   shown.set(element, { button, slider, now, values, place, speed });
 }
 
-export function drawReservoir(element, { in: subset }, { rows: held = [] }) {
+export function drawReservoir(element, { in: subset }, remembered) {
   const rows = [...subset.rows];
+  const held = recall(subset.table, remembered);
   const isSame = JSON.stringify(rows) === JSON.stringify(held);
   const button = html('button', { type: 'button', textContent: 'Release', disabled: isSame });
   const text = isSame ? `Holds ${held.length} rows` : `Holds ${held.length} rows, and ${rows.length} are there`;
   element.classList.add('control');
   element.replaceChildren(html('div', {}, button, html('output', {}, text)));
-  shown.set(element, { button, rows });
+  shown.set(element, { button, held: remember(subset.table, rows) });
 }
 
 /** Connect the buttons on a page with an app.
@@ -72,8 +73,8 @@ export function followControls(root, app, nameOf) {
   root.addEventListener('click', (event) => {
     const element = elementAt(event);
     if (!element || !event.target.closest('button')) return;
-    const { rows } = parts(element);
-    if (rows) return void app().change(nameOf(element), { rows });
+    const { held } = parts(element);
+    if (held) return void app().change(nameOf(element), held);
     if (playing) stop();
     else play(element);
   });

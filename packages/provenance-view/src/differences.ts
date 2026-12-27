@@ -54,7 +54,9 @@ function settingLines(before: Pipeline, after: Pipeline, name: string, steps: St
   const [old, now] = [parametersOf(before), parametersOf(after)];
   const isSame = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
   const keys = new Set([old.given, now.given, old.known, now.known].flatMap((values) => Object.keys(values)));
+  const { parameters: infos = {} } = after.typeOf(name);
   return [...keys].flatMap((key) => {
+    if (infos[key]?.isHidden) return [];
     const [a, b] = [old.known[key], now.known[key]];
     // If a module has not run, nobody knows yet what it would choose. That is no difference.
     const isUnknown = a === undefined || b === undefined;

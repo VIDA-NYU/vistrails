@@ -87,7 +87,7 @@ export class Inspector {
   private async draw(module: string, key: string): Promise<void> {
     const { pipeline } = this.app;
     const type = pipeline.typeOf(module);
-    const infos = Object.entries(type.parameters ?? {});
+    const infos = Object.entries(type.parameters ?? {}).filter(([, { isHidden }]) => !isHidden);
     const depends = infos.some(([, { options }]) => typeof options === 'function');
     // Without its inputs, a choice becomes a text field.
     const inputs = depends ? await loadInputs(this.app.engine, pipeline, module).catch(() => undefined) : undefined;
