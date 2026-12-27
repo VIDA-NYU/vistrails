@@ -47,7 +47,7 @@ the [VisTrails SDK](#vistrails-sdk) are below.
 | **Lineage** | From a dataset to its node and dataflow, across projects | None by row | By row or other element, backward and forward |
 | **Checking a result** | No | No | `verify` computes it again and compares |
 | **Comparing versions** | No. Scenarios are compared side by side in one dataflow | Not in Julia | Settings and structure, or the states of an app without a pipeline. Not the computed data |
-| **How it is saved** | A log on the server that grows with each change | `save_vistrail` is not implemented. Workflows in notebooks can be saved, and versioned with git | A JSON file, with a whole pipeline for each version |
+| **How it is saved** | A log on the server that grows with each change | `save_vistrail` is not implemented. Workflows in notebooks can be saved, and versioned with git | A JSON file. A long pipeline is there as the difference from the version before |
 
 ## Curio
 
@@ -104,7 +104,6 @@ by example, and export to PROV and OPM. It is the best reference when we design 
 
 - The panel does not show when a module ran or what failed, and has no button to merge. The history has both.
 - A name is only what the app wrote. It proves nothing.
-- Every version has its whole pipeline. As the [roadmap](ROADMAP.md) says, 50 versions of 500 modules take about 3 MB.
 - A signature has the version of a module type, not its code. If someone changes the code and forgets the version, this
   only shows when a result is computed again. Curio records the code itself.
 
@@ -160,7 +159,7 @@ example, written again.
 | **A version has** | The actions that led to it, and optionally their inverses and a checkpoint | The state, and optionally a note of the action, in `how` |
 | **Going to a version** | The SDK gives the path, and the app performs or inverts each action on it | The app draws `history.state` |
 | **What an app writes** | A class for each action, and code that saves, loads, performs and inverts it | One call of `history.change` for each change |
-| **Files grow with** | The size of the changes | The size of the state. Equal states are stored once, and typed arrays share the blocks that did not change |
+| **Files grow with** | The size of the changes | The size of the changes. A long state is saved as the difference from the one before, and typed arrays share the blocks that did not change |
 | **Opening a file** | Needs the app's code for the actions | Needs no code of the app |
 | **ID of a version** | Random | A hash of the content |
 | **Merging** | `update` and `commit` take a handler, but never call it. New versions are attached to the updated tree | `merge` adds everything that the other history has |
@@ -225,7 +224,7 @@ it does not have to replay actions to go back. Versions share what did not chang
 states with the same geometry, and selection, colors and scalars are layers of their own, stored only where they differ from it. A
 change of colors costs a layer, and not a copy of the mesh. Moving vertices costs a new copy of the geometry.
 
-**vistrails-js is the least change-based of them in what it stores.** It can say what differs between two versions, but not in
+**vistrails-js is the least change-based of them.** Its files have differences, but these are found by comparing two states. It can say what differs between two versions, but not in
 which order the user did it, or what they tried on the way. That follows from having a version for each accepted result. An app without a pipeline can make a
 version for each change instead, and say in `how` what was done. But this is only a description, and is never performed.
 
@@ -307,8 +306,8 @@ Two of the first four are done, and versions and runs are now in one history ins
    each run is a step that uses its version.
 3. **A history of each module**, such as all versions in which a filter changed. `changesFrom` already finds the changes
    between two versions, so the file format stays as it is.
-4. **Saving changes instead of whole pipelines**, for large pipelines. Curio's log shows that this works. It is the
-   largest change, and makes files harder to read, so it should wait until an app needs it.
+4. **Saving changes instead of whole pipelines**, for large pipelines. Curio's log shows that this works. Done: a file has long
+   states as differences, and short ones whole.
 
 From the SDK, **playback** of a part of the history is still missing. It is on the [roadmap](ROADMAP.md).
 

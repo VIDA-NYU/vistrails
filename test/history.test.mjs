@@ -218,3 +218,59 @@ test('hiding the open version opens its parent, and only one version is preferre
   assert.throws(() => history.annotate(one.parent, { hidden: true }), /first version/);
   assert.throws(() => history.annotate(one, { label: ' ' }), /needs a name/);
 });
+
+test('a large state is saved as a difference, and opens as it was', () => {
+  const text = 'a line of a table\n'.repeat(500);
+  const shapes = Array.from({ length: 40 }, (_, i) => ({ name: `shape ${i}`, 'a/b~c': [i, i + 1], x: null }));
+  const states = [
+    { text, shapes, list: [1, 2, 3] },
+    { text, shapes: shapes.with(3, { ...shapes[3], 'a/b~c': [7] }), list: [1, 2, 3] },
+    { text, shapes: shapes.toSpliced(5, 2), list: [3] },
+    { text, shapes: [{ name: 'first' }, ...shapes, { name: 'last' }], ['__proto__']: 1, other: { list: [] } },
+    { shapes, text },
+    { text: `${text}!` },
+    [text, { text }],
+    { text, shapes, list: [1, 2, 3] },
+  ];
+  const history = History.start(states[0]);
+  for (const [i, state] of states.entries()) {
+    const version = history.change(`Change ${i}`, state);
+    history.annotate(version, { arrangement: { ...state, look: i }, note: 'as it was' });
+  }
+  history.go(history.versions[1]);
+  history.change('Branch', { text, shapes: [] });
+  const saved = history.save();
+  // It is there once for the first state, once where it was changed, and for the list, which has nothing in common with
+  // the state before. With its arrangement, that has it four times.
+  assert.equal(saved.split('a line of a table').length - 1, 6 * 500);
+  assert.equal(history.toJSON().format, 'provenance/2');
+  const opened = History.open(saved);
+  assert.equal(opened.save(), saved);
+  const contentOf = ({ versions }) => versions.map(({ id, state, annotations }) => [id, state, annotations]);
+  assert.deepEqual(contentOf(opened), contentOf(history));
+  // A fork has the same, and what is short stays whole.
+  assert.deepEqual(contentOf(History.open(opened.fork().save())), contentOf(history));
+  const short = History.start({ x: 1 });
+  short.change('Right', { x: 2 });
+  assert.equal(short.toJSON().format, 'provenance/1');
+  assert.equal(short.toJSON().changes, undefined);
+
+  // A wrong difference is noticed.
+  const damage = (change) => () => {
+    const file = JSON.parse(saved);
+    change(Object.values(file.changes)[0], file);
+    History.open(file);
+  };
+  assert.throws(
+    damage(({ patch }) => (patch[0].value = [8])),
+    /data was changed/,
+  );
+  assert.throws(
+    damage(({ patch }) => (patch[0].path = '/nothing/0')),
+    /does not fit/,
+  );
+  assert.throws(
+    damage((change) => (change.from = 'sha256:00')),
+    /data is missing/,
+  );
+});

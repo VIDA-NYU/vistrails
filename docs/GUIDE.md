@@ -771,7 +771,7 @@ This is about `save`. A packed file also has the data.
 | What you want back | What is in the file |
 | --- | --- |
 | The versions | All that were accepted, as a tree, with notes, pictures and the current one. A draft or a preview is not there. |
-| The pipeline and its parameters | For every version, with the settings of its views and the definitions of its composites |
+| The pipeline and its parameters | For every version, stored as the difference from the one before if it is long, with the settings of its views and the definitions of its composites |
 | Defaults that depend on the data | In the record, for modules that ran |
 | Who made a version, and when | In each version, if the app gives `who`. Runs have their start and end. |
 | Proof of what was computed | The record: the inputs of each step, and a hash and the number of elements of each output |

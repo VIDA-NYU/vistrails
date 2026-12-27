@@ -6,9 +6,10 @@
  * so going back and changing something else makes a branch, and nothing is lost. Steps and data are named by the hash of
  * their content. So what was recorded cannot change, and histories that were made apart can be put together.
  */
-import { Arrays, type ArrayOptions, type SavedArrays } from './arrays.ts';
+import { Arrays, type ArrayOptions } from './arrays.ts';
 import { contentId, type ContentId } from './content-id.ts';
 import { freeze, fromPlain, toPlain } from './plain.ts';
+import { FORMATS, readAnnotations, readData, writeSteps, type SavedHistory } from './saved-history.ts';
 import {
   assertAnnotations,
   Result,
@@ -20,28 +21,11 @@ import {
   type Used,
 } from './step.ts';
 
-const FORMAT = 'provenance/1';
-
 declare const structuredClone: <Value>(value: Value) => Value;
 
 export interface HistoryOptions extends ArrayOptions {
   /** Who works now. New steps say so. */
   who?: string;
-}
-
-/** A history as JSON data. */
-export interface SavedHistory {
-  format: string;
-  /** Every step comes after those that it uses. */
-  steps: StepRecord[];
-  /** By hash. */
-  data: Record<string, unknown>;
-  arrays?: SavedArrays;
-  /** By step. The label is kept apart, because every program can show it. */
-  labels: Record<string, string>;
-  annotations: Record<string, Annotations>;
-  /** The version that was open. */
-  current: string;
 }
 
 export interface NewStep {
@@ -97,20 +81,30 @@ export class History<State = any> {
   /** Open what `save` or `toJSON` returned.
    * @throws If it is something else, or something in it was changed. */
   static open<State = any>(saved: string | SavedHistory, options: HistoryOptions = {}): History<State> {
-    const { format, steps, data, arrays, labels, annotations, current }: SavedHistory =
-      typeof saved === 'string' ? JSON.parse(saved) : saved;
-    if (format !== FORMAT) throw Error('This is not a history');
+    const {
+      format,
+      steps,
+      data,
+      changes = {},
+      arrays,
+      labels,
+      annotations,
+      annotationChanges = {},
+      current,
+    }: SavedHistory = typeof saved === 'string' ? JSON.parse(saved) : saved;
+    if (!FORMATS.includes(format)) throw Error('This is not a history');
     const history = new History<State>(options, arrays && Arrays.from(arrays, options));
-    for (const [id, value] of Object.entries(data)) {
-      if (contentId(value) !== id) throw Error('The data was changed');
-      history.data.set(id as ContentId, freeze(value));
-    }
+    for (const [id, value] of readData(data, changes)) history.data.set(id, freeze(value));
     for (const record of steps) {
       for (const hash of Object.values(record.to ?? {}))
         if (!history.data.has(hash)) throw Error('Some data is missing');
       history.add(record);
     }
     for (const [id, about] of Object.entries(annotations)) annotate(history.find(id), about);
+    for (const [id, patches] of Object.entries(annotationChanges)) {
+      const step = history.find(id);
+      annotate(step, readAnnotations(history.data.get(step.record.to![STATE]), patches));
+    }
     for (const [id, label] of Object.entries(labels)) annotate(history.find(id), { label });
     history.go(history.find(current));
     return history;
@@ -124,20 +118,9 @@ export class History<State = any> {
   /** What `save` writes, as JSON data. */
   toJSON(): SavedHistory {
     this.arrays.check();
-    const labels: SavedHistory['labels'] = {};
-    const annotations: SavedHistory['annotations'] = {};
-    for (const { id, annotations: about } of this.byId.values()) {
-      const { label, ...others } = about;
-      if (label) labels[id] = label;
-      if (Object.keys(others).length) annotations[id] = others;
-    }
     return {
-      format: FORMAT,
-      steps: this.steps.map(({ record }) => record),
-      data: Object.fromEntries(this.data),
+      ...writeSteps(this.steps, this.data),
       ...(this.arrays.size && { arrays: this.arrays.toJSON() }),
-      labels,
-      annotations,
       current: this.current.id,
     };
   }

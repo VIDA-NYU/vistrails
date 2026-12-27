@@ -15,7 +15,9 @@ import { readVersion1 } from './version-1.ts';
 
 const FORMAT = 'vistrails-js';
 /** Increase this if older programs could misunderstand a file. */
-const VERSION = 2;
+const VERSION = 3;
+/** Programs that know only this one can read a file in which all data is whole. */
+const WHOLE_VERSION = 2;
 
 /** What to save. */
 export interface DocumentParts {
@@ -37,8 +39,10 @@ export function saveDocument({ history, extra }: DocumentParts): string {
       .flatMap(descriptionsOf)
       .flatMap((description) => Pipeline.open([], description).expanded.modules.map(({ type }) => type)),
   );
-  const app = { name: FORMAT, version: VERSION, types: [...types].sort() };
-  return JSON.stringify({ ...history.toJSON(), app, extra }, null, 1);
+  const saved = history.toJSON();
+  const version = saved.changes || saved.annotationChanges ? VERSION : WHOLE_VERSION;
+  const app = { name: FORMAT, version, types: [...types].sort() };
+  return JSON.stringify({ ...saved, app, extra }, null, 1);
 }
 
 /**

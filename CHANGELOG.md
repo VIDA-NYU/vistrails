@@ -18,6 +18,9 @@ The packages have no releases yet, so everything is in one list, with the newest
     and `togglePreferred`, and is like `history.annotate`, which keeps the same rules.
   - The type `Step` of `@vistrails/dataflow` is now `ModuleRun`, because `@vistrails/history` has steps of its own.
 - **Version 2 of the file format.** `openDocument` reads version 1. Older programs refuse the new files.
+- **Version 3 of the file format** stores long states as the difference from the version before. A file with 50 versions of a large
+  table is about as large as the table. Files without differences are still of version 2. In code, a version is a whole state as
+  before, and has the same ID.
 - Apps that install the packages from a folder also need `@vistrails/history`.
 
 ### Fixed

@@ -43,6 +43,21 @@ test('the example in the description of the format is a file, and its record fit
   assert.equal(second.signature, contentId({ type, parameters, inputs: { days: [first.signature, 'days'] } }));
 });
 
+test('a file with a large pipeline has differences, and only then the newer version', () => {
+  const pipeline = new Pipeline(types).add('read', read, { values: Array.from({ length: 1000 }, (_, i) => i) });
+  const history = History.start(pipeline.toJSON());
+  history.change('Add', pipeline.add('warm', above).connect('read.days', 'warm.days').toJSON());
+  const file = JSON.parse(saveDocument({ history }));
+  assert.deepEqual([file.app.version, file.format], [3, 'provenance/2']);
+  assert.deepEqual(
+    Object.values(file.changes)[0].patch.map(({ path }) => path),
+    ['/modules/1', '/connections/0'],
+  );
+  const { history: opened } = openDocument(JSON.stringify(file));
+  assert.deepEqual(opened.state, history.state);
+  assert.equal(JSON.parse(text).app.version, 2);
+});
+
 test('a file of version 1 opens with everything that it has', async () => {
   const change = (file) => {
     Object.assign(file.history.versions[1], { isHidden: true, picture: 'data:image/png;base64,AA==' });
@@ -101,7 +116,7 @@ test('other files are refused, and say why', () => {
   for (const other of ['', '{', 'null', '[]', '{"format":"other","version":1}'])
     assert.throws(() => openDocument(other), /not a vistrails-js file/);
   assert.throws(
-    damaged((file) => (file.app.version = 3), JSON.parse(text)),
+    damaged((file) => (file.app.version = 4), JSON.parse(text)),
     /newer version/,
   );
   assert.throws(

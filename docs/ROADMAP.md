@@ -27,8 +27,6 @@ missing:
 ## Known gaps
 
 - In files from before the record had relations, `verify` can only compare the output values.
-- Every version has its whole pipeline, so files of large pipelines grow quickly. With 50 versions of 500 modules, a file
-  has about 3 MB without any results, and saving takes about 0.2 seconds.
 - With `defineEach`, all items run again if one changes.
 - An app that is running does not get the results of a history that it merges. It computes them again, and a random module
   can then give something else than what the other person saw.

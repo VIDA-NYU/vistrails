@@ -2,7 +2,7 @@
 
 A file has all versions of a pipeline and the record of what they computed. It plays the part of a `.vt` file in
 VisTrails. `saveDocument` writes it, `openDocument` reads it, and `app.save()` and the option `saved` of `startApp` use
-them. This page describes version 2 for people who want to read or write such files with other programs.
+them. This page describes version 3 for people who want to read or write such files with other programs.
 `openDocument` also reads [version 1](FILE-FORMAT-1.md).
 
 It is JSON text in UTF-8. We suggest names that end in `.vt.json`. With its data, it is a [ZIP file](#with-the-data) that ends
@@ -16,14 +16,16 @@ pipeline, is the second layer. [The proposal](MODEL-PROPOSAL.md) explains why.
 
 | Name | Meaning |
 | --- | --- |
-| `format` | Always `provenance/1` |
+| `format` | `provenance/1`, or `provenance/2` if there are `changes` or `annotationChanges` |
 | `steps` | What happened. Each step comes after those that it uses. |
 | `data` | What the steps used and made, by its hash |
+| `changes` | Optional. Data that is similar to other data, as a [difference](#differences) |
 | `arrays` | Optional. The typed arrays in the data |
 | `labels` | Names for steps, by the ID of the step |
 | `annotations` | Anything else that someone said about a step, by its ID |
+| `annotationChanges` | Optional. Annotations that are similar to the state of the version, as a [difference](#differences) |
 | `current` | The ID of the version that was open |
-| `app` | The program that wrote it: `name` is `vistrails-js`, and `version` is that of this format, which is 2. `types` has the module types that any version uses, for a quick look. |
+| `app` | The program that wrote it: `name` is `vistrails-js`, and `version` is that of this format: 3, or 2 without differences. `types` has the module types that any version uses, for a quick look. |
 | `extra` | Optional. Anything that the app adds, as JSON data |
 
 A program should ignore names that it does not know. If the `version` in `app` is larger than what it knows, it should not
@@ -58,6 +60,19 @@ These can change at any time, and an app can add its own. Known names are
 - `arrangement`: a pipeline that computes the same as that of the version, but is shown in another way. Someone moved a module, or
   chose another color. A program that has the module types checks this, and shows the version as it is recorded if the
   arrangement would compute anything else.
+
+### Differences
+
+Most versions differ little from the one before. So long data can be there as a difference, in `changes`. By its hash, there is
+an object with `from`, the hash of other data, and `patch`, which makes the one from the other. A patch is a
+[JSON Patch](https://www.rfc-editor.org/rfc/rfc6902) with only `add`, `remove` and `replace`, for example
+`{ "op": "replace", "path": "/modules/1/parameters/limit", "value": 15 }`.
+
+The other data is in `data`, or earlier in `changes`. This is only a way to store. The hash is always that of the whole data, so a
+program can check that it found the right one. It can also write everything in `data`, and then the file has version 2.
+
+`annotationChanges` has patches by the ID of the version and the name of the annotation. Each starts from the `state` of that
+version.
 
 ### Arrays
 

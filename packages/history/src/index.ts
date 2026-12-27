@@ -6,5 +6,7 @@
  * pipelines. `docs/MODEL-PROPOSAL.md` explains the model.
  */
 export { contentId, digest, type ContentId } from './content-id.ts';
-export { History, type HistoryOptions, type SavedHistory } from './history.ts';
+export { History, type HistoryOptions } from './history.ts';
+export type { Patch, PatchStep } from './patch.ts';
+export type { SavedChange, SavedHistory } from './saved-history.ts';
 export { isHidden, Result, Step, type Annotations, type StepRecord, type Used } from './step.ts';
