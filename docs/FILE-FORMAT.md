@@ -179,8 +179,9 @@ no encryption, and is smaller than 4 GB.
 
 ### Files of the original VisTrails
 
-The original VisTrails also has ZIP files that end in `.vt`. Theirs have an entry `vistrail` and no `history.json`. `openFile` reads them, and
-saving makes a file of the kind above. VisTrails cannot open that one. This is what becomes of what they have:
+The original VisTrails also has ZIP files that end in `.vt`. Theirs have an entry `vistrail` and no `history.json`. `openFile` reads them.
+`saveDocument` and `packDocument` make files of the kind above, which VisTrails cannot open. `saveOriginal` adds the new versions to the old
+file instead, see [below](#adding-to-them). This is what becomes of what they have:
 
 | There | Here |
 | --- | --- |
@@ -195,6 +196,25 @@ saving makes a file of the kind above. VisTrails cannot open that one. This is w
 
 Their log has no data and no hashes, so an engine cannot use it. Dates have no time zone there, and get none here. The rest is not kept,
 such as bookmarks, parameter explorations and mashups.
+
+#### Adding to them
+
+`saveOriginal(file, history)` takes the old file, and the history that started from it. The text of the old file stays, and so do its other
+entries. So what we do not read, such as parameter explorations, is still there. This is added:
+
+- For each new version, an action with the operations that lead to it from the version before. Modules, functions and
+  parameters that did not change keep their IDs. Types and packages come from what the file has.
+- Tags, notes and hidden branches, if someone changed them. In files from before version 1.0.2, they are written in the older way.
+- In each new action, an annotation `__vistrails_js__` with our ID of the version and the names of its new modules. So a file that was made
+  like this can be the start of the next one, and gets only what is new.
+
+`problems` says what could not be written as it is. Every new version is read again and compared, so nothing is lost silently.
+
+- VisTrails can only read ASCII text. In notes, other letters are written as HTML. Elsewhere, `é` becomes `e`, and what has no such letter `?`.
+- A module gets a name with a number, as all modules there.
+- Modules that VisTrails does not have are written, but it shows them as missing.
+- New groups, and changes inside of groups and subworkflows, are not written. Copies of those in the file are.
+- New runs are not in its log, and new pictures are not in the file.
 
 ## Example
 

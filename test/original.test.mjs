@@ -1,8 +1,17 @@
 /** Files of the original VisTrails. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { listRuns, openDocument, openFile, Pipeline, pruneFile, saveDocument, Session } from '@vistrails/dataflow';
-import { ZipWriter } from '../packages/dataflow/src/zip.ts';
+import {
+  listRuns,
+  openDocument,
+  openFile,
+  Pipeline,
+  pruneFile,
+  saveDocument,
+  saveOriginal,
+  Session,
+} from '@vistrails/dataflow';
+import { ZipReader, ZipWriter } from '../packages/dataflow/src/zip.ts';
 
 const BASIC = 'org.vistrails.vistrails.basic';
 /** The IDs of what an action adds have to be different, so everything gets the next one. */
@@ -36,13 +45,14 @@ const action = (id, before, content, user = 'ana') =>
 const about = (id, key, value) =>
   `<actionAnnotation actionId="${id}" id="${next++}" key="__${key}__" value="${value}" />`;
 
-async function openOriginal(vistrail, others = {}) {
+async function fileOf(vistrail, others = {}, version = '1.0.3') {
   const zip = new ZipWriter();
-  const files = { vistrail: `<?xml version="1.0"?>\n<vistrail version="1.0.3">${vistrail}</vistrail>`, ...others };
+  const files = { vistrail: `<?xml version="1.0"?>\n<vistrail version="${version}">${vistrail}</vistrail>`, ...others };
   for (const [name, content] of Object.entries(files))
     await zip.add(name, typeof content === 'string' ? new TextEncoder().encode(content) : content);
-  return openFile(zip.finish(), { who: 'Ben' });
+  return zip.finish();
 }
+const openOriginal = async (...content) => openFile(await fileOf(...content), { who: 'Ben' });
 
 const at = (history, number) => history.versions.find(({ how }) => how?.vistrail === number);
 
@@ -209,4 +219,124 @@ test('a damaged file does not open, and the rest of a strange one does', async (
   const zip = new ZipWriter();
   await zip.add('vistrail', new TextEncoder().encode('<vistrail/>'));
   await assert.rejects(pruneFile(zip.finish()), /original VisTrails/);
+});
+
+const textIn = async (file) => new TextDecoder().decode(await (await ZipReader.open(file)).read('vistrail'));
+/** What a workflow is, without the names that only we use. */
+const contentOf = ({ modules, connections }) => [
+  modules.map(({ type, parameters, position }) => ({ type, parameters, position })),
+  connections.map(({ from, to }) =>
+    [from, to].map((end) => [modules.findIndex(({ name }) => name === end.module), end.port]),
+  ),
+];
+
+test('new versions are added to an old file, and nothing else changes', async () => {
+  const first = action(
+    1,
+    0,
+    module(0, 'String') +
+      set(0, 0, 'value', ['String', 'a']) +
+      module(1, 'Out') +
+      set(1, 1, 'range', ['Float', '1.5'], ['Float', '2']) +
+      connect(0, [0, 'value'], [1, 'in']),
+  );
+  const unknown = '<parameterExploration actionId="1" id="0" name="kept as it is" />';
+  const old = await fileOf(first + unknown, { 'mashups/one': Uint8Array.of(1, 2) });
+  const { history } = await openFile(old, { who: 'Ben' });
+  const [, one] = history.versions;
+  const edit = (label, change) => {
+    const state = structuredClone(history.state);
+    change(state);
+    return history.change(label, state);
+  };
+  edit('Set', ({ modules }) => {
+    modules[0].parameters.value = 'b < "c"\nd';
+    modules[1].parameters.range = [1.5, 3];
+    modules[1].parameters.isBig = true;
+    modules[1].position = { x: 70, y: 7 };
+  });
+  edit('Copy', ({ modules, connections }) => {
+    modules.push({ ...modules[0], name: 'mine', parameters: { label: 'Mine', value: 'e' } });
+    connections.push({ from: { module: 'mine', port: 'value' }, to: { module: 'Out 1', port: 'in 2' } });
+  });
+  edit('Remove', (state) => {
+    state.modules.shift();
+    state.connections.shift();
+    state.connections[0].to.port = 'in';
+  });
+  history.go(one);
+  const branch = edit('Disconnect', (state) => state.connections.pop());
+  history.annotate(branch, { label: 'Good', isNamed: true, note: 'One & two\né' });
+  history.annotate(one, { label: 'Start', isNamed: true });
+
+  const { file, problems } = await saveOriginal(old, history);
+  assert.deepEqual(problems, []);
+  const text = await textIn(file);
+  assert.ok(text.includes(first + unknown));
+  // The original program cannot open other letters.
+  assert.match(text, /^[\0-\x7f]*$/);
+  assert.match(
+    text,
+    /<parameter alias="" id="\d+" name="[^"]*" pos="0" type="org.vistrails.vistrails.basic:Boolean" val="True"/,
+  );
+  assert.deepEqual(await (await ZipReader.open(file)).read('mashups/one'), Uint8Array.of(1, 2));
+
+  const again = (await openFile(file)).history;
+  assert.equal(again.versions[1].id, one.id);
+  assert.deepEqual(
+    again.versions.map(({ label, note, who, parent }) => [label, note, who, again.versions.indexOf(parent)]),
+    history.versions.map(({ label, note, who, parent }) => [label, note, who, history.versions.indexOf(parent)]),
+  );
+  for (const [i, { state }] of again.versions.entries())
+    assert.deepEqual(contentOf(state), contentOf(history.versions[i].state), history.versions[i].label);
+
+  // The new file can be the start of the next one, and nothing is there twice.
+  history.go(branch);
+  edit('Later', ({ modules }) => modules.pop());
+  const later = await saveOriginal(file, history);
+  assert.deepEqual(later.problems, []);
+  assert.equal((await openFile(later.file)).history.versions.length, history.versions.length);
+});
+
+test('older files get tags, notes and hidden branches in their own way', async () => {
+  const note = '<annotation id="5" key="__notes__" value="old" />';
+  const vistrail =
+    action(1, 0, note + module(0, 'String')) + action(2, 1, remove('module', 0)) + '<tag id="1" name="A" />';
+  const old = await fileOf(vistrail, {}, '1.0.0');
+  const { history } = await openFile(old);
+  const [, one, two] = history.versions;
+  assert.deepEqual([one.label, one.note], ['A', 'old']);
+  history.go(one);
+  const three = history.change('Empty', { modules: [], connections: [] });
+  history.annotate(one, { label: 'B', isNamed: true, note: 'new' });
+  history.annotate(two, { hidden: true });
+  history.annotate(three, { hidden: true });
+  const { file, problems } = await saveOriginal(old, history);
+  assert.deepEqual(problems, []);
+  assert.doesNotMatch(await textIn(file), /actionAnnotation|"old"|name="A"/);
+  const again = (await openFile(file)).history;
+  assert.deepEqual(
+    again.versions.map(({ label, note, annotations }) => [label, note, annotations.hidden]),
+    history.versions.map(({ label, note, annotations }) => [label, note, annotations.hidden]),
+  );
+});
+
+test('what the original VisTrails cannot have is reported', async () => {
+  const old = await fileOf(action(1, 0, module(0, 'String')));
+  const { history } = await openFile(old);
+  const state = structuredClone(history.state);
+  state.modules[0].parameters.value = 'é日';
+  state.modules.push({ name: 'new', type: 'birds.count/1', parameters: {}, position: { x: 0, y: 0 } });
+  history.change('Change', state);
+  const { file, problems } = await saveOriginal(old, history);
+  assert.deepEqual(problems, [
+    'The file has no module birds.count/1, so VisTrails may not know it',
+    'VisTrails can only read plain letters outside of notes, so others are replaced',
+  ]);
+  const [string, added] = (await openFile(file)).history.versions.at(-1).state.modules;
+  assert.deepEqual([string.parameters.value, added.type], ['e?', 'birds.count/1']);
+  await assert.rejects(saveOriginal(new Blob(['{}']), history), /not a .vt file/);
+  const ours = new ZipWriter();
+  await ours.add('history.json', new TextEncoder().encode('{}'));
+  await assert.rejects(saveOriginal(ours.finish(), history), /not from the original VisTrails/);
 });

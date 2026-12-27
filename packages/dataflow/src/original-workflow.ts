@@ -11,7 +11,7 @@ import type { Connection, Module, PipelineDescription } from './description.ts';
 import type { Element } from './original-xml.ts';
 
 /** A module, function, connection or anything else in a workflow. */
-interface Part {
+export interface Part {
   kind: string;
   id: string;
   /** The ID of the part that it belongs to. */
@@ -39,12 +39,12 @@ const PREFIXES = /^(org\.vistrails\.vistrails|edu\.utah\.sci\.vistrails)\./;
 const INNER_PORT = 'InternalPipe';
 /** An output that every module has. It gives the module itself, for example to a loop. */
 const SELF = 'self';
-const VERSION = 1;
+export const VERSION = 1;
 /** Modules of VisTrails are drawn around a point, and pipelines have their corners. */
-const SPREAD = 1.4;
+export const SPREAD = 1.4;
 
-const kindOf = (what: string) => (MODULE_KINDS.includes(what) ? 'module' : what);
-const keyOf = (kind: string, id: string) => `${kind} ${id}`;
+export const kindOf = (what: string) => (MODULE_KINDS.includes(what) ? 'module' : what);
+export const keyOf = (kind: string, id: string) => `${kind} ${id}`;
 
 /** Do again what someone did.
  * @param changes - The elements in an action.
@@ -141,7 +141,7 @@ export function pipelineFrom(parts: Parts, options: WorkflowOptions): PipelineDe
 /** What people read in a diagram. The ID stays the same in all versions. */
 export const moduleName = ({ attributes }: Element, id: string) => `${attributes.name} ${id}`;
 
-function typeName({ attributes }: Element): string {
+export function typeName({ attributes }: Element): string {
   const { name, namespace, package: from = '' } = attributes;
   return [from.replace(PREFIXES, ''), ...(namespace ?? '').split('|'), name].filter(Boolean).join('.');
 }
@@ -153,7 +153,7 @@ function positionOf({ attributes }: Element) {
   return { x: place(Number(attributes.x)), y: place(-Number(attributes.y)) };
 }
 
-function valueOf({ attributes: { type = '', val = '' } }: Element): unknown {
+export function valueOf({ attributes: { type = '', val = '' } }: Element): unknown {
   const name = type.split(':').at(-1);
   if (name === 'Boolean' && /^(true|false)$/i.test(val)) return val.toLowerCase() === 'true';
   const isNumber = (name === 'Integer' || name === 'Float') && val.trim() !== '' && Number.isFinite(Number(val));

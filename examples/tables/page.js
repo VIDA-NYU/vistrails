@@ -4,7 +4,7 @@
  * editor does the rest.
  */
 import { startApp } from '@vistrails/app';
-import { Pipeline } from '@vistrails/dataflow';
+import { isOriginal, Pipeline, saveOriginal } from '@vistrails/dataflow';
 import { PipelineEditor } from '@vistrails/editor';
 import { birdsPerHabitat } from '../birds/birds.mjs';
 import { tables } from './tables.mjs';
@@ -50,6 +50,8 @@ const byId = (id) => document.getElementById(id);
 const say = (message) => (document.querySelector('output').textContent = message);
 
 let app;
+/** The file of the original VisTrails that is open. */
+let original;
 /** What `workIn` said when the work was last saved or opened. */
 let saved;
 
@@ -109,6 +111,18 @@ byId('pack').onclick = async () => {
     say(`The file could not be made. ${error.message}`);
   }
 };
+byId('save-original').onclick = async () => {
+  try {
+    const { file, problems } = await saveOriginal(original, app.session.history);
+    download(file, original.name);
+    reportSaved(
+      original.name,
+      problems.map((reason) => ({ reason })),
+    );
+  } catch (error) {
+    say(`The file could not be made. ${error.message}`);
+  }
+};
 byId('open').onclick = () => byId('file').click();
 byId('file').onchange = async ({ target }) => {
   const [file] = target.files;
@@ -118,6 +132,8 @@ byId('file').onchange = async ({ target }) => {
   if (workIn(app) !== saved && !confirm('Open the file without saving your changes?')) return;
   try {
     const problems = await open(file);
+    original = (await isOriginal(file)) ? file : undefined;
+    byId('save-original').hidden = !original;
     say([`Opened ${file.name}`, ...problems].join('. '));
   } catch (error) {
     say(`${file.name} could not be opened. ${error.message}`);

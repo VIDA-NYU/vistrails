@@ -761,6 +761,9 @@ Without `startApp`, use `packDocument(engine, text)` with the text of `saveDocum
 missing unless your app has types with the same names, see [File format](FILE-FORMAT.md#files-of-the-original-vistrails). What could not be
 kept is in `problems`.
 
+`saveOriginal(file, history)` adds the versions that are new to such a file, so that the original VisTrails can open them. It takes the old
+file, because everything in it stays, and returns `{ file, problems }`. `isOriginal(file)` says whether a file is of this kind.
+
 Values have to be JSON data, which can have typed arrays in it. If a data type has something else, such as a `Map`, give it `pack` and
 `unpack`, which turn a value into such data and back.
 

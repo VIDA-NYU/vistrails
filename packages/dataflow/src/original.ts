@@ -23,23 +23,40 @@ import { PIPELINE, type HowLogged, type PipelineHistory, type Version } from './
 import type { ZipReader } from './zip.ts';
 
 /** What VisTrails calls the history, and the log. */
-const VISTRAIL = 'vistrail';
+export const VISTRAIL = 'vistrail';
 const LOG = 'log';
-const FIRST = '0';
+export const FIRST = '0';
 const NO_TYPES = [] as const;
+/** What an action called its note, before notes had elements of their own. */
+export const OLD_NOTES: readonly string[] = ['__notes__', 'notes'];
 
 export interface OpenedOriginal extends SavedDocument {
   /** What could not be kept. */
   problems: string[];
 }
 
-interface Known {
+export interface Known {
   version: Version;
   parts: Parts;
 }
 
 /** @throws If the file is damaged. */
 export async function openOriginal(zip: ZipReader, { who }: { who?: string } = {}): Promise<OpenedOriginal> {
+  const { history, problems } = await readOriginal(zip);
+  history.who = who;
+  return { history, steps: [], problems };
+}
+
+export interface ReadOriginal {
+  history: PipelineHistory;
+  /** By the number that VisTrails gave them. */
+  versions: Map<string, Known>;
+  vistrail: Element;
+  options: WorkflowOptions;
+  problems: string[];
+}
+
+export async function readOriginal(zip: ZipReader): Promise<ReadOriginal> {
   const found = new Set<string>();
   const [vistrail] = await readXml(zip, VISTRAIL);
   const options: WorkflowOptions = {
@@ -56,8 +73,7 @@ export async function openOriginal(zip: ZipReader, { who }: { who?: string } = {
     }
   }
   await annotate(history, versions, vistrail, zip);
-  history.who = who;
-  return { history, steps: [], problems: [...found] };
+  return { history, versions, vistrail, options, problems: [...found] };
 }
 
 const readXml = async (zip: ZipReader, name: string) => parseXml(decode(await zip.read(name)));
@@ -110,7 +126,7 @@ function readVersions(history: PipelineHistory, vistrail: Element, options: Work
       how: { vistrail: Number(id) },
       who: user || undefined,
       when: dateOf(date),
-      label: describe(children),
+      label: descriptionOf(children) ?? describe(children),
     });
     versions.set(id, { version, parts });
   }
@@ -131,6 +147,11 @@ function checked(pipeline: PipelineDescription, id: string, { report }: Workflow
 
 /** VisTrails did not write the time zone, so this is the time that people saw on their clock. */
 const dateOf = (text = '') => (Number.isNaN(Date.parse(text.replace(' ', 'T'))) ? null : text.replace(' ', 'T'));
+
+/** What VisTrails or a person called it, such as `Paste`. */
+const descriptionOf = (children: readonly Element[]) =>
+  children.find(({ tag, attributes }) => tag === 'annotation' && attributes.key === '__description__')?.attributes
+    .value || undefined;
 
 /** What someone did, such as `Add HTTPFile`. */
 function describe(changes: readonly Element[]): string {
@@ -204,6 +225,15 @@ async function annotate(
   history.go(last);
   // Older files have tags in elements of their own.
   for (const { attributes } of childrenOf(vistrail, 'tag')) name(history, versions.get(attributes.id), attributes.name);
+  // And notes and hidden branches in the actions.
+  for (const action of childrenOf(vistrail, 'action')) {
+    const { version } = versions.get(action.attributes.id) ?? {};
+    if (!version) continue;
+    for (const { attributes } of childrenOf(action, 'annotation'))
+      if (OLD_NOTES.includes(attributes.key) && attributes.value !== 'None')
+        history.annotate(version, { note: textOf(attributes.value) });
+    if (action.attributes.prune === '1' && version.parent) history.annotate(version, { hidden: true });
+  }
   for (const { attributes } of childrenOf(vistrail, 'actionAnnotation')) {
     const { actionId, key, value } = attributes;
     const known = versions.get(actionId);

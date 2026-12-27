@@ -6,9 +6,11 @@
  */
 import { openDocument, type SavedDocument } from './document.ts';
 import type { Engine } from './engine.ts';
+import type { SavedOriginal } from './original-save.ts';
 import { PackedData, packResult } from './packed-data.ts';
 import { decode, encode, type FileBlob } from './platform.ts';
 import type { ModuleRun } from './provenance.ts';
+import type { PipelineHistory } from './record.ts';
 import { ZipReader, ZipWriter } from './zip.ts';
 
 const HISTORY = 'history.json';
@@ -108,7 +110,7 @@ export interface OpenedFile extends SavedDocument {
 export async function openFile(file: FileBlob, options: { who?: string } = {}): Promise<OpenedFile> {
   if (!(await ZipReader.isZip(file))) return openDocument(await file.text(), options);
   const zip = await openZip(file);
-  if (!zip.has(HISTORY) && zip.has(VISTRAIL)) {
+  if (await isOriginal(file)) {
     // Few apps need this, so it is only loaded then.
     const { openOriginal } = await import('./original.ts');
     return openOriginal(zip, options).catch((error: Error) => {
@@ -118,6 +120,26 @@ export async function openFile(file: FileBlob, options: { who?: string } = {}): 
   assertOurs(zip);
   const text = decode(await zip.read(HISTORY));
   return { ...openDocument(text, options), data: new PackedData(zip) };
+}
+
+/** Whether a file is from the original VisTrails, so that `saveOriginal` can add versions to it. */
+export async function isOriginal(file: FileBlob): Promise<boolean> {
+  if (!(await ZipReader.isZip(file))) return false;
+  const zip = await openZip(file);
+  return !zip.has(HISTORY) && zip.has(VISTRAIL);
+}
+
+/**
+ * Write a history as a `.vt` file that the original VisTrails can open.
+ *
+ * @param original - The file of VisTrails that the history started from, or what this function returned for it. Everything in
+ * it stays, and the new versions are added.
+ * @returns The new file, and what could not be written as it is.
+ * @throws If it is another kind of file, or is damaged.
+ */
+export async function saveOriginal(original: FileBlob, history: PipelineHistory): Promise<SavedOriginal> {
+  const saver = await import('./original-save.ts');
+  return saver.saveOriginal(original, history);
 }
 
 function assertOurs(zip: ZipReader): void {

@@ -49,7 +49,8 @@ The packages have no releases yet, so everything is in one list, with the newest
   and `pruneFile` removes data from it.
 - **The tutorials and examples are online**, at https://ctsilva.github.io/vistrails-js/.
 - **The tutorials have pictures** of modules, pipelines, versions and relations. They are drawn from the code of the cells.
-- **Files of the original VisTrails open**, with their versions, tags, notes, pictures and logs.
+- **Files of the original VisTrails open**, with their versions, tags, notes, pictures and logs. `saveOriginal` adds new versions to
+  them, which VisTrails can open.
 - The tree always shows versions that a person named, as VisTrails does with tags.
 - The settings in the editor stay on the right in smaller windows. Before, they went below.
 - **The Tables example can save and open files**, with or without data, and read tables from the web.

@@ -37,11 +37,14 @@ export {
   type ParameterInfo,
   type Result,
 } from './module-type.ts';
+export type { SavedOriginal } from './original-save.ts';
 export type { PackedData } from './packed-data.ts';
 export {
+  isOriginal,
   openFile,
   packDocument,
   pruneFile,
+  saveOriginal,
   type OpenedFile,
   type PackedDocument,
   type PackOptions,

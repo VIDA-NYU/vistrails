@@ -33,6 +33,8 @@ missing:
 - If two people wrote different notes on one version, merging keeps the one that is here, and does not say so.
 - The packages are not on npm, so an app has to be next to this repository.
 - Changes of views, such as zooming or colors, can only be undone in the editor.
+- A pipeline that did not start from a file of the original VisTrails cannot be saved as one. New runs, pictures and groups are not
+  written there.
 - Ports are fixed. A view of any number of inputs has to declare them all.
 - The dataflow diagram looks as in VisTrails. Groups make hundreds of modules readable, but only if
   someone made them. Many connections between groups are still hard to follow.

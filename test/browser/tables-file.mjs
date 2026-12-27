@@ -96,5 +96,19 @@ export async function run(page) {
     .locator('.pv-runs')
     .evaluate(({ parentElement: view }) => view.scrollWidth > view.clientWidth);
   assert.ok(!isWide, 'a long message fits');
+
+  // VisTrails can open what is added here.
+  await page.locator('.pv-bar button', { hasText: 'Versions' }).click();
+  await node('HTTPFile 0').click();
+  await page.locator('.vt-canvas').press('Delete');
+  await page.click('.pv-accept:visible');
+  const original = await save('Save for VisTrails');
+  await says(/^Saved old.vt/);
+  assert.equal(original.name, 'old.vt');
+  await open(original);
+  await says(/^Opened old.vt$/);
+  await page.locator('.pv-bar button', { hasText: 'Versions' }).click();
+  await page.locator('.pv-node', { hasText: 'First try' }).waitFor();
+  assert.equal(await page.locator('.pv-node').count(), 3);
   if (process.env.SCREENSHOT) await page.screenshot({ path: process.env.SCREENSHOT });
 }
