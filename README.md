@@ -213,11 +213,17 @@ document.body.append(panel.element);
 
 Juliana Freire and Claudio Silva started VisTrails at the University of Utah in 2005. Workflow systems were made to repeat the
 same work, but people who explore data hardly ever repeat anything. So VisTrails recorded each change of a workflow, and kept all
-versions in a tree. Version 1.0 came out in 2007, and the last release, 2.2.4, in 2016. It was used for climate data, habitats
-and quantum physics, among others, and has not been maintained since 2018.
+versions in a tree. It was widely used, among others for climate data, habitats and quantum physics. The VisTrails SDK, from 2009 to
+2011, brought the version tree to any desktop application, without the workflows.
 
-The VisTrails SDK, from 2009 to 2011, took the version tree out of the workflow system, for any desktop application. Here, the two
-are together again: `@vistrails/history` keeps versions of anything, and the dataflow is one user of it.
+VisTrails was written in Python 2 with Qt 4. Version 1.0 came out in 2007, and the last release, 2.2.4, in 2016. Both Python 2 and Qt 4
+have since come to their end, but the idea of provenance has spread widely. Many systems keep it in ways of their own, such as
+[ReproZip](https://www.reprozip.org/) and [noWorkflow](https://github.com/gems-uff/noworkflow), and more recently
+[GeoJupyter](https://github.com/geojupyter/prototype-trail), [Curio](https://github.com/urban-toolkit/curio) and
+[MeshLab2](https://github.com/cnr-isti-vclab/meshlab2). The [comparison](docs/COMPARISON.md) looks at some of them.
+
+Until recently, we only implemented the original concepts again. This project is a unified approach, from the ground up: one model for
+workflows, for the versions of any application, and for what ran. `@vistrails/history` has this model, and the dataflow is one user of it.
 
 ## Compared with VisTrails
 

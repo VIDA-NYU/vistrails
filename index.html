@@ -217,14 +217,25 @@
 
       <h2 id="history">Where it comes from</h2>
       <p>
-        VisTrails was a system for scientific workflows and visualization. Juliana Freire and Claudio Silva started it
-        at the University of Utah in 2005. Workflow systems were made to repeat the same work, but people who explore
-        data hardly ever repeat anything. So VisTrails kept every version of a workflow, in a tree. It was used for
-        climate data, habitats and quantum physics, among others. Its last release was in 2016.
+        Juliana Freire and Claudio Silva started VisTrails, a system for scientific workflows and visualization, at the
+        University of Utah in 2005. Workflow systems were made to repeat the same work, but people who explore data
+        hardly ever repeat anything. So VisTrails kept every version of a workflow, in a tree. It was widely used, among
+        others for climate data, habitats and quantum physics. The VisTrails SDK then brought the version tree to any
+        desktop application.
       </p>
       <p>
-        The VisTrails SDK later brought versions to any desktop application. This project puts the two together, on the
-        web, and still opens the old files. The <a href="https://www.vistrails.org/">website</a> and the
+        VisTrails was written in Python 2 with Qt 4, and its last release was in 2016. But the idea of provenance has
+        spread widely. Many systems keep it in ways of their own, such as
+        <a href="https://www.reprozip.org/">ReproZip</a> and
+        <a href="https://github.com/gems-uff/noworkflow">noWorkflow</a>, and more recently
+        <a href="https://github.com/geojupyter/prototype-trail">GeoJupyter</a>,
+        <a href="https://github.com/urban-toolkit/curio">Curio</a> and
+        <a href="https://github.com/cnr-isti-vclab/meshlab2">MeshLab2</a>.
+      </p>
+      <p>
+        Until recently, we only implemented the original concepts again. This project is a unified approach, from the
+        ground up: one model for workflows, for the versions of any application, and for what ran. It still opens the
+        old files. The <a href="https://www.vistrails.org/">website</a> and the
         <a href="https://github.com/VisTrails/VisTrails">code</a> of VisTrails are still online.
       </p>
 
