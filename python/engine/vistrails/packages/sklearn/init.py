@@ -32,7 +32,7 @@
 ##
 ###############################################################################
 
-from __future__ import division
+
 
 from vistrails.core.modules.config import ModuleSettings
 from vistrails.core.modules.vistrails_module import Module
@@ -50,7 +50,7 @@ from sklearn.utils.testing import all_estimators
 
 
 def try_convert(input_string):
-    if not isinstance(input_string, basestring):
+    if not isinstance(input_string, str):
         # already converted
         return input_string
     if input_string.isdigit():
@@ -218,7 +218,7 @@ if get_package_manager().has_package('org.vistrails.vistrails.tabledata'):
 
             X_table = self.get_input('data')
             columns = X_table.columns
-            arrays = [X_table.get_column(i) for i in xrange(columns)]
+            arrays = [X_table.get_column(i) for i in range(columns)]
             arrays.append(self.get_input("target"))
 
             arrays = train_test_split(

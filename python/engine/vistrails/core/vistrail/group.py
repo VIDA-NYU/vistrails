@@ -33,10 +33,10 @@
 ## ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
 ##
 ###############################################################################
-from __future__ import division
+
 
 import copy
-from itertools import izip
+
 
 from vistrails.core.vistrail.annotation import Annotation
 from vistrails.core.vistrail.location import Location
@@ -158,14 +158,14 @@ class Group(DBGroup, Module):
                 self.make_port_specs()
             self._port_specs_id_index = {}
             self._port_specs_id_index = \
-                dict([(p.id, p) for p in self._port_specs.itervalues()])
+                dict([(p.id, p) for p in self._port_specs.values()])
         return self._port_specs_id_index
     port_specs = property(_get_port_specs)
 
     def _get_port_spec_list(self):
         if self._port_specs is None:
             self.make_port_specs()
-        return self._port_specs.values()
+        return list(self._port_specs.values())
     port_spec_list = property(_get_port_spec_list)
 
     def has_portSpec_with_name(self, name):
@@ -273,10 +273,10 @@ class Group(DBGroup, Module):
             return False
         if len(self.annotations) != len(other.annotations):
             return False
-        for f,g in izip(self.functions, other.functions):
+        for f,g in zip(self.functions, other.functions):
             if f != g:
                 return False
-        for f,g in izip(self.annotations, other.annotations):
+        for f,g in zip(self.annotations, other.annotations):
             if f != g:
                 return False
         return True
@@ -318,11 +318,11 @@ class TestGroup(unittest.TestCase):
         id_scope = IdScope()
         m1 = self.create_group(id_scope)
         m2 = copy.copy(m1)
-        self.assertEquals(m1, m2)
-        self.assertEquals(m1.id, m2.id)
+        self.assertEqual(m1, m2)
+        self.assertEqual(m1.id, m2.id)
         m3 = m1.do_copy(True, id_scope, {})
-        self.assertEquals(m1, m3)
-        self.assertNotEquals(m1.id, m3.id)
+        self.assertEqual(m1, m3)
+        self.assertNotEqual(m1.id, m3.id)
 
     def test_serialization(self):
         """ Check that serialize and unserialize are working properly """
@@ -331,5 +331,5 @@ class TestGroup(unittest.TestCase):
         m1 = self.create_group()
         xml_str = vistrails.core.db.io.serialize(m1)
         m2 = vistrails.core.db.io.unserialize(xml_str, Group)
-        self.assertEquals(m1, m2)
-        self.assertEquals(m1.id, m2.id)
+        self.assertEqual(m1, m2)
+        self.assertEqual(m1.id, m2.id)

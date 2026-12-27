@@ -37,14 +37,14 @@
 
     * ModuleFunction
 """
-from __future__ import division
+
 
 from vistrails.db.domain import DBFunction
 from vistrails.core.modules.utils import create_port_spec_string
 from vistrails.core.utils import enum, VistrailsInternalError, all, eprint
 from vistrails.core.vistrail.module_param import ModuleParam
 from vistrails.core.vistrail.port_spec import PortSpec
-from itertools import izip
+
 import copy
 
 import unittest
@@ -167,23 +167,23 @@ class ModuleFunction(DBFunction):
 
     def show_comparison(self, other):
         if type(self) != type(other):
-            print "type mismatch"
+            print("type mismatch")
             return
         if self.name != other.name:
-            print "name mismatch"
+            print("name mismatch")
             return
         if self.returnType != other.returnType:
-            print "return type mismatch"
+            print("return type mismatch")
             return
         if len(self.params) != len(other.params):
-            print "params length mismatch"
+            print("params length mismatch")
             return
-        for p,q in izip(self.params, other.params):
+        for p,q in zip(self.params, other.params):
             if p != q:
-                print "params mismatch"
+                print("params mismatch")
                 p.show_comparison(q)
                 return
-        print "no difference found"
+        print("no difference found")
         assert self == other
         return
 
@@ -249,19 +249,19 @@ class TestModuleFunction(unittest.TestCase):
         id_scope = IdScope()
         f1 = self.create_function(id_scope)
         f2 = copy.copy(f1)
-        self.assertEquals(f1, f2)
-        self.assertEquals(f1.id, f2.id)
+        self.assertEqual(f1, f2)
+        self.assertEqual(f1.id, f2.id)
         f3 = f1.do_copy(True, id_scope, {})
-        self.assertEquals(f1, f3)
-        self.assertNotEquals(f1.real_id, f3.real_id)
+        self.assertEqual(f1, f3)
+        self.assertNotEqual(f1.real_id, f3.real_id)
 
     def test_serialization(self):
         import vistrails.core.db.io
         f1 = self.create_function()
         xml_str = vistrails.core.db.io.serialize(f1)
         f2 = vistrails.core.db.io.unserialize(xml_str, ModuleFunction)
-        self.assertEquals(f1, f2)
-        self.assertEquals(f1.real_id, f2.real_id)
+        self.assertEqual(f1, f2)
+        self.assertEqual(f1.real_id, f2.real_id)
                             
     def testComparisonOperators(self):
         f = ModuleFunction()

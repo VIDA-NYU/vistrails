@@ -36,10 +36,10 @@
 # Check for testing
 """ This module defines the class Module 
 """
-from __future__ import division
+
 
 import copy
-from itertools import izip
+
 import weakref
 
 from vistrails.db.domain import DBModule
@@ -342,31 +342,31 @@ class Module(DBModule):
 
     def show_comparison(self, other):
         if type(other) != type(self):
-            print "Type mismatch"
-            print type(self), type(other)
+            print("Type mismatch")
+            print(type(self), type(other))
         elif self.id != other.id:
-            print "id mismatch"
-            print self.id, other.id
+            print("id mismatch")
+            print(self.id, other.id)
         elif self.name != other.name:
-            print "name mismatch"
-            print self.name, other.name
+            print("name mismatch")
+            print(self.name, other.name)
         elif self.cache != other.cache:
-            print "cache mismatch"
-            print self.cache, other.cache
+            print("cache mismatch")
+            print(self.cache, other.cache)
         elif self.location != other.location:
-            print "location mismatch"
+            print("location mismatch")
             # FIXME Location has no show_comparison
             # self.location.show_comparison(other.location)
         elif len(self.functions) != len(other.functions):
-            print "function length mismatch"
-            print len(self.functions), len(other.functions)
+            print("function length mismatch")
+            print(len(self.functions), len(other.functions))
         else:
-            for f, g in izip(self.functions, other.functions):
+            for f, g in zip(self.functions, other.functions):
                 if f != g:
-                    print "function mismatch"
+                    print("function mismatch")
                     f.show_comparison(g)
                     return
-            print "No difference found"
+            print("No difference found")
             assert self == other
 
     ##########################################################################
@@ -412,13 +412,13 @@ class Module(DBModule):
             return False
         if len(self.control_parameters) != len(other.control_parameters):
             return False
-        for f, g in izip(self.functions, other.functions):
+        for f, g in zip(self.functions, other.functions):
             if f != g:
                 return False
-        for f, g in izip(self.annotations, other.annotations):
+        for f, g in zip(self.annotations, other.annotations):
             if f != g:
                 return False
-        for f, g in izip(self.control_parameters, other.control_parameters):
+        for f, g in zip(self.control_parameters, other.control_parameters):
             if f != g:
                 return False
         return True
@@ -465,11 +465,11 @@ class TestModule(unittest.TestCase):
         id_scope = IdScope()
         m1 = self.create_module(id_scope)
         m2 = copy.copy(m1)
-        self.assertEquals(m1, m2)
-        self.assertEquals(m1.id, m2.id)
+        self.assertEqual(m1, m2)
+        self.assertEqual(m1.id, m2.id)
         m3 = m1.do_copy(True, id_scope, {})
-        self.assertEquals(m1, m3)
-        self.assertNotEquals(m1.id, m3.id)
+        self.assertEqual(m1, m3)
+        self.assertNotEqual(m1.id, m3.id)
 
     def test_serialization(self):
         """ Check that serialize and unserialize are working properly """
@@ -478,27 +478,27 @@ class TestModule(unittest.TestCase):
         m1 = self.create_module()
         xml_str = vistrails.core.db.io.serialize(m1)
         m2 = vistrails.core.db.io.unserialize(xml_str, Module)
-        self.assertEquals(m1, m2)
-        self.assertEquals(m1.id, m2.id)
+        self.assertEqual(m1, m2)
+        self.assertEqual(m1.id, m2.id)
         
     def testEq(self):
         """Check correctness of equality operator."""
         x = Module()
-        self.assertNotEquals(x, None)
+        self.assertNotEqual(x, None)
 
     def testAccessors(self):
         """Check that accessors are working."""
         x = Module()
-        self.assertEquals(x.id, -1)
+        self.assertEqual(x.id, -1)
         x.id = 10
-        self.assertEquals(x.id, 10)
-        self.assertEquals(x.cache, 1)
+        self.assertEqual(x.id, 10)
+        self.assertEqual(x.cache, 1)
         x.cache = 1
-        self.assertEquals(x.cache, 1)
-        self.assertEquals(x.location.x, -1.0)
+        self.assertEqual(x.cache, 1)
+        self.assertEqual(x.location.x, -1.0)
         x.location = Location(x=1, y=x.location.y)
-        self.assertEquals(x.location.x, 1)
-        self.assertEquals(x.name, "")
+        self.assertEqual(x.location.x, 1)
+        self.assertEqual(x.name, "")
 
     def testSummonModule(self):
         """Check that summon creates a correct module"""

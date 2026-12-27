@@ -33,7 +33,7 @@
 ## ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
 ##
 ###############################################################################
-from __future__ import division
+
 
 import vistrails.core.interpreter.cached
 import vistrails.core.interpreter.noncached
@@ -74,12 +74,12 @@ class TestDefaultInterpreter(unittest.TestCase):
         old_interpreter = type(get_default_interpreter())
         try:
             set_default_interpreter(noncached_interpreter)
-            self.assertEquals(type(get_default_interpreter()),
+            self.assertEqual(type(get_default_interpreter()),
                               noncached_interpreter)
             set_default_interpreter(cached_interpreter)
-            self.assertEquals(type(get_default_interpreter()),
+            self.assertEqual(type(get_default_interpreter()),
                               cached_interpreter)
         finally:
             set_default_interpreter(old_interpreter)
-            self.assertEquals(type(get_default_interpreter()),
+            self.assertEqual(type(get_default_interpreter()),
                               old_interpreter)

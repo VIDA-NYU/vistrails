@@ -33,7 +33,7 @@
 ## ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
 ##
 ###############################################################################
-from __future__ import division
+
 
 from vistrails.core import debug
 import copy
@@ -113,7 +113,7 @@ class BaseInterpreter(object):
     def compute_evaluation_order(self, aliases):
         # Build the dependencies graph
         dp = {}
-        for alias,(atype,(base,exp)) in aliases.items():
+        for alias,(atype,(base,exp)) in list(aliases.items()):
             edges = []
             for e in exp:
                 edges += self.get_name_dependencies()
@@ -125,10 +125,10 @@ class BaseInterpreter(object):
         ordered = []
         while unordered:
             added = []
-            for i in xrange(len(unordered)):
+            for i in range(len(unordered)):
                 ok = True
                 u = unordered[i]
-                for j in xrange(len(unordered)):
+                for j in range(len(unordered)):
                     if i!=j:
                         for v in dp[unordered[j]]:
                             if u==v:
@@ -174,7 +174,7 @@ class BaseInterpreter(object):
         if customAliases:
             #customAliases can be only a subset of the aliases
             #so we need to build the Alias Dictionary always
-            for k,v in customAliases.iteritems():
+            for k,v in customAliases.items():
                 aliases[k] = v
             # no support for expression evaluation. The code that does that is
             # ugly and dangerous.
@@ -210,7 +210,7 @@ class BaseInterpreter(object):
                 try:
                     param = pipeline.db_get_object(vttype,oId)
                     param.strValue = str(strval)
-                except Exception, e:
+                except Exception as e:
                     debug.debug("Problem when updating params", e)
 
     def resolve_variables(self, vistrail_variables, pipeline):

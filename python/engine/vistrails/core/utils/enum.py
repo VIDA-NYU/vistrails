@@ -36,9 +36,9 @@
 """enum helps create enumeration classes.
 
 """
-from __future__ import division
 
-from itertools import izip
+
+
 
 def enum(className, enumValues, doc = None):
     """enum(className: str, enumValues: [str], doc = None) -> class.
@@ -103,7 +103,7 @@ def enum(className, enumValues, doc = None):
                     '__ne__': __ne__,
                     '__doc__': doc,
                     '__hash__': lambda self: self.__v})
-    for (v, x) in izip(enumValues, xrange(len(enumValues))):
+    for (v, x) in zip(enumValues, range(len(enumValues))):
         setattr(the_enum, v, the_enum(x))
     return the_enum
 
@@ -115,31 +115,31 @@ class TestEnum(unittest.TestCase):
 
     def test1(self):
         e1 = enum('e1', ['v1', 'v2', 'v3'])
-        self.assertEquals(e1.v1, e1.v1)
-        self.assertEquals(e1.v2, e1.v2)
-        self.assertEquals(e1.v3, e1.v3)
-        self.assertNotEquals(e1.v1, e1.v2)
-        self.assertNotEquals(e1.v1, e1.v3)
-        self.assertNotEquals(e1.v2, e1.v3)
-        self.assertNotEquals(e1.v2, e1.v1)
-        self.assertNotEquals(e1.v3, e1.v1)
-        self.assertNotEquals(e1.v3, e1.v2)
+        self.assertEqual(e1.v1, e1.v1)
+        self.assertEqual(e1.v2, e1.v2)
+        self.assertEqual(e1.v3, e1.v3)
+        self.assertNotEqual(e1.v1, e1.v2)
+        self.assertNotEqual(e1.v1, e1.v3)
+        self.assertNotEqual(e1.v2, e1.v3)
+        self.assertNotEqual(e1.v2, e1.v1)
+        self.assertNotEqual(e1.v3, e1.v1)
+        self.assertNotEqual(e1.v3, e1.v2)
 
     def test2(self):
         e1 = enum('e1', ['v1', 'v2', 'v3'])
         e2 = enum('e1', ['v1', 'v2', 'v3'])
-        self.assertEquals(e1.v1, e2.v1)
+        self.assertEqual(e1.v1, e2.v1)
 
     def test3(self):
         e1 = enum('e1', ['v1', 'v2', 'v3'])
-        self.assertNotEquals(e1.v1, 5)
+        self.assertNotEqual(e1.v1, 5)
 
     def test4(self):
         e2 = enum('e1', ['v1', 'v2', 'v3'])
         x = e2.v2
         import copy
         y = copy.copy(x)
-        self.assertEquals(x, y)
+        self.assertEqual(x, y)
 
 if __name__ == '__main__':
     unittest.main()

@@ -33,7 +33,7 @@
 ## ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
 ##
 ###############################################################################
-from __future__ import division
+
 
 from vistrails.core.data_structures.point import Point
 from vistrails.db.domain import DBLocation
@@ -163,30 +163,30 @@ class TestLocation(unittest.TestCase):
         
         loc1 = self.create_location(id_scope)
         loc2 = copy.copy(loc1)
-        self.assertEquals(loc1, loc2)
-        self.assertEquals(loc1.id, loc2.id)
+        self.assertEqual(loc1, loc2)
+        self.assertEqual(loc1.id, loc2.id)
         loc3 = loc1.do_copy(True, id_scope, {})
-        self.assertEquals(loc1, loc3)
-        self.assertNotEquals(loc1.id, loc3.id)
+        self.assertEqual(loc1, loc3)
+        self.assertNotEqual(loc1.id, loc3.id)
 
     def test_serialization(self):
         import vistrails.core.db.io
         loc1 = self.create_location()
         xml_str = vistrails.core.db.io.serialize(loc1)
         loc2 = vistrails.core.db.io.unserialize(xml_str, Location)
-        self.assertEquals(loc1, loc2)
-        self.assertEquals(loc1.id, loc2.id)
+        self.assertEqual(loc1, loc2)
+        self.assertEqual(loc1.id, loc2.id)
 
     def test_add_length(self):
         """Uses triangle inequality to exercise add and length"""
-        for i in xrange(100):
+        for i in range(100):
             x = Location(x=random.uniform(-1.0, 1.0), y=random.uniform(-1.0, 1.0))
             y = Location(x=random.uniform(-1.0, 1.0), y=random.uniform(-1.0, 1.0))
             assert (x+y).length() <= x.length() + y.length()
 
     def test_mul_length(self):
         """Uses vector space properties to exercise mul, rmul and length"""
-        for i in xrange(100):
+        for i in range(100):
             x = Location(x=random.uniform(-1.0, 1.0), y=random.uniform(-1.0, 1.0))
             s = random.uniform(0.0, 10.0)
             self.assert_double_equals(s * x.length(), (s * x).length())

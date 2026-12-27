@@ -33,11 +33,11 @@
 ## ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
 ##
 ###############################################################################
-from __future__ import division
+
 
 from xml.dom import minidom
 import xml.parsers.expat
-import __builtin__
+import builtins
 
 def eval_xml_value(node):
     """eval_xml_value(node) -> value
@@ -138,7 +138,7 @@ class XMLWrapper(object):
         self.filename = filename
         try:
             self.dom = minidom.parse(filename)
-        except xml.parsers.expat.ExpatError, e:
+        except xml.parsers.expat.ExpatError as e:
             raise self.XMLParseError(e.lineno, e.offset, e.code) 
 
     def create_document_from_string(self, text):
@@ -148,7 +148,7 @@ class XMLWrapper(object):
         """
         try:
             dom = minidom.parseString(text)
-        except xml.parsers.expat.ExpatError, e:
+        except xml.parsers.expat.ExpatError as e:
             raise self.XMLParseError(e.lineno, e.offset, e.code)
         return dom
     
@@ -208,12 +208,12 @@ class TestXmlUtils(unittest.TestCase):
         childcount = 0
         for node in named_elements(root,'child'):
             childcount += 1
-        self.assertEquals(childcount,2)
+        self.assertEqual(childcount,2)
         
         grandchildcount = 0
         for node in named_elements(root,'grandchild'):
             grandchildcount += 1
-        self.assertEquals(grandchildcount,0)
+        self.assertEqual(grandchildcount,0)
 
     def test_eval_quote(self):
         xmlStr = """<root> 
@@ -227,11 +227,11 @@ class TestXmlUtils(unittest.TestCase):
         def do_it_1(v):
             q = quote_xml_value(dom, v)
             v2 = eval_xml_value(q)
-            self.assertEquals(v, v2)
+            self.assertEqual(v, v2)
         def do_it_2(q):
             q = minidom.parseString(q).documentElement
             v = eval_xml_value(q)
-            self.assertEquals(q.toxml(), quote_xml_value(dom, v).toxml())
+            self.assertEqual(q.toxml(), quote_xml_value(dom, v).toxml())
         do_it_1(2)
         do_it_1(3.0)
         do_it_1(False)

@@ -33,7 +33,7 @@
 ## ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
 ##
 ###############################################################################
-from __future__ import division
+
 
 from vistrails.db.domain import DBControlParameter
 
@@ -129,19 +129,19 @@ class TestModuleControlParam(unittest.TestCase):
 
         a1 = self.create_control_parameter(id_scope)
         a2 = copy.copy(a1)
-        self.assertEquals(a1, a2)
-        self.assertEquals(a1.id, a2.id)
+        self.assertEqual(a1, a2)
+        self.assertEqual(a1.id, a2.id)
         a3 = a1.do_copy(True, id_scope, {})
-        self.assertEquals(a1, a3)
-        self.assertNotEquals(a1.id, a3.id)
+        self.assertEqual(a1, a3)
+        self.assertNotEqual(a1.id, a3.id)
 
     def test_serialization(self):
         import vistrails.core.db.io
         a1 = self.create_control_parameter()
         xml_str = vistrails.core.db.io.serialize(a1)
         a2 = vistrails.core.db.io.unserialize(xml_str, ModuleControlParam)
-        self.assertEquals(a1, a2)
-        self.assertEquals(a1.id, a2.id)
+        self.assertEqual(a1, a2)
+        self.assertEqual(a1.id, a2.id)
 
     def test_str(self):
         a1 = self.create_control_parameter()

@@ -36,7 +36,7 @@
 
 ################################################################################
 
-from __future__ import division
+
 
 class Queue(object):
 
@@ -161,22 +161,22 @@ class TestQueue(unittest.TestCase):
         q.push(2)
         q.push(3)
         q.push(4)
-        self.assertEquals(q.pop(), 1)
-        self.assertEquals(q.pop(), 2)
-        self.assertEquals(q.pop(), 3)
-        self.assertEquals(q.pop(), 4)
+        self.assertEqual(q.pop(), 1)
+        self.assertEqual(q.pop(), 2)
+        self.assertEqual(q.pop(), 3)
+        self.assertEqual(q.pop(), 4)
         
     def test_expand_basic(self):
         """Test if the queue is expanding its capacity right with push()"""
         q = Queue()
-        for i in xrange(512):
+        for i in range(512):
             assert len(q) == i
             q.push(i)
             assert len(q) == i+1
-        self.assertEquals(len(q), 512)
-        for i in xrange(512):
+        self.assertEqual(len(q), 512)
+        for i in range(512):
             assert len(q) == 512 - i
-            self.assertEquals(q.pop(), i)
+            self.assertEqual(q.pop(), i)
             assert len(q) == 511 - i
             
     def test_expand_contract(self):
@@ -185,8 +185,8 @@ class TestQueue(unittest.TestCase):
             pushed = 0
             popped = 0
             q = Queue()
-            for t in xrange(100):
-                for i in xrange(100):
+            for t in range(100):
+                for i in range(100):
                     # Test expand with high probability
                     a = random.choice([0,0,0,0,0,1])
                     if (a == 0) or (len(q) == 0):
@@ -200,9 +200,9 @@ class TestQueue(unittest.TestCase):
                         v = q.pop()
                         nlen = len(q)
                         assert olen == nlen+1, "pop invariant"
-                        self.assertEquals(v, popped)
+                        self.assertEqual(v, popped)
                         popped += 1
-                for i in xrange(100):
+                for i in range(100):
                     # Test contract with high probability
                     a = random.choice([1,1,1,1,1,0])
                     if (a == 0) or (len(q) == 0):
@@ -216,10 +216,10 @@ class TestQueue(unittest.TestCase):
                         v = q.pop()
                         nlen = len(q)
                         assert olen == nlen+1, "pop invariant"
-                        self.assertEquals(v, popped)
+                        self.assertEqual(v, popped)
                         popped += 1
         # run test 100 times
-        for i in xrange(1):
+        for i in range(1):
             run_it()
 
     def test_pop(self):

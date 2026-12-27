@@ -33,7 +33,7 @@
 ## ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
 ##
 ###############################################################################
-from __future__ import division
+
 
 from vistrails.db.domain import DBVistrailVariable
 
@@ -122,16 +122,16 @@ class TestVistrailVariable(unittest.TestCase):
     def test_copy(self):
         a1 = self.create_vv()
         a2 = copy.copy(a1)
-        self.assertEquals(a1, a2)
+        self.assertEqual(a1, a2)
         a3 = a1.do_copy()
-        self.assertEquals(a1, a3)
+        self.assertEqual(a1, a3)
 
     def test_serialization(self):
         import vistrails.core.db.io
         a1 = self.create_vv()
         xml_str = vistrails.core.db.io.serialize(a1)
         a2 = vistrails.core.db.io.unserialize(xml_str, VistrailVariable)
-        self.assertEquals(a1, a2)
+        self.assertEqual(a1, a2)
 
     def test_str(self):
         a1 = self.create_vv()

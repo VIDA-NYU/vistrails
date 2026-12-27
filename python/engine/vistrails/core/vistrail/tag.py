@@ -33,7 +33,7 @@
 ## ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
 ##
 ###############################################################################
-from __future__ import division
+
 
 from vistrails.db.domain import DBTag
 
@@ -109,16 +109,16 @@ class TestTag(unittest.TestCase):
         
         t1 = self.create_tag(id_scope)
         t2 = copy.copy(t1)
-        self.assertEquals(t1, t2)
-        self.assertEquals(t1.id, t2.id)
+        self.assertEqual(t1, t2)
+        self.assertEqual(t1.id, t2.id)
         t3 = t1.do_copy(True, id_scope, {})
-        self.assertEquals(t1, t3)
-        self.assertNotEquals(t1.id, t3.id)
+        self.assertEqual(t1, t3)
+        self.assertNotEqual(t1.id, t3.id)
 
     def test_serialization(self):
         import vistrails.core.db.io
         t1 = self.create_tag()
         xml_str = vistrails.core.db.io.serialize(t1)
         t2 = vistrails.core.db.io.unserialize(xml_str, Tag)
-        self.assertEquals(t1, t2)
-        self.assertEquals(t1.id, t2.id)
+        self.assertEqual(t1, t2)
+        self.assertEqual(t1.id, t2.id)

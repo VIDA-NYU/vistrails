@@ -44,11 +44,11 @@ way, files that haven't been changed do not need to be downloaded again. The
 check is performed efficiently using HTTP headers.
 """
 
-from __future__ import division
+
 
 import os
-import urllib
-import urllib2
+import urllib.request, urllib.parse, urllib.error
+import urllib.request, urllib.error, urllib.parse
 
 try:
     import hashlib
@@ -121,11 +121,11 @@ class RepoSync(Module):
                                                    self.checksum)
         self.on_server = False
         try:
-            check_dataset_on_repo = urllib2.urlopen(url=checksum_url)
+            check_dataset_on_repo = urllib.request.urlopen(url=checksum_url)
             self.up_to_date = True if \
                     check_dataset_on_repo.read() == 'uptodate' else False
             self.on_server = True
-        except urllib2.HTTPError:
+        except urllib.error.HTTPError:
             self.up_to_date = True
 
     def data_sync(self):
@@ -149,9 +149,9 @@ class RepoSync(Module):
                 upload_url = "%s/datasets/upload/" % self.base_url
 
                 datagen, headers = multipart_encode(params)
-                request = urllib2.Request(upload_url, datagen, headers)
+                request = urllib.request.Request(upload_url, datagen, headers)
                 try:
-                    result = urllib2.urlopen(request)
+                    result = urllib.request.urlopen(request)
                     if result.code != 200:
                         debug.warning("Failed to upload data to the "
                                       "repository")
@@ -161,7 +161,7 @@ class RepoSync(Module):
                         debug.log("Push to repository was successful")
                         # make sure module caches
                         self.is_cacheable = self.validate_cache
-                except Exception, e:
+                except Exception as e:
                     debug.warning("Failed to upload data to the repository")
                     # make temporarily uncachable
                     self.is_cacheable = self.invalidate_cache
@@ -188,8 +188,8 @@ class RepoSync(Module):
                 if not self._file_is_in_local_cache(local_filename):
                     # file not in cache, download.
                     try:
-                        urllib.urlretrieve(self.url, local_filename)
-                    except IOError, e:
+                        urllib.request.urlretrieve(self.url, local_filename)
+                    except IOError as e:
                         raise ModuleError(self, ("Invalid URL: %s" % e))
                 out_file = PathObject(local_filename)
                 debug.warning('RepoSync is using repository data')
@@ -203,7 +203,7 @@ class RepoSync(Module):
             self.checksum = self.get_input("checksum")
             # get file path
             path_url = "%s/datasets/path/%s/"%(self.base_url, self.checksum)
-            dataset_path_request = urllib2.urlopen(url=path_url)
+            dataset_path_request = urllib.request.urlopen(url=path_url)
             dataset_path = dataset_path_request.read()
 
             if os.path.isfile(dataset_path):

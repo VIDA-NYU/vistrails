@@ -33,7 +33,7 @@
 ## ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
 ##
 ###############################################################################
-from __future__ import division
+
 
 import copy
 from io import StringIO
@@ -170,7 +170,7 @@ class ModuleDescriptor(DBModuleDescriptor):
             self._widget_item = other._widget_item
             self._is_hidden = other._is_hidden
             self._widget_classes = dict((k,copy.copy(v)) for k, v in \
-                                         other._widget_classes.iteritems())
+                                         other._widget_classes.items())
             self._namespace_hidden = other._namespace_hidden
             self.ghost_identifier = other.ghost_identifier
             self.ghost_package_version = other.ghost_package_version
@@ -315,7 +315,7 @@ class ModuleDescriptor(DBModuleDescriptor):
             if hasattr(self.module, method):
                 try:
                     return getattr(self.module, method)(docstring, module)
-                except Exception, e:
+                except Exception as e:
                     debug.unexpected_exception(e)
                     debug.critical("Exception calling %s on %r" % (
                                        method,

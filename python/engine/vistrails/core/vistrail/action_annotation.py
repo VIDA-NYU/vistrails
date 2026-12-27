@@ -33,7 +33,7 @@
 ## ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
 ##
 ###############################################################################
-from __future__ import division
+
 
 from vistrails.db.domain import DBActionAnnotation
 
@@ -118,7 +118,7 @@ class TestActionAnnotation(unittest.TestCase):
             id_scope = IdScope()
         annotation = \
             ActionAnnotation(id=id_scope.getNewId(ActionAnnotation.vtType),
-                             key='akey', action_id=1L,
+                             key='akey', action_id=1,
                              value='some value', user='test')
         return annotation
 
@@ -128,19 +128,19 @@ class TestActionAnnotation(unittest.TestCase):
 
         a1 = self.create_annotation(id_scope)
         a2 = copy.copy(a1)
-        self.assertEquals(a1, a2)
-        self.assertEquals(a1.id, a2.id)
+        self.assertEqual(a1, a2)
+        self.assertEqual(a1.id, a2.id)
         a3 = a1.do_copy(True, id_scope, {})
-        self.assertEquals(a1, a3)
-        self.assertNotEquals(a1.id, a3.id)
+        self.assertEqual(a1, a3)
+        self.assertNotEqual(a1.id, a3.id)
 
     def test_serialization(self):
         import vistrails.core.db.io
         a1 = self.create_annotation()
         xml_str = vistrails.core.db.io.serialize(a1)
         a2 = vistrails.core.db.io.unserialize(xml_str, ActionAnnotation)
-        self.assertEquals(a1, a2)
-        self.assertEquals(a1.id, a2.id)
+        self.assertEqual(a1, a2)
+        self.assertEqual(a1.id, a2.id)
 
     def test_str(self):
         a1 = self.create_annotation()

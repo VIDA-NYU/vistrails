@@ -34,7 +34,7 @@
 ##
 ###############################################################################
 """Hasher class for vistrail items."""
-from __future__ import division
+
 
 import unittest
 from vistrails.core.cache.utils import hash_list

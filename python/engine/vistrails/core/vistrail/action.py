@@ -34,10 +34,10 @@
 ##
 ###############################################################################
 
-from __future__ import division
+
 
 from datetime import datetime
-from itertools import izip
+
 import unittest
 
 from vistrails.db.domain import DBAction
@@ -96,7 +96,7 @@ class Action(DBAction):
     def _set_date(self, date):
         if isinstance(date, datetime):
             self.db_date = date
-        elif isinstance(date, basestring) and date.strip() != '':
+        elif isinstance(date, str) and date.strip() != '':
             newDate = datetime(*time_strptime(date, '%d %b %Y %H:%M:%S')[0:6])
             self.db_date = newDate
     date = property(_get_date, _set_date)
@@ -231,19 +231,19 @@ class TestAction(unittest.TestCase):
         id_scope = IdScope()
         a1 = self.create_action(id_scope)
         a2 = copy.copy(a1)
-        self.assertEquals(a1, a2)
-        self.assertEquals(a1.id, a2.id)
+        self.assertEqual(a1, a2)
+        self.assertEqual(a1.id, a2.id)
         a3 = a1.do_copy(True, id_scope, {})
-        self.assertEquals(a1, a3)
-        self.assertNotEquals(a1.id, a3.id)
+        self.assertEqual(a1, a3)
+        self.assertNotEqual(a1.id, a3.id)
 
     def test_serialization(self):
         import vistrails.core.db.io
         a1 = self.create_action()
         xml_str = vistrails.core.db.io.serialize(a1)
         a2 = vistrails.core.db.io.unserialize(xml_str, Action)
-        self.assertEquals(a1, a2)
-        self.assertEquals(a1.id, a2.id)
+        self.assertEqual(a1, a2)
+        self.assertEqual(a1.id, a2.id)
 
     def test1(self):
         """Exercises aliasing on modules"""
@@ -253,8 +253,8 @@ class TestAction(unittest.TestCase):
                            '/tests/resources/dummy.xml').load()
         p1 = v.getPipeline('final')
         p2 = v.getPipeline('final')
-        self.assertEquals(len(p1.modules), len(p2.modules))
-        for k in p1.modules.keys():
+        self.assertEqual(len(p1.modules), len(p2.modules))
+        for k in list(p1.modules.keys()):
             if p1.modules[k] is p2.modules[k]:
                 self.fail("didn't expect aliases in two different pipelines")
 
@@ -267,13 +267,13 @@ class TestAction(unittest.TestCase):
         p1 = v.getPipeline('final')
         v.getPipeline('final')
         p2 = v.getPipeline('final')
-        m1s = p1.modules.items()
-        m2s = p2.modules.items()
+        m1s = list(p1.modules.items())
+        m2s = list(p2.modules.items())
         m1s.sort()
         m2s.sort()
-        for ((i1,m1),(i2,m2)) in izip(m1s, m2s):
-            self.assertEquals(m1.center.x, m2.center.x)
-            self.assertEquals(m1.center.y, m2.center.y)
+        for ((i1,m1),(i2,m2)) in zip(m1s, m2s):
+            self.assertEqual(m1.center.x, m2.center.x)
+            self.assertEqual(m1.center.y, m2.center.y)
             
 if __name__ == '__main__':
     unittest.main() 

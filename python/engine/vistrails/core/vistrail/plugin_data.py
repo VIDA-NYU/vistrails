@@ -33,7 +33,7 @@
 ## ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
 ##
 ###############################################################################
-from __future__ import division
+
 
 from vistrails.db.domain import DBPluginData
 
@@ -99,6 +99,6 @@ class TestPluginData(unittest.TestCase):
         p_data1 = self.create_data()
         xml_str = vistrails.core.db.io.serialize(p_data1)
         p_data2 = vistrails.core.db.io.unserialize(xml_str, PluginData)
-        self.assertEquals(p_data1, p_data2)
-        self.assertEquals(p_data1.id, p_data2.id)
+        self.assertEqual(p_data1, p_data2)
+        self.assertEqual(p_data1.id, p_data2.id)
 

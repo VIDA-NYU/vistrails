@@ -37,7 +37,7 @@
 This module defines common functions and exception class definitions
 used all over VisTrails.
 """
-from __future__ import division, with_statement
+
 
 from vistrails.core.utils.enum import enum
 from vistrails.core.utils.timemethod import time_method, time_call
@@ -68,7 +68,7 @@ def invert(d):
     structure to a core.data_structures.bijectivedict.Bidict instead.
 
     """
-    return dict([[v,k] for k,v in d.items()])
+    return dict([[v,k] for k,v in list(d.items())])
 
 ################################################################################
 
@@ -372,9 +372,9 @@ if sys.version_info < (2, 5):
                 return False
         return True
 else:
-    import __builtin__
-    any = __builtin__.any
-    all = __builtin__.all
+    import builtins
+    any = builtins.any
+    all = builtins.all
 
 def iter_index(iterable, item):
     """iter_index(iterable, item) -> int - Iterates through iterator
@@ -382,8 +382,8 @@ def iter_index(iterable, item):
 
     iter_index is analogous to list.index for iterators."""
     try:
-        itor = itertools.izip(iterable, itertools.count(0))
-        return itertools.dropwhile(lambda (v,c): v != item, itor).next()[1]
+        itor = zip(iterable, itertools.count(0))
+        return itertools.dropwhile(lambda v_c: v_c[0] != item, itor).next()[1]
     except StopIteration:
         return -1
                                               
@@ -392,8 +392,8 @@ def eprint(*args):
     """eprint(*args) -> False - Prints the arguments, then returns
     false. Useful inside a lambda expression, for example."""
     for v in args:
-        print v,
-    print
+        print(v, end=' ')
+    print()
 
 def uniq(l):
     """uniq(l) -> List. Returns a new list consisting of elements that
@@ -405,7 +405,7 @@ def uniq(l):
     a.sort()
     l1 = a[:-1] 
     l2 = a[1:]
-    return [a[0]] + [next for (i, next) in itertools.izip(l1, l2) if i != next]
+    return [a[0]] + [next for (i, next) in zip(l1, l2) if i != next]
 
 class InstanceObject(object):
     """InstanceObject is a convenience class created to facilitate
@@ -433,7 +433,7 @@ class InstanceObject(object):
             else:
                 result += prefix
                 result += "." + str(k) + " = " 
-                if isinstance(v, basestring):
+                if isinstance(v, str):
                     result +=  "'" + str(v) + "'\n"
                 else:
                     result += str(v) + "\n"
@@ -498,7 +498,7 @@ using output from the subprocess module."""
     while True:
         try:
             return callable_(*args, **kwargs)
-        except IOError, e:
+        except IOError as e:
             if e.errno == errno.EINTR:
                 continue
             else:
@@ -516,7 +516,7 @@ class Ref(object):
     def __init__(self, fn):
         try:
             #try getting object, function, and class
-            o, f, c = fn.im_self, fn.im_func, fn.im_class
+            o, f, c = fn.__self__, fn.__func__, fn.__self__.__class__
         except AttributeError: #it's not a bound method
             self._obj = None
             self._func = fn
@@ -552,7 +552,7 @@ def xor(first, *others):
         if len(oth) != l:
             raise ValueError("All bytestrings should have the same length: "
                              "%d != %d" % (l, len(oth)))
-        first = [c ^ ord(o) for (c, o) in itertools.izip(first, oth)]
+        first = [c ^ ord(o) for (c, o) in zip(first, oth)]
     return ''.join(chr(c) for c in first)
 
 def long2bytes(nb, length=None):
@@ -608,19 +608,19 @@ class _TestMemoFibo(_TestRegularFibo):
 class TestCommon(unittest.TestCase):
     def test_append_to_dict_of_lists(self):
         f = {}
-        self.assertEquals(f.has_key(1), False)
+        self.assertEqual(1 in f, False)
         append_to_dict_of_lists(f, 1, 1)
-        self.assertEquals(f.has_key(1), True)
-        self.assertEquals(f[1], [1])
+        self.assertEqual(1 in f, True)
+        self.assertEqual(f[1], [1])
         append_to_dict_of_lists(f, 1, 1)
-        self.assertEquals(f.has_key(1), True)
-        self.assertEquals(f[1], [1, 1])
+        self.assertEqual(1 in f, True)
+        self.assertEqual(f[1], [1, 1])
         append_to_dict_of_lists(f, 1, 2)
-        self.assertEquals(f.has_key(1), True)
-        self.assertEquals(f[1], [1, 1, 2])
+        self.assertEqual(1 in f, True)
+        self.assertEqual(f[1], [1, 1, 2])
         append_to_dict_of_lists(f, 2, "Foo")
-        self.assertEquals(f.has_key(2), True)
-        self.assertEquals(f[2], ["Foo"])
+        self.assertEqual(2 in f, True)
+        self.assertEqual(f[2], ["Foo"])
 
     def test_memo(self):
         regular = _TestRegularFibo()
@@ -647,20 +647,20 @@ class TestCommon(unittest.TestCase):
                 self.cell[0] += 1
                 return x
         t = TestClassMemo(count)
-        self.assertEquals(count[0], 0)
+        self.assertEqual(count[0], 0)
         t.f(C1, 0)
-        self.assertEquals(count[0], 1)
+        self.assertEqual(count[0], 1)
         t.f(C1, 0)
-        self.assertEquals(count[0], 1)
+        self.assertEqual(count[0], 1)
         t.f(C1, 1)
-        self.assertEquals(count[0], 2)
+        self.assertEqual(count[0], 2)
         t.f(C2, 0)
-        self.assertEquals(count[0], 3)
+        self.assertEqual(count[0], 3)
 
     def test_version_string_to_list(self):
-        self.assertEquals(version_string_to_list("0.1"), [0, 1])
-        self.assertEquals(version_string_to_list("1.0.2"), [1, 0, 2])
-        self.assertEquals(version_string_to_list("1.0.2beta"),
+        self.assertEqual(version_string_to_list("0.1"), [0, 1])
+        self.assertEqual(version_string_to_list("1.0.2"), [1, 0, 2])
+        self.assertEqual(version_string_to_list("1.0.2beta"),
                           [1, 0, 2, 'beta'])
     
     def test_ref(self):
@@ -670,14 +670,14 @@ class TestCommon(unittest.TestCase):
         c = C()
         cf = weakref.ref(c.f)
         #bound methods behave not as expected. You want cf() not to be None
-        self.assertEquals(cf(), None)
+        self.assertEqual(cf(), None)
         #so we use the new class
         cf = Ref(c.f)
         #it behaves as expected
-        self.assertEquals(cf()(),'hello')
+        self.assertEqual(cf()(),'hello')
         del c
         #and after deletion the reference is dead
-        self.assertEquals(cf(), None)
+        self.assertEqual(cf(), None)
         
     def test_chdir(self):
         def raise_exception():
@@ -687,10 +687,10 @@ class TestCommon(unittest.TestCase):
         currentpath = os.getcwd()
         with Chdir(tempfile.gettempdir()):
             pass
-        self.assertEquals(os.getcwd(), currentpath)
+        self.assertEqual(os.getcwd(), currentpath)
         
         self.assertRaises(Exception, raise_exception)
-        self.assertEquals(os.getcwd(), currentpath)
+        self.assertEqual(os.getcwd(), currentpath)
 
     def test_deprecated(self):
         import re

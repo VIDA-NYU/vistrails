@@ -37,7 +37,7 @@
 
 ###############################################################################
 
-from __future__ import division
+
 
 class EmptyStack(Exception):
     pass
@@ -86,13 +86,13 @@ class TestStack(unittest.TestCase):
 
     def test_basic(self):
         s = Stack()
-        self.assertEquals(s.size, 0)
+        self.assertEqual(s.size, 0)
         s.push(10)
-        self.assertEquals(s.top(), 10)
-        self.assertEquals(len(s), 1)
+        self.assertEqual(s.top(), 10)
+        self.assertEqual(len(s), 1)
         s.pop()
-        self.assertEquals(len(s), 0)
-        self.assertEquals(0, s.size)
+        self.assertEqual(len(s), 0)
+        self.assertEqual(0, s.size)
 
     def test_pop_empty_raises(self):
         s = Stack()

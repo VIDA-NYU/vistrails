@@ -38,7 +38,7 @@
 Matplotlib viewer into our spreadsheet
 """
 
-from __future__ import division
+
 
 from PyQt4 import QtCore, QtGui
 import os
@@ -126,11 +126,11 @@ class MplFigureCellWidget(QCellWidget):
             self.layout().addWidget(self.canvas)
 
     def keyPressEvent(self, event):
-        print "KEY PRESS:",  event.key()
+        print("KEY PRESS:",  event.key())
         self.canvas.keyPressEvent(event)
 
     def keyReleaseEvent(self, event):
-        print "KEY RELEASE:", event.key()
+        print("KEY RELEASE:", event.key())
         self.canvas.keyReleaseEvent(event)
 
     def deleteLater(self):
@@ -140,8 +140,8 @@ class MplFigureCellWidget(QCellWidget):
         """
         # Destroy the old one if possible
         if self.figure is not None:
-            print "pylab:", pylab
-            print "self.figure:", self.figure
+            print("pylab:", pylab)
+            print("self.figure:", self.figure)
             pylab.close(self.figure)
 
         QCellWidget.deleteLater(self)
@@ -219,14 +219,14 @@ class MplFigureCellToolBar(QCellToolBar):
                 exclusive_actions[text] = action
 
         def get_callback(act, cb, txt):
-            print "CONSTRUCTING CALLBACK!", act, cb, txt
+            print("CONSTRUCTING CALLBACK!", act, cb, txt)
             def callback():
-                print "GOT CALLBACK!!"
+                print("GOT CALLBACK!!")
                 cellWidget = act.toolBar.getSnappedWidget()
-                print "CALLING callback", cb
+                print("CALLING callback", cb)
                 getattr(cellWidget.mplToolbar, cb)()
                 if txt in exclusive_actions:
-                    for t, a in exclusive_actions.iteritems():
+                    for t, a in exclusive_actions.items():
                         if txt != t:
                             a.setChecked(False)
             return callback

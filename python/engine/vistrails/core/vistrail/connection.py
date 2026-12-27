@@ -33,7 +33,7 @@
 ## ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
 ##
 ###############################################################################
-from __future__ import division
+
 
 """ This python module defines Connection class.
 """
@@ -256,13 +256,13 @@ class TestConnection(unittest.TestCase):
         from vistrails.core.modules.basic_modules import identifier as basic_pkg
         source = Port(id=id_scope.getNewId(Port.vtType),
                       type='source', 
-                      moduleId=21L, 
+                      moduleId=21, 
                       moduleName='String', 
                       name='value',
                       signature='(%s:String)' % basic_pkg)
         destination = Port(id=id_scope.getNewId(Port.vtType),
                            type='destination',
-                           moduleId=20L,
+                           moduleId=20,
                            moduleName='Float',
                            name='value',
                            signature='(%s:Float)' % basic_pkg)
@@ -275,25 +275,25 @@ class TestConnection(unittest.TestCase):
         
         c1 = self.create_connection(id_scope)
         c2 = copy.copy(c1)
-        self.assertEquals(c1, c2)
-        self.assertEquals(c1.id, c2.id)
+        self.assertEqual(c1, c2)
+        self.assertEqual(c1.id, c2.id)
         c3 = c1.do_copy(True, id_scope, {})
-        self.assertEquals(c1, c3)
-        self.assertNotEquals(c1.id, c3.id)
+        self.assertEqual(c1, c3)
+        self.assertNotEqual(c1.id, c3.id)
 
     def test_serialization(self):
         import vistrails.core.db.io
         c1 = self.create_connection()
         xml_str = vistrails.core.db.io.serialize(c1)
         c2 = vistrails.core.db.io.unserialize(xml_str, Connection)
-        self.assertEquals(c1, c2)
-        self.assertEquals(c1.id, c2.id)
+        self.assertEqual(c1, c2)
+        self.assertEqual(c1.id, c2.id)
 
     def testEmptyConnection(self):
         """Tests sane initialization of empty connection"""
         c = Connection()
-        self.assertEquals(c.source.endPoint, PortEndPoint.Source)
-        self.assertEquals(c.destination.endPoint, PortEndPoint.Destination)
+        self.assertEqual(c.source.endPoint, PortEndPoint.Source)
+        self.assertEqual(c.destination.endPoint, PortEndPoint.Destination)
         
 if __name__ == '__main__':
     unittest.main()

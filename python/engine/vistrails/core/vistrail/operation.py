@@ -33,7 +33,7 @@
 ## ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
 ##
 ###############################################################################
-from __future__ import division
+
 
 from vistrails.db.domain import DBAdd, DBChange, DBDelete
 from vistrails.db.domain import DBAnnotation, DBAbstraction, DBConnection, DBGroup, \
@@ -408,18 +408,18 @@ class TestOperation(unittest.TestCase):
                                   DeleteOp.vtType: 'operation'})
         for op1 in self.create_ops(id_scope):
             op2 = copy.copy(op1)
-            self.assertEquals(op1, op2)
-            self.assertEquals(op1.id, op2.id)
+            self.assertEqual(op1, op2)
+            self.assertEqual(op1.id, op2.id)
             op3 = op1.do_copy(True, id_scope, {})
-            self.assertEquals(op1, op3)
-            self.assertNotEquals(op1.id, op3.id)
+            self.assertEqual(op1, op3)
+            self.assertNotEqual(op1.id, op3.id)
             if hasattr(op1, 'data'):
-                self.assertNotEquals(op1.data.db_id, op3.data.db_id)
+                self.assertNotEqual(op1.data.db_id, op3.data.db_id)
 
     def test_serialization(self):
         import vistrails.core.db.io
         for op1 in self.create_ops():
             xml_str = vistrails.core.db.io.serialize(op1)
             op2 = vistrails.core.db.io.unserialize(xml_str, op1.__class__)
-            self.assertEquals(op1, op2)
-            self.assertEquals(op1.id, op2.id)
+            self.assertEqual(op1, op2)
+            self.assertEqual(op1.id, op2.id)

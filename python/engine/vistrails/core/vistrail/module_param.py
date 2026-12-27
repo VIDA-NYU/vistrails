@@ -37,7 +37,7 @@
     * ModuleParam
 
  """
-from __future__ import division
+
 
 from vistrails.db.domain import DBParameter
 from vistrails.core.modules.utils import parse_port_spec_item_string, \
@@ -240,30 +240,30 @@ class ModuleParam(DBParameter):
 
     def show_comparison(self, other):
         if type(self) != type(other):
-            print "type mismatch"
+            print("type mismatch")
             return
         if self.typeStr != other.typeStr:
-            print "paramtype mismatch"
+            print("paramtype mismatch")
             return
         if self.strValue != other.strValue:
-            print "strvalue mismatch"
+            print("strvalue mismatch")
             return
         if self.name != other.name:
-            print "name mismatch"
+            print("name mismatch")
             return
         if self.alias != other.alias:
-            print "alias mismatch"
+            print("alias mismatch")
             return
         if self.minValue != other.minValue:
-            print "minvalue mismatch"
+            print("minvalue mismatch")
             return
         if self.maxValue != other.maxValue:
-            print "maxvalue mismatch"
+            print("maxvalue mismatch")
             return
         if self.evaluatedStrValue != other.evaluatedStrValue:
-            print "evaluatedStrValue mismatch"
+            print("evaluatedStrValue mismatch")
             return
-        print "no difference found"
+        print("no difference found")
         assert self == other
         return
         
@@ -336,19 +336,19 @@ class TestModuleParam(unittest.TestCase):
         id_scope = IdScope()
         p1 = self.create_param(id_scope)
         p2 = copy.copy(p1)
-        self.assertEquals(p1, p2)
-        self.assertEquals(p1.id, p2.id)
+        self.assertEqual(p1, p2)
+        self.assertEqual(p1.id, p2.id)
         p3 = p1.do_copy(True, id_scope, {})
-        self.assertEquals(p1, p3)
-        self.assertNotEquals(p1.real_id, p3.real_id)
+        self.assertEqual(p1, p3)
+        self.assertNotEqual(p1.real_id, p3.real_id)
 
     def test_serialization(self):
         import vistrails.core.db.io
         p1 = self.create_param()
         xml_str = vistrails.core.db.io.serialize(p1)
         p2 = vistrails.core.db.io.unserialize(xml_str, ModuleParam)
-        self.assertEquals(p1, p2)
-        self.assertEquals(p1.real_id, p2.real_id)
+        self.assertEqual(p1, p2)
+        self.assertEqual(p1.real_id, p2.real_id)
     
     def testValue(self):
         """ Test values returned by value() function """

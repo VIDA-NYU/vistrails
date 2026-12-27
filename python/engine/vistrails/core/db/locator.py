@@ -33,7 +33,7 @@
 ## ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
 ##
 ###############################################################################
-from __future__ import division
+
 
 import base64
 import getpass
@@ -258,7 +258,7 @@ class DBLocator(_DBLocator, CoreLocator):
                 try:
                     shutil.copyfile(thumbnail, cachedir_thumbnail)
                     new_thumbnails.append(cachedir_thumbnail)
-                except Exception, e:
+                except Exception as e:
                     debug.critical("copying %s -> %s failed" % (
                                    thumbnail, cachedir_thumbnail),
                                    e)
@@ -307,10 +307,10 @@ class DBLocator(_DBLocator, CoreLocator):
                 f= open('/dev/tty', 'w')
                 f.write("\nConnect to db with username [%s]: "%self._user)
                 f.close()
-                user = raw_input()
+                user = input()
             except IOError:
                 debug.warning("Couldn't write to terminal. Will try stdout")
-                user = raw_input("Connecting to db with username[%s]: "%self._user)
+                user = input("Connecting to db with username[%s]: "%self._user)
             try:
                 if user != '':
                     self._user = user
@@ -326,10 +326,10 @@ class DBLocator(_DBLocator, CoreLocator):
                 config['succeeded'] = True
                 config['name'] = '%s@%s'%(self._user,self._host)
                 config['id'] = -1
-            except VistrailsDBException, e:
+            except VistrailsDBException as e:
                 debug.critical('VisTrails DB Exception',  e)
                 config['succeeded'] = False
-            except Exception, e2:
+            except Exception as e2:
                 debug.critical('VisTrails Exception', e2)
                 config['succeeded'] = False
         if config is not None:
@@ -347,7 +347,7 @@ class DBLocator(_DBLocator, CoreLocator):
                     test_db_connection(dbconfig)
                     config['succeeded'] = True
                     config['passwd'] = self._passwd
-                except VistrailsDBException, e:
+                except VistrailsDBException as e:
                     debug.critical('VisTrails DB Exception', e)
                     config['succeeded'] = False
             
@@ -442,7 +442,7 @@ class DBLocator(_DBLocator, CoreLocator):
                 self._db == other._db and
                 self._user == other._user and
                 #self._name == other._name and
-                long(self._obj_id) == long(other._obj_id) and
+                int(self._obj_id) == int(other._obj_id) and
                 self._obj_type == other._obj_type)
 
     ##########################################################################
@@ -617,7 +617,7 @@ class FileLocator(CoreLocator):
                     return str(value)
                 elif value.strip() != '':
                     if type == 'long':
-                        return long(value)
+                        return int(value)
                     elif type == 'float':
                         return float(value)
                     elif type == 'int':

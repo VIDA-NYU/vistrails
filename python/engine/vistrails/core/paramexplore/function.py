@@ -37,7 +37,7 @@
 
     * PEFunction
 """
-from __future__ import division
+
 
 from vistrails.db.domain import DBPEFunction, DBPEParameter
 from vistrails.core.paramexplore.param import PEParam
@@ -177,11 +177,11 @@ class TestModuleFunction(unittest.TestCase):
         id_scope = IdScope()
         f1 = self.create_function(id_scope)
         f2 = copy.copy(f1)
-        self.assertEquals(f1, f2)
-        self.assertEquals(f1.id, f2.id)
+        self.assertEqual(f1, f2)
+        self.assertEqual(f1.id, f2.id)
         f3 = f1.do_copy(True, id_scope, {})
-        self.assertEquals(f1, f3)
-        self.assertNotEquals(f1.id, f3.id)
+        self.assertEqual(f1, f3)
+        self.assertNotEqual(f1.id, f3.id)
 
     def testComparisonOperators(self):
         f = self.create_function()

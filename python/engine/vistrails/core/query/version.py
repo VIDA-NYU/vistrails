@@ -35,7 +35,7 @@
 ###############################################################################
 # We need to remove QtGui and QtCore refernce by storing all of our
 # notes in plain text, not html, should be fix later
-from __future__ import division
+
 
 import datetime
 import re
@@ -192,7 +192,7 @@ class TimeSearchStmt(SearchStmt):
                 raise SearchParseError("Expected a positive number, got %s" % amount)
             unitRe = re.compile('^'+unit)
             keys = [k
-                    for k in TimeSearchStmt.amounts.keys()
+                    for k in list(TimeSearchStmt.amounts.keys())
                     if unitRe.match(k)]
             if len(keys) == 0:
                 raise SearchParseError("Time unit unknown: %s" % unit)
@@ -204,7 +204,7 @@ class TimeSearchStmt(SearchStmt):
             def guessStrMonth(s):
                 monthRe = re.compile('^'+s)
                 keys = [k
-                        for k in TimeSearchStmt.months.keys()
+                        for k in list(TimeSearchStmt.months.keys())
                         if monthRe.match(k)]
                 if len(keys) == 0:
                     raise SearchParseError("Unknown month: %s" % s)
@@ -458,7 +458,7 @@ class ModuleSearchStmt(RegexEnabledSearchStmt):
         if hide_upgrades:
             version = controller.create_upgrade(version, delay_update=True)
         p = controller.get_pipeline(version, do_validate=False)
-        for module in p.modules.itervalues():
+        for module in p.modules.values():
             if self._content_matches(module.name):
                 return True
         return False
@@ -526,7 +526,7 @@ class SearchCompiler(object):
         while t1:
             tok = t1[0]
             cmd = tok.split(':', 1)
-            if SearchCompiler.dispatch.has_key(cmd[0]):
+            if cmd[0] in SearchCompiler.dispatch:
                 fun = SearchCompiler.dispatch[cmd[0]]
                 if len(cmd) > 1:
                     t1 = [cmd[1]] + t1[1:]
@@ -597,12 +597,12 @@ class SearchCompiler(object):
                 lst.append(tok)
                 tokStream = tokStream[1:]
             return (BeforeSearchStmt(" ".join(lst)), [])
-        except SearchParseError, e:
+        except SearchParseError as e:
             if 'Expected a date' in e.args[0]:
                 try:
                     return self.parseAny(old_tokstream, use_regex)
-                except SearchParseError, e2:
-                    print "Another exception...", e2.args[0]
+                except SearchParseError as e2:
+                    print("Another exception...", e2.args[0])
                     raise e
             else:
                 raise
@@ -622,12 +622,12 @@ class SearchCompiler(object):
                 lst.append(tok)
                 tokStream = tokStream[1:]
             return (AfterSearchStmt(" ".join(lst)), [])
-        except SearchParseError, e:
+        except SearchParseError as e:
             if 'Expected a date' in e.args[0]:
                 try:
                     return self.parseAny(['after'] + tokStream, use_regex)
-                except SearchParseError, e2:
-                    print "Another exception...", e2.args[0]
+                except SearchParseError as e2:
+                    print("Another exception...", e2.args[0])
                     raise e
             else:
                 raise
@@ -647,53 +647,53 @@ class SearchCompiler(object):
 
 class TestSearch(unittest.TestCase):
     def test1(self):
-        self.assertEquals((TimeSearchStmt('1 day ago').date -
+        self.assertEqual((TimeSearchStmt('1 day ago').date -
                            TimeSearchStmt('2 days ago').date), TimeSearchStmt.oneDay)
     def test2(self):
-        self.assertEquals((TimeSearchStmt('12 mar 2006').date -
+        self.assertEqual((TimeSearchStmt('12 mar 2006').date -
                            TimeSearchStmt('11 mar 2006').date), TimeSearchStmt.oneDay)
     def test3(self):
         # This will fail if year flips during execution. Oh well :)
         yr = datetime.datetime.today().year
-        self.assertEquals((TimeSearchStmt('12 mar').date -
+        self.assertEqual((TimeSearchStmt('12 mar').date -
                            TimeSearchStmt('12 mar %d' % yr).date), 0.0)
     def test4(self):
         # This will fail if year flips during execution. Oh well :)
         yr = datetime.datetime.today().year
-        self.assertEquals((TimeSearchStmt('mar 12').date -
+        self.assertEqual((TimeSearchStmt('mar 12').date -
                            TimeSearchStmt('12 mar %d' % yr).date), 0.0)
     def test5(self):
         yr = datetime.datetime.today().year
-        self.assertEquals((TimeSearchStmt('03 15').date -
+        self.assertEqual((TimeSearchStmt('03 15').date -
                            TimeSearchStmt('15 mar %d' % yr).date), 0.0)
     def test6(self):
-        self.assertEquals((TimeSearchStmt('03/15/2006').date -
+        self.assertEqual((TimeSearchStmt('03/15/2006').date -
                            TimeSearchStmt('15 mar 2006').date), 0.0)
     def test7(self):
-        self.assertEquals((TimeSearchStmt('1 day ago').date -
+        self.assertEqual((TimeSearchStmt('1 day ago').date -
                            TimeSearchStmt('24 hours ago').date), 0.0)
     def test8(self):
-        self.assertEquals((TimeSearchStmt('1 hour ago').date -
+        self.assertEqual((TimeSearchStmt('1 hour ago').date -
                            TimeSearchStmt('60 minutes ago').date), 0.0)
     def test9(self):
-        self.assertEquals((TimeSearchStmt('1 minute ago').date -
+        self.assertEqual((TimeSearchStmt('1 minute ago').date -
                            TimeSearchStmt('60 seconds ago').date), 0.0)
     def test10(self):
-        self.assertEquals((TimeSearchStmt('1 week ago').date -
+        self.assertEqual((TimeSearchStmt('1 week ago').date -
                            TimeSearchStmt('7 days ago').date), 0.0)
     def test11(self):
-        self.assertEquals((TimeSearchStmt('1 month ago').date -
+        self.assertEqual((TimeSearchStmt('1 month ago').date -
                            TimeSearchStmt('31 days ago').date), 0.0)
     def test12(self):
-        self.assertEquals(TimeSearchStmt('12 mar 2007 21:00:00').date,
+        self.assertEqual(TimeSearchStmt('12 mar 2007 21:00:00').date,
                           TimeSearchStmt('21:00:00 12 mar 2007').date)
     def test13(self):
         # This will fail if year flips during execution. Oh well :)
         yr = datetime.datetime.today().year
-        self.assertEquals(TimeSearchStmt('12 mar %d 21:00' % yr).date,
+        self.assertEqual(TimeSearchStmt('12 mar %d 21:00' % yr).date,
                           TimeSearchStmt('21:00:00 12 mar').date)
     def test14(self):
-        self.assertEquals(TimeSearchStmt('13 apr 2006 21:00').date,
+        self.assertEqual(TimeSearchStmt('13 apr 2006 21:00').date,
                           TimeSearchStmt('04/13/2006 21:00:00').date)
     def test15(self):
         import vistrails.core.vistrail
@@ -711,26 +711,26 @@ class TestSearch(unittest.TestCase):
     #     def test17(self):
     #         self.assertRaises(SearchParseError, lambda *args: SearchCompiler('after:yesterday before:lalala'))
     def test18(self):
-        self.assertEquals(TimeSearchStmt('   13 apr 2006  ').date,
+        self.assertEqual(TimeSearchStmt('   13 apr 2006  ').date,
                           TimeSearchStmt(' 13 apr 2006   ').date)
     def test19(self):
-        self.assertEquals(SearchCompiler('before:13 apr 2006 12:34:56').searchStmt.matchList[0].date,
+        self.assertEqual(SearchCompiler('before:13 apr 2006 12:34:56').searchStmt.matchList[0].date,
                           BeforeSearchStmt('13 apr 2006 12:34:56').date)
     def test20(self):
-        self.assertEquals(SearchCompiler('after:yesterday').searchStmt.matchList[0].date,
+        self.assertEqual(SearchCompiler('after:yesterday').searchStmt.matchList[0].date,
                           SearchCompiler('before:yesterday').searchStmt.matchList[0].date)
     def test21(self):
-        self.assertEquals(SearchCompiler('after:today').searchStmt.matchList[0].date,
+        self.assertEqual(SearchCompiler('after:today').searchStmt.matchList[0].date,
                           SearchCompiler('before:today').searchStmt.matchList[0].date)
     def test22(self):
-        self.assertEquals(SearchCompiler('before:today').searchStmt.matchList[0].date,
+        self.assertEqual(SearchCompiler('before:today').searchStmt.matchList[0].date,
                           SearchCompiler('before:this day').searchStmt.matchList[0].date)
     def test23(self):
         t = time.localtime()
         import vistrails.core.utils
         inv = vistrails.core.utils.invert(TimeSearchStmt.months)
         m = inv[t[1]]
-        self.assertEquals(SearchCompiler('after:%s %s %s' % (t[0], m, t[2])).searchStmt.matchList[0].date,
+        self.assertEqual(SearchCompiler('after:%s %s %s' % (t[0], m, t[2])).searchStmt.matchList[0].date,
                           SearchCompiler('after:today').searchStmt.matchList[0].date)
     def test24(self):
         # Test compiling these searches

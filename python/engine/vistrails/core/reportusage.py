@@ -37,7 +37,7 @@
 """Configuration variables for controlling specific things in VisTrails.
 """
 
-from __future__ import division
+
 
 import atexit
 import email.utils
@@ -222,7 +222,7 @@ def submit_usage_report(**kwargs):
     except ImportError:
         pass
 
-    features.update(*features_for_vistrails.values())
+    features.update(*list(features_for_vistrails.values()))
     for feature in features:
         usage_report.note({'feature': feature})
     usage_report.submit(kwargs,
@@ -264,7 +264,7 @@ def get_server_news():
             raise requests.HTTPError(
                 '304 File is up to date, no data returned',
                 response=resp)
-    except requests.RequestException, e:
+    except requests.RequestException as e:
         if not e.response or e.response.status_code != 304:
             debug.warning("Can't download server news", e)
     else:
@@ -273,7 +273,7 @@ def get_server_news():
                 for chunk in resp.iter_content(4096):
                     f.write(chunk)
             resp.close()
-        except Exception, e:
+        except Exception as e:
             try:
                 os.remove(file_name)
             except OSError:
@@ -304,12 +304,12 @@ _default_news = {
     'version': '20160304',
     'news_html': None,
     'usage_report_prompt_html':
-        u"<p>Please help us by reporting anonymous statistics about how you "
-        u"use VisTrails.</p><p>We would like to collect high-level details "
-        u"like which packages you use, which features, the size of your "
-        u"workflows and version trees, ... This information is reported "
-        u"anonymously and will only be used by the VisTrails team, to help "
-        u"guide our efforts.</p>",
+        "<p>Please help us by reporting anonymous statistics about how you "
+        "use VisTrails.</p><p>We would like to collect high-level details "
+        "like which packages you use, which features, the size of your "
+        "workflows and version trees, ... This information is reported "
+        "anonymously and will only be used by the VisTrails team, to help "
+        "guide our efforts.</p>",
 }
 
 

@@ -44,14 +44,14 @@ way, files that haven't been changed do not need to be downloaded again. The
 check is performed efficiently using HTTP headers.
 """
 
-from __future__ import division
+
 
 from datetime import datetime
 import email.utils
 import os
 import re
-import urllib
-import urllib2
+import urllib.request, urllib.parse, urllib.error
+import urllib.request, urllib.error, urllib.parse
 
 try:
     import hashlib
@@ -82,7 +82,7 @@ MAX_CACHE_FILENAME = 100
 ###############################################################################
 
 def cache_filename(url):
-    url = urllib.quote_plus(url)
+    url = urllib.parse.quote_plus(url)
     if len(url) <= MAX_CACHE_FILENAME:
         return url
     else:
@@ -113,7 +113,7 @@ class Downloader(object):
         # Send request
         try:
             response = self.send_request()
-        except urllib2.URLError, e:
+        except urllib.error.URLError as e:
             if self.is_in_local_cache:
                 debug.warning("A network error occurred. DownloadFile will "
                               "use a cached version of the file")
@@ -165,7 +165,7 @@ class Downloader(object):
             f2.close()
             response.close()
 
-        except Exception, e:
+        except Exception as e:
             try:
                 os.unlink(self.local_filename)
             except OSError:
@@ -193,7 +193,7 @@ class HTTPDownloader(Downloader):
 
     def send_request(self):
         try:
-            request = urllib2.Request(self.url)
+            request = urllib.request.Request(self.url)
             if self.etag is not None:
                 request.add_header(
                     'If-None-Match',
@@ -208,7 +208,7 @@ class HTTPDownloader(Downloader):
             except OSError:
                 pass
             return self.opener.open(request)
-        except urllib2.HTTPError, e:
+        except urllib.error.HTTPError as e:
             if e.code == 304:
                 # Not modified
                 return None
@@ -312,8 +312,8 @@ class SSHDownloader(object):
                 raise ModuleError(self.module,
                                   "SSH error: invalid URL %r" % self.url)
             username, password, hostname, portnum, path = m.groups()
-            password = urllib.unquote_plus(password)
-            path = urllib.unquote_plus(path)
+            password = urllib.parse.unquote_plus(password)
+            path = urllib.parse.unquote_plus(path)
         elif self.url.startswith('scp:'):
             m = self.SCP_FORMAT.match(self.url)
             if m is None:
@@ -346,7 +346,7 @@ class SSHDownloader(object):
         try:
             ssh.connect(hostname, port=portnum,
                         username=username, password=password)
-        except paramiko.SSHException, e:
+        except paramiko.SSHException as e:
             raise ModuleError(self.module, debug.format_exception(e))
         client = scp.SCPClient(ssh.get_transport())
 
@@ -408,7 +408,7 @@ class DownloadFile(Module):
 
         Returns the path to the local file.
         """
-        scheme = urllib2.splittype(url)[0]
+        scheme = urllib.parse.splittype(url)[0]
         DL = downloaders.get(scheme, Downloader)
         return DL(url, self, insecure).execute()
 
@@ -448,7 +448,7 @@ class URLEncode(Module):
 
     def compute(self):
         value = self.get_input('string')
-        self.set_output('encoded', urllib.quote_plus(value))
+        self.set_output('encoded', urllib.parse.quote_plus(value))
 
 
 class URLDecode(Module):
@@ -464,7 +464,7 @@ class URLDecode(Module):
 
     def compute(self):
         encoded = self.get_input('encoded')
-        self.set_output('string', urllib.unquote_plus(encoded))
+        self.set_output('string', urllib.parse.unquote_plus(encoded))
 
 
 def initialize(*args, **keywords):
@@ -507,7 +507,7 @@ def initialize(*args, **keywords):
         try:
             debug.log("Creating HTTP package directory: %s" % package_directory)
             os.mkdir(package_directory)
-        except Exception, e:
+        except Exception as e:
             raise RuntimeError("Failed to create cache directory: %s" %
                                package_directory, e)
 

@@ -34,7 +34,7 @@
 ##
 ###############################################################################
 # Utilities for user-defined Modules
-from __future__ import division
+
 
 import os
 import tempfile
@@ -85,7 +85,7 @@ class FilePool(object):
                 for name in dirs:
                     os.rmdir(os.path.join(root, name))
             os.rmdir(self.directory)
-        except OSError, e:
+        except OSError as e:
             debug.unexpected_exception(e)
             raise VistrailsInternalError("Can't remove %s: %s" %
                                          (self.directory,
@@ -156,11 +156,11 @@ class TestFilePool(unittest.TestCase):
     def test_guess_suffix(self):
         """Tests FilePool.guess_suffix"""
         x = FilePool()
-        self.assertEquals(x.guess_suffix('asd.foo'), '.foo')
-        self.assertEquals(x.guess_suffix('bar'), '')
-        self.assertEquals(x.guess_suffix('./lalala'), '')
-        self.assertEquals(x.guess_suffix('./lalala.bar'), '.bar')
-        self.assertEquals(x.guess_suffix('user.foo/lalala'), '')
+        self.assertEqual(x.guess_suffix('asd.foo'), '.foo')
+        self.assertEqual(x.guess_suffix('bar'), '')
+        self.assertEqual(x.guess_suffix('./lalala'), '')
+        self.assertEqual(x.guess_suffix('./lalala.bar'), '.bar')
+        self.assertEqual(x.guess_suffix('user.foo/lalala'), '')
         x.cleanup()
         del x
 
