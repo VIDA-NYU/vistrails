@@ -23,7 +23,7 @@ export interface TreeOptions {
 }
 
 /** The versions, and who looks at them. */
-type TreeOf = Outlined & Pick<Work, 'who'>;
+export type TreeOf = Outlined & Pick<Work, 'who'>;
 
 export class VersionTree {
   private readonly diagram: Diagram;

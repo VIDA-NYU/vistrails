@@ -27,4 +27,5 @@ export { outlineVersions, type OutlineNode, type OutlineOptions } from './outlin
 export { ProvenancePanel, type PanelActions, type VersionText } from './provenance-panel.ts';
 export { findVersions } from './search.ts';
 export { listStateDifferences } from './state-differences.ts';
+export { VersionTree, type TreeOf, type TreeOptions } from './version-tree.ts';
 export { describeChange, groupStatus, groupText, linesOf, statusText, titleOf } from './words.ts';
