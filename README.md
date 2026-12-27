@@ -1,11 +1,14 @@
 # vistrails-js
 
-<img src="public/pictures/splash.svg" width="640" alt="VisTrails 3: provenance for web apps">
+<img src="public/pictures/splash.svg" width="640" alt="VisTrails 3">
 
-Provenance for web apps, after [VisTrails](https://www.vistrails.org/).
+Provenance for applications, after [VisTrails](https://www.vistrails.org/): a model, a file format, and a library for JavaScript.
 
-An app built on it remembers how everything in it was made. People can go back to any version, continue from there in another
-direction, and ask where a result came from. The app gets this without writing it.
+An application that uses it remembers how everything in it was made. People can go back to any version, continue from there in
+another direction, and ask where a result came from. The application gets this without writing it.
+
+The history and the engine do not need a browser, so they also work in Node, for example in a script or on a server. For web
+apps, there are a version tree, forms and an editor. The files are JSON, which other languages can read.
 
 **[Try the tutorials and examples](https://ctsilva.github.io/vistrails-js/)** in your browser, or read
 [a short history of VisTrails](https://ctsilva.github.io/vistrails-js/history.html).
@@ -36,7 +39,7 @@ So the software should keep the record while people work. There are several kind
 | Notes by people | why | labels and notes |
 
 VisTrails was built around the third one. Exploring data means going back and forth, so the way to a result is worth as much as
-the result. This project brings that to web apps, whether they compute something or not.
+the result. This project brings that to other applications, whether they compute something or not.
 
 These questions and kinds follow a survey, which is a good introduction: J. Freire, D. Koop, E. Santos and C. T. Silva,
 [Provenance for Computational Tasks: A Survey](https://doi.org/10.1109/MCSE.2008.79), _Computing in Science & Engineering_ 10(3),
