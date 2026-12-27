@@ -8,11 +8,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@vistrails/app": "file:../vistrails-js/packages/app",
-    "@vistrails/dataflow": "file:../vistrails-js/packages/dataflow",
-    "@vistrails/history": "file:../vistrails-js/packages/history",
-    "@vistrails/provenance-view": "file:../vistrails-js/packages/provenance-view",
-    "@vistrails/runner": "file:../vistrails-js/packages/runner"
+    "@vistrails/app": "file:../vistrails/packages/app",
+    "@vistrails/dataflow": "file:../vistrails/packages/dataflow",
+    "@vistrails/history": "file:../vistrails/packages/history",
+    "@vistrails/provenance-view": "file:../vistrails/packages/provenance-view",
+    "@vistrails/runner": "file:../vistrails/packages/runner"
   },
   "devDependencies": {
     "vite": "^8.4.5"

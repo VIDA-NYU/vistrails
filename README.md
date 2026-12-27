@@ -129,11 +129,11 @@ This is an early version. The API still changes, and the packages are not on npm
 
 ## Start
 
-It needs Node 24 or later. The projects that use it expect the folder name `vistrails-js`:
+It needs Node 24 or later.
 
 ```sh
-git clone https://github.com/VIDA-NYU/vistrails.git vistrails-js
-cd vistrails-js
+git clone https://github.com/VIDA-NYU/vistrails.git
+cd vistrails
 npm install
 npm run example   # which sightings are behind each bar?
 npm run dev       # then open the address that it prints
@@ -166,10 +166,10 @@ Also:
 ## Use it in an app
 
 The folder [starter](starter) is a complete project for [Vite](https://vite.dev), with the app of the first tutorial.
-Copy it to a place next to this repository, whose folder has to be called `vistrails-js`:
+Copy it to a place next to this repository, whose folder has to be called `vistrails`:
 
 ```sh
-npm install && npm run build:libs   # in vistrails-js
+npm install && npm run build:libs   # in vistrails
 cp -r starter ../my-app
 cd ../my-app
 npm install
@@ -180,11 +180,11 @@ To add the packages to a project that you have, put it next to this repository t
 
 ```json
 "dependencies": {
-  "@vistrails/app": "file:../vistrails-js/packages/app",
-  "@vistrails/dataflow": "file:../vistrails-js/packages/dataflow",
-  "@vistrails/history": "file:../vistrails-js/packages/history",
-  "@vistrails/runner": "file:../vistrails-js/packages/runner",
-  "@vistrails/provenance-view": "file:../vistrails-js/packages/provenance-view"
+  "@vistrails/app": "file:../vistrails/packages/app",
+  "@vistrails/dataflow": "file:../vistrails/packages/dataflow",
+  "@vistrails/history": "file:../vistrails/packages/history",
+  "@vistrails/runner": "file:../vistrails/packages/runner",
+  "@vistrails/provenance-view": "file:../vistrails/packages/provenance-view"
 }
 ```
 
