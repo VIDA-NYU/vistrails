@@ -1,5 +1,7 @@
 # vistrails-js
 
+<img src="public/pictures/splash.svg" width="640" alt="VisTrails 3: provenance for web apps">
+
 Provenance for web apps, after [VisTrails](https://www.vistrails.org/).
 
 An app built on it remembers how everything in it was made. People can go back to any version, continue from there in another

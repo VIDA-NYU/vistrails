@@ -7,6 +7,14 @@
 .start > p {
   max-width: 720px;
 }
+.splash {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+  margin: 0 0 32px;
+  border-radius: 10px;
+}
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
