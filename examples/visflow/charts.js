@@ -2,14 +2,15 @@
  * @module Charts
  * The scatterplot, the histogram, parallel coordinates and the table. They know nothing about the pipeline.
  */
-import { bin, group, max, scaleLinear, stack } from 'd3';
+import { bin, group, max, scaleLinear, scalePoint, stack } from 'd3';
 import {
   ACROSS,
-  addTitles,
-  createPlot,
   drawAxes,
   drawDots,
   drawn,
+  drawPolylines,
+  drawTexts,
+  finish,
   format,
   html,
   isInside,
@@ -23,9 +24,6 @@ import {
   rangeOf,
   rowsOfDots,
   show,
-  style,
-  svg,
-  textAt,
   UP,
   WIDTH,
 } from './drawing.js';
@@ -89,7 +87,16 @@ export function drawHistogram(
       const { x0, x1 } = bins[i];
       const title = `${column} ${format(x0)} to ${format(x1)}\n${rows.length} rows`;
       const box = { left: x(x0) + 1, right: x(x1) - 1, top: y(to), bottom: y(from) };
-      return [{ ...box, rows, title, key: `${i} ${segment.key}`, color: segment.key }];
+      return [
+        {
+          ...box,
+          rows,
+          title,
+          isSelected: rows.every((row) => selected.has(row)),
+          key: `${i} ${segment.key}`,
+          color: segment.key,
+        },
+      ];
     }),
   );
   const plot = plotIn(element);
@@ -98,16 +105,12 @@ export function drawHistogram(
     .selectAll('rect')
     .data(marks, ({ key }) => key)
     .join('rect')
-    .attr('class', ({ rows }) => (rows.every((row) => selected.has(row)) ? 'selected' : null))
     .attr('x', ({ left }) => left)
     .attr('y', ({ top }) => top)
     .attr('width', ({ left, right }) => right - left)
     .attr('height', ({ top, bottom }) => Math.max(1, bottom - top - 1))
     .attr('fill', ({ color }) => color)
-    .each(function (mark) {
-      mark.node = this;
-    })
-    .call(addTitles);
+    .call(finish);
   const rowsIn = ({ left, right, top, bottom }) =>
     marks
       .filter((bar) => bar.left <= right && bar.right >= left && bar.top <= bottom && bar.bottom >= top)
@@ -119,46 +122,48 @@ export function drawParallel(element, { in: subset }, { rows: selection = [], ra
   const { columns, names } = subset.table;
   const numeric = numbersIn(subset);
   if (numeric.length < 2) throw Error('This needs two columns with numbers');
-  const across = scaleLinear([0, numeric.length - 1], [MARGIN.left - 8, WIDTH - MARGIN.right - 14]);
-  const axesOf = numeric.map((name, i) => {
+  const across = scalePoint(numeric, [MARGIN.left - 8, WIDTH - MARGIN.right - 14]);
+  const axes = numeric.map((name) => {
     const limits = rangeOf(subset, name, range);
-    return { name, limits, x: across(i), y: scaleLinear(limits, UP) };
+    return { name, limits, x: across(name), y: scaleLinear(limits, UP) };
   });
   const selected = new Set(selection);
   const marks = Array.from(subset.rows, (row, i) => {
-    const known = axesOf.filter(({ name }) => columns[name][row] !== null);
-    const points = known.map(({ name, x, y }) => `${x},${y(columns[name][row])}`).join(' ');
-    const line = svg('polyline', { points, stroke: subset.colors[i] || PLAIN_COLOR });
-    line.classList.toggle('selected', selected.has(row));
-    style(line, lookOf(subset, i));
-    line.append(svg('title', {}, String(columns[names[0]][row])));
-    return { node: line, rows: [row] };
+    const known = axes.filter(({ name }) => columns[name][row] !== null);
+    const points = known.map(({ name, x, y }) => [x, y(columns[name][row])]);
+    const title = columns[names[0]][row];
+    return { rows: [row], points, title, isSelected: selected.has(row), look: lookOf(subset, i) };
   });
-  const lines = svg('g', { class: selected.size ? 'lines some' : 'lines' }, ...marks.map(({ node }) => node));
-  const labels = axesOf.flatMap(({ name, limits, x }, i) => [
-    svg('line', { x1: x, x2: x, y1: UP[0], y2: UP[1] }),
-    textAt(x, UP[1] - 5, format(limits[1]), 'middle'),
-    textAt(x, UP[0] + 11, format(limits[0]), 'middle'),
+  const plot = plotIn(element);
+  layerOf(plot, 'lines')
+    .classed('some', selected.size > 0)
+    .call(drawPolylines, () => marks)
+    .selectChildren()
+    .call(finish);
+  const frame = layerOf(plot, 'axes').classed('strong', true);
+  frame
+    .selectAll('line')
+    .data(axes)
+    .join('line')
+    .attr('transform', ({ x }) => `translate(${x})`)
+    .attr('y1', UP[0])
+    .attr('y2', UP[1]);
+  const texts = axes.flatMap(({ name, limits, x }, i) => [
+    { text: format(limits[1]), x, y: UP[1] - 5, class: 'middle' },
+    { text: format(limits[0]), x, y: UP[0] + 11, class: 'middle' },
     // Long names would run into each other.
-    textAt(x, UP[0] + (i % 2 ? 28 : 20), name, 'middle name'),
+    { text: name, x, y: UP[0] + (i % 2 ? 28 : 20), class: 'middle name' },
   ]);
+  drawTexts(frame, texts);
   const rowsIn = ({ left, right, top, bottom }) => {
     const middle = (left + right) / 2;
-    const [axis] = [...axesOf].sort((a, b) => Math.abs(a.x - middle) - Math.abs(b.x - middle));
+    const [axis] = axes.toSorted((a, b) => Math.abs(a.x - middle) - Math.abs(b.x - middle));
     return [...subset.rows].filter((row) => {
       const value = columns[axis.name][row];
       return value !== null && isInside(top, axis.y(value), bottom);
     });
   };
-  show(
-    element,
-    subset,
-    selection,
-    marks,
-    rowsIn,
-    createPlot(lines, svg('g', { class: 'axes strong' }, ...labels)),
-    legendOf(subset),
-  );
+  show(element, subset, selection, marks, rowsIn, plot.node(), legendOf(subset));
 }
 
 export function drawTable(element, { in: subset }, { rows: selection = [] }) {

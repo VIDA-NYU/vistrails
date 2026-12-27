@@ -2,7 +2,7 @@
  * @module Drawing
  * What all charts here share: elements, axes, points, and what each chart remembers for selections. D3 draws them.
  */
-import { axisBottom, axisLeft, extent, select } from 'd3';
+import { axisBottom, axisLeft, create, extent, select } from 'd3';
 
 export const WIDTH = 320;
 export const HEIGHT = 230;
@@ -17,20 +17,11 @@ export const format = (value) =>
     ? value.toLocaleString('en', { maximumFractionDigits: 2, useGrouping: value >= 10000 })
     : (value ?? '–');
 
-export function svg(tag, attributes = {}, ...children) {
-  const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
-  element.append(...children);
-  return element;
-}
-
 export function html(tag, properties = {}, ...children) {
   const element = Object.assign(document.createElement(tag), properties);
   element.append(...children);
   return element;
 }
-
-export const textAt = (x, y, text, className = '') => svg('text', { x, y, class: className }, text);
 
 export function limitsOf(values) {
   const [low = 0, high = 1] = extent(values);
@@ -48,7 +39,8 @@ export const ACROSS = [MARGIN.left, WIDTH - MARGIN.right];
 export const UP = [HEIGHT - MARGIN.bottom, MARGIN.top];
 
 /** The drawing in an element. It stays, so that D3 only changes what is different. */
-export const plotIn = (element) => select(element.querySelector('.drawing > svg') ?? createPlot());
+export const plotIn = (element) =>
+  select(element.querySelector('.drawing > svg') ?? create('svg:svg').attr('viewBox', `0 0 ${WIDTH} ${HEIGHT}`).node());
 
 /** A group of a drawing, which is made the first time. */
 export const layerOf = (plot, name) => plot.selectAll(`g.${name}`).data([name]).join('g').attr('class', name);
@@ -76,19 +68,23 @@ export function drawAxes(plot, x, y, xLabel, yLabel, xTicks) {
     .each(function ({ axis }) {
       select(this).call(axis.ticks(TICKS).tickFormat(nameOf));
     });
-  group
-    .selectAll('text.name')
-    .data([
-      { text: xLabel, x: ACROSS[1], y: HEIGHT - 5, anchor: 'end' },
-      { text: yLabel, x: 6, y: 13, anchor: 'start' },
-    ])
+  drawTexts(group, [
+    { text: xLabel, x: ACROSS[1], y: HEIGHT - 5, class: 'end name' },
+    { text: yLabel, x: 6, y: 13, class: 'name' },
+  ]);
+}
+
+/** @param texts - A list, or a function that makes one for each mark. */
+export const drawTexts = (parent, texts) =>
+  parent
+    .selectChildren('text')
+    .data(texts)
     .join('text')
-    .attr('class', 'name')
+    .attr('class', (text) => text.class)
     .attr('x', ({ x }) => x)
     .attr('y', ({ y }) => y)
-    .attr('text-anchor', ({ anchor }) => anchor)
+    .style('fill', ({ color }) => color || null)
     .text(({ text }) => text);
-}
 
 export function legendOf({ legend }) {
   const entries = legend.map(({ label, color }) => {
@@ -117,7 +113,6 @@ export const numbersIn = ({ table: { names, columns } }) =>
   names.filter((name) => columns[name].every((value) => value === null || typeof value === 'number'));
 
 export const isInside = (low, value, high) => value >= low && value <= high;
-export const createPlot = (...children) => svg('svg', { viewBox: `0 0 ${WIDTH} ${HEIGHT}` }, ...children);
 
 /** What a row looks like, with what nobody set left to the chart. */
 export function lookOf({ colors, looks = {} }, i, standard = {}) {
@@ -125,22 +120,36 @@ export function lookOf({ colors, looks = {} }, i, standard = {}) {
   return { color: colors[i] || PLAIN_COLOR, ...standard, ...Object.fromEntries(given) };
 }
 
-/** Give a mark its look, on top of the style sheet. */
-export function style(node, { width, opacity, border }) {
-  select(node)
-    .style('stroke-width', width ?? null)
-    .style('opacity', opacity ?? null)
-    .style('stroke', border ?? null);
-  return node;
-}
-
-/** What the pointer shows over each mark. */
-export const addTitles = (marks) =>
+/** Give marks their look, on top of the style sheet. */
+export const style = (marks, lookFor) =>
   marks
-    .selectAll('title')
+    .style('stroke-width', (mark) => lookFor(mark).width ?? null)
+    .style('opacity', (mark) => lookFor(mark).opacity ?? null)
+    .style('stroke', (mark) => lookFor(mark).border ?? null);
+
+/** What all marks need: their node, whether they are selected, and what the pointer shows over them. */
+export const finish = (marks) =>
+  marks
+    .each(function (mark) {
+      mark.node = this;
+    })
+    .classed('selected', ({ isSelected }) => isSelected)
+    .classed('traced', false)
+    .selectChildren('title')
     .data(({ title }) => [title])
     .join('title')
     .text(String);
+
+/** @param lines - A function that makes the lines for each parent, with their `points` and `look`. */
+export const drawPolylines = (parent, lines) =>
+  parent
+    .selectChildren('polyline')
+    .data(lines)
+    .join('polyline')
+    .attr('points', ({ points }) => points.join(' '))
+    .attr('stroke', ({ look }) => look.color)
+    .classed('selected', ({ isSelected }) => isSelected)
+    .call(style, ({ look }) => look);
 
 /** Draw points. Selected ones are on top, and small ones above large ones.
  * @param dots - Each has the `row` and its place `i` in the subset, `x`, `y`, `title`, and whether it `isSelected`.
@@ -152,17 +161,13 @@ export function drawDots(parent, subset, dots) {
     .selectAll('circle')
     .data(marks, ({ row }) => row)
     .join('circle')
-    .attr('class', ({ isSelected }) => (isSelected ? 'selected' : null))
     .attr('cx', ({ x }) => x)
     .attr('cy', ({ y }) => y)
     .attr('r', ({ look }) => look.size / 2)
     .attr('fill', ({ look }) => look.color)
-    .each(function (mark) {
-      mark.node = this;
-      // The outline says that it is selected.
-      style(this, mark.isSelected ? { opacity: mark.look.opacity } : mark.look);
-    })
-    .call(addTitles);
+    // The outline says that it is selected.
+    .call(style, ({ isSelected, look }) => (isSelected ? { opacity: look.opacity } : look))
+    .call(finish);
   return marks;
 }
 

@@ -96,7 +96,7 @@ const airports = (visflow, text) =>
       'per airport': [aggregate, { group: 'origin', how: 'sum', column: 'flights' }, 300, 90],
       together: [join, { leftColumn: 'airport', rightColumn: 'origin' }, 160, 190],
       busiest: [sample, { which: 'highest', column: 'sum flights', amount: 40, unit: 'rows' }, 160, 290],
-      size: [look, { what: 'size', by: 'sum flights', low: 5, high: 26 }, 190, 390],
+      size: [look, { what: 'size', by: 'sum flights', low: 3, high: 15 }, 190, 390],
       map: [map, { latitude: 'latitude', longitude: 'longitude' }, 0, 500],
       highlight: [paint, {}, 450, 600],
       all: [combine, {}, 350, 720],

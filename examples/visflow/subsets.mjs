@@ -7,7 +7,7 @@
  */
 import { defineModule } from '@vistrails/dataflow';
 import { csvParseRows } from 'd3';
-import { CATEGORY_COLORS, colorAt, OTHER_COLOR, SCALES, shareIn } from './colors.mjs';
+import { CATEGORY_COLORS, colorsAlong, OTHER_COLOR, SCALES, shareIn } from './colors.mjs';
 import {
   columnsOf,
   compare,
@@ -174,7 +174,8 @@ function colorsBy(from, column, scale) {
   if (scale !== 'categories') {
     if (values.some((value) => typeof value === 'string')) throw Error('This scale needs a column with numbers');
     const share = shareIn(values);
-    const colorOf = (value) => (value === null ? OTHER_COLOR : colorAt(SCALES[scale], share(value)));
+    const colorAt = colorsAlong(SCALES[scale]);
+    const colorOf = (value) => (value === null ? OTHER_COLOR : colorAt(share(value)));
     const known = distinct(values.filter((value) => value !== null));
     const legend = [known[0], known.at(-1)].map((value) => ({ label: String(value), color: colorOf(value) }));
     return { colors: Array.from(from.rows, (row) => colorOf(values[row])), legend };
