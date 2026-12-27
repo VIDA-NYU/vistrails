@@ -34,7 +34,7 @@ export function listDifferences(before: Pipeline, after: Pipeline, steps: Steps 
 }
 
 /** Two modules can have the same title. */
-function uniqueTitle(pipeline: Pipeline, name: string): string {
+export function uniqueTitle(pipeline: Pipeline, name: string): string {
   const title = titleOf(pipeline, name);
   const isShared = pipeline.modules.some((other) => other.name !== name && titleOf(pipeline, other.name) === title);
   return isShared ? `${title} (${name})` : title;

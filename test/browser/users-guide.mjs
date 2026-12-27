@@ -145,7 +145,7 @@ async function compareVersions(page, { panel, node, button, isCurrent, shows, ta
   const comparison = panel.locator('.pv-comparison');
   const names = () => comparison.locator('.pv-sides b').allInnerTexts();
   const differences = async () =>
-    (await comparison.locator('li').allInnerTexts()).map((text) => text.split(/\s*\n\s*/));
+    (await comparison.locator(':scope > ul li').allInnerTexts()).map((text) => text.split(/\s*\n\s*/));
   await button('Tree').click();
   await button('Compare').click();
   assert.deepEqual(await names(), ['Start', 'Choose weeks: min 23'], 'it starts with the version before');
@@ -157,6 +157,9 @@ async function compareVersions(page, { panel, node, button, isCurrent, shows, ta
     ['Chart', 'color #106780 → #aa3311'],
   ]);
   assert.equal(await comparison.locator('img').count(), 2);
+  const data = comparison.locator('.pv-data li');
+  await data.waitFor();
+  assert.match(await data.innerText(), /sightings\): 1 only on the left, \d+ on both sides/);
   await takePicture('compare', panel);
 
   await button('Swap').click();

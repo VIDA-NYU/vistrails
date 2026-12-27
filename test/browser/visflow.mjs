@@ -42,6 +42,21 @@ export async function run(page) {
   await page.locator('.pv-node', { hasText: `Scatterplot: ${first} rows` }).click();
   await page.waitForFunction((old) => document.querySelectorAll('circle.selected').length === old, first);
 
+  // The comparison counts the cars behind each chart.
+  await page.locator('.pv-panel button', { hasText: 'Compare' }).click();
+  await page.locator('.pv-data li').first().waitFor();
+  const behind = await page.locator('.pv-data li').allInnerTexts();
+  assert.ok(
+    behind.some((text) => /rows: the same 406 on both sides/.test(text)),
+    'only other rows are marked',
+  );
+  assert.ok(
+    behind.some((text) => /rows: \d+ only on the/.test(text)),
+    behind.join('; '),
+  );
+  if (process.env.SHOT) await page.locator('.pv-panel').screenshot({ path: process.env.SHOT });
+  await page.locator('.pv-comparison button', { hasText: 'Done' }).click();
+
   // An axis is only visual, so there is no new version, and nothing after the chart changes.
   const count = await page.locator('.pv-node').count();
   await page.locator('.vt-node[data-module="scatterplot"] .vt-box').click({ position: { x: 90, y: 8 }, force: true });

@@ -1,6 +1,6 @@
 # Proposal: comparing the results of two versions
 
-Status: a draft to decide on. Nothing is built. The numbers are from a trial with the modules of the VisFlow example.
+Status: step 1 is built: `compareData`, and its answer as lines in the panel. The rest is a draft. The numbers are from a trial with the modules of the VisFlow example.
 
 ## The problem
 

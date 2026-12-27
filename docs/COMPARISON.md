@@ -46,7 +46,7 @@ the [VisTrails SDK](#vistrails-sdk) are below.
 | **Reusing results** | The latest result of each node | By signature, in memory | By signature, across versions, and optionally in a persistent cache |
 | **Lineage** | From a dataset to its node and dataflow, across projects | None by row | By row or other element, backward and forward |
 | **Checking a result** | No | No | `verify` computes it again and compares |
-| **Comparing versions** | No. Scenarios are compared side by side in one dataflow | Not in Julia | Settings and structure, or the states of an app without a pipeline. Not the computed data |
+| **Comparing versions** | No. Scenarios are compared side by side in one dataflow | Not in Julia | Settings and structure, or the states of an app without a pipeline. For data, which rows or other elements are behind each view, but not the values |
 | **How it is saved** | A log on the server that grows with each change | `save_vistrail` is not implemented. Workflows in notebooks can be saved, and versioned with git | A JSON file. A long pipeline is there as the difference from the version before |
 
 ## Curio
@@ -294,8 +294,8 @@ did. The cost is a long history with many small steps. VisTrails 3 asks the user
 history of decisions, but forgets what was tried and rejected.
 
 **Where alternatives go.** Curio's scenarios put them next to each other in one dataflow, where a chart can compare their
-data. VisTrails 3 puts them in branches of the version tree. The dataflow stays small, but comparing the data of two
-versions needs something new.
+data. VisTrails 3 puts them in branches of the version tree. The dataflow stays small, but a chart cannot show the data of two
+versions together. The panel only counts what is behind each.
 
 ## What VisTrails 3 could take from the others
 

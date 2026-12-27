@@ -32,6 +32,10 @@ export class ResultStore {
     return this.total;
   }
 
+  has(signature: ContentId): boolean {
+    return this.entries.has(signature);
+  }
+
   get(signature: ContentId): Result | undefined {
     const entry = this.entries.get(signature);
     if (!entry) return undefined;

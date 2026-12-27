@@ -9,6 +9,8 @@
  * The features follow the interface of the VisTrails SDK. Link `style.css`, and define the color
  * variables that it uses.
  */
+export type { DataActions } from './data-comparison-view.ts';
+export { listDataDifferences, slowModulesFor } from './data-differences.ts';
 export type { DataflowActions } from './dataflow-view.ts';
 export { listDifferences, type Difference } from './differences.ts';
 export { treeLayout } from './layout.ts';

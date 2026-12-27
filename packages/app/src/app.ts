@@ -108,6 +108,11 @@ export class App {
       select: (version) => this.select(version),
       run: () => void this.runner.edit(this.session.settled, { isAsked: true }),
       dataflow: { steps: this.engine.steps },
+      // A trace needs the relations, which stay in the worker if there is one.
+      data:
+        this.engine instanceof Engine
+          ? { engine: this.engine, views: (pipeline) => this.drawer.drawnIn(pipeline) }
+          : undefined,
     });
     this.runner.open(this.session);
     this.session.subscribe(() => this.notify());

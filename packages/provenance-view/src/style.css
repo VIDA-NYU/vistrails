@@ -598,6 +598,15 @@
   border-top: 1px solid var(--border);
   overflow-wrap: anywhere;
 }
+.pv-data > b {
+  display: block;
+  margin-top: 4px;
+}
+.pv-data small {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-muted);
+}
 .pv-comparison .pv-marks {
   margin-top: 5px;
 }

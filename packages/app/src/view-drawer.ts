@@ -46,6 +46,13 @@ export class ViewDrawer {
     this.viewTypes = viewTypes;
   }
 
+  /** The modules that are drawn, also those inside composites. */
+  drawnIn({ expanded }: Pipeline): string[] {
+    const isDrawn = (name: string) =>
+      Object.hasOwn(this.views, name) || Object.hasOwn(this.viewTypes, expanded.typeOf(name).name);
+    return expanded.modules.map(({ name }) => name).filter(isDrawn);
+  }
+
   elementOf(name: string, pipeline: Pipeline): HTMLElement | undefined {
     const { expanded } = pipeline;
     if (pipeline.find(name) && pipeline.typeOf(name).inside) return this.elementAround(name, pipeline);

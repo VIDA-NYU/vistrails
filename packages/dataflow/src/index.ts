@@ -19,6 +19,7 @@ export {
   type CompositeInfo,
   type Inside,
 } from './composite.ts';
+export { compareData, type CompareOptions, type DataComparison, type SharedSource } from './compare.ts';
 export { contentId, digest, History, isHidden, type ContentId } from '@vistrails/history';
 export { describe, type DataType, type Datum } from './data.ts';
 export { defineModule, listOf, type ModuleDefinition } from './define.ts';

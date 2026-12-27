@@ -92,9 +92,13 @@ Empty the field, and click **Gallery**. It shows the pictures of all versions, w
 Click **Tree**, and then the version from week 23. Below its note, click **Compare**. The panel shows it on the right, and the version
 that it was made from on the left. Now click "Without spring" in the tree to compare with that one instead:
 
-<img src="pictures/compare.png" width="424" alt="Two pictures side by side, Without spring and Choose weeks: min 23. Below them is what differs: Choose weeks, min 22 → 23, and Chart, color.">
+<img src="pictures/compare.png" width="424" alt="Two pictures side by side, Without spring and Choose weeks: min 23. Below them is what differs: Choose weeks, min 22 → 23, and Chart, color. Then come the rows behind the chart: one of the sightings is only on the left.">
 
 Below the pictures is everything that differs in how they were made: the weeks, and the color from step 6.
+
+**Behind what you see** counts the data that each chart was made from. Here, one sighting is only on the left: the one from week 22.
+This says which data was used, and not that it is the reason for every difference. If a version was made from another file, the
+panel says that the data cannot be compared. If something slow has to run first, there is a button for it.
 
 While you compare, a click on a version only puts it on the left. The app still shows the one on the right. **Swap** exchanges
 them, and **Done** ends the comparison.

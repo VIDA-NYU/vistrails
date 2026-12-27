@@ -112,6 +112,12 @@ export class Engine {
     return true;
   }
 
+  /** Whether the result of a step is at hand, so that its module does not have to run for it. */
+  isReady(signature: ContentId): boolean {
+    const step = this.record.get(signature);
+    return this.results.has(signature) || (!!step && !!this.data?.has(step));
+  }
+
   /** The data of an output. It is made again if necessary. Do not change it. */
   async value<T = unknown>({ step, output }: DataRef): Promise<T> {
     const { outputs } = await this.load(step);

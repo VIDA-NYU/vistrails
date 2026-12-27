@@ -606,6 +606,27 @@ preview, and the comparison lists what differs in the states. Give it `differenc
 The page must load `@vistrails/provenance-view/style.css`, and either `theme.css`
 from the same package or its own values for these colors. `examples/birds` is a complete small example.
 
+### Comparing the data of two versions
+
+The comparison in the panel also counts what is behind each view, such as `rows: 78 only on the left, 169 on both sides`. `startApp`
+does this by itself if the engine is in the page. With an engine in a worker, the panel compares only settings, because the
+relations stay in the worker. Without `startApp`, give the panel `data: { engine, views: (pipeline) => ['chart'] }`.
+
+In code, `compareData` follows two results back to the data that they share, and compares them there:
+
+```js
+const { sources, isComplete } = await compareData(engine, {
+  left: before.output('groups.out'),
+  right: after.output('groups.out'),
+  set: 'rows',
+});
+for (const { ref, set, both, left, right } of sources) console.log(left.length, set, 'only on the left');
+```
+
+Both pipelines must have run in this engine. `left`, `right` and `both` are elements of the shared data `ref`. With
+`elements: { left: [0], right: [0] }`, it compares only these, such as one bar on each side. `isComplete` is false if a part comes from
+data that the other result does not have, or from a module without relations.
+
 ## Letting people build the pipeline
 
 `@vistrails/editor` has a list of modules on the side, a canvas to connect them, and a form for the selected one:

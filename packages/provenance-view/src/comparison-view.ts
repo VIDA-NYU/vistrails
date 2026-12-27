@@ -32,11 +32,13 @@ export class ComparisonView {
   private readonly message = create('p', { role: 'status' });
   private readonly swap: HTMLButtonElement;
 
-  constructor(actions: ComparisonActions) {
+  /** @param data - What to show below the differences. */
+  constructor(actions: ComparisonActions, data?: HTMLElement) {
     this.swap = create('button', { type: 'button', onclick: () => actions.swap() }, 'Swap');
     this.swap.title = 'Go to the version on the left';
     const done = create('button', { type: 'button', onclick: () => actions.end() }, 'Done');
-    this.element.append(this.sides, this.message, this.list, create('div', { className: 'pv-marks' }, this.swap, done));
+    const marks = create('div', { className: 'pv-marks' }, this.swap, done);
+    this.element.append(this.sides, this.message, this.list, ...(data ? [data] : []), marks);
   }
 
   /** @param other - Undefined until the user has chosen one.
@@ -45,7 +47,7 @@ export class ComparisonView {
     this.swap.disabled = !other || !canSwap;
     const hasPictures = !!(other?.version.annotations.picture || current.version.annotations.picture);
     this.sides.replaceChildren(createSide(other, hasPictures), createSide(current, hasPictures));
-    this.list.replaceChildren(...differences.map(createItem));
+    this.list.replaceChildren(...differences.map(createDifference));
     this.list.hidden = !differences.length;
     this.message.textContent = other ? summary : 'Click another version to compare it with this one.';
     this.message.hidden = !this.message.textContent;
@@ -67,7 +69,7 @@ function createSide(side: Side | undefined, hasPictures: boolean): HTMLElement {
   );
 }
 
-function createItem({ title, kind, lines }: Difference): HTMLElement {
+export function createDifference({ title, kind, lines }: Difference): HTMLElement {
   const texts = { changed: lines, added: ['only on the right'], removed: ['only on the left'] }[kind];
   return create('li', {}, create('b', {}, title), ...texts.map((text) => create('span', {}, text)));
 }

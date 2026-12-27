@@ -48,6 +48,8 @@ The packages have no releases yet, so everything is in one list, with the newest
 
 ### Added
 
+- **Comparing two versions also counts the data behind each view**, such as the rows that only one of them used. In code, this is
+  `compareData`.
 - **Charts can have outputs**, such as the rows that people select in them. `isVisual` marks the parameters that only matter for
   looks, so that changing them computes nothing and makes no version. `examples/visflow` uses this.
 - **Parameters that are lists or code**: `isList` lets people choose several of the `options`, and `kind: 'code'` is for text

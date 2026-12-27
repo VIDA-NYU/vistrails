@@ -9,6 +9,7 @@
 import type { Session } from '@vistrails/dataflow';
 import { isHidden, type History } from '@vistrails/history';
 import { ComparisonView, type Compared } from './comparison-view.ts';
+import { DataComparisonView, type DataActions } from './data-comparison-view.ts';
 import { DataflowView, type DataflowActions } from './dataflow-view.ts';
 import { listDifferences, type Difference } from './differences.ts';
 import { create } from './elements.ts';
@@ -47,6 +48,8 @@ export interface PanelActions {
   compare?: (showsBefore: boolean) => void;
   /** Without this, there is no dataflow tab. */
   dataflow?: DataflowActions;
+  /** Lets the comparison say what differs in the data, and not only in the settings. */
+  data?: DataActions;
   /** Run everything again, and compare the results with the record. */
   verify?: () => void;
 }
@@ -96,7 +99,8 @@ export class ProvenancePanel {
   private readonly zoom = new Zoom(this.canvas);
   private readonly tree = new VersionTree(this.canvas);
   private readonly details = new VersionDetails(() => this.compare(true));
-  private readonly comparison = new ComparisonView({ swap: () => this.swap(), end: () => this.compare(false) });
+  private readonly comparison: ComparisonView;
+  private readonly data: DataComparisonView | undefined;
   private readonly dataflow: DataflowView | undefined;
   private readonly body: HTMLElement;
 
@@ -109,6 +113,9 @@ export class ProvenancePanel {
 
   constructor(actions: PanelActions = {}) {
     this.actions = actions;
+    this.data = actions.data && new DataComparisonView(actions.data);
+    const ends = { swap: () => this.swap(), end: () => this.compare(false) };
+    this.comparison = new ComparisonView(ends, this.data?.element);
     this.dataflow = actions.dataflow && new DataflowView(this.canvas, actions.dataflow);
     this.verify.className = 'pv-verify';
     this.verify.title = 'Run every module again without stored results, and compare';
@@ -348,5 +355,8 @@ export class ProvenancePanel {
     const chosen = versions.find(({ id }) => id === other);
     const compared = chosen ? this.differencesOf(chosen, work.current) : { differences: [], summary: '' };
     this.comparison.draw(chosen && sideOf(chosen), sideOf(work.current), compared, !isLocked);
+    if (chosen && work.pipelineOf)
+      this.data?.show(`${chosen.id} ${work.current.id}`, work.pipelineOf(chosen), work.pipelineOf(work.current));
+    else this.data?.hide();
   }
 }
