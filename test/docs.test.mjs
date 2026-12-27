@@ -134,7 +134,9 @@ test('everything that the documentation links to is there', () => {
     'README.md',
     'examples/birds/README.md',
     'CHANGELOG.md',
-    ...['GUIDE', 'USERS-GUIDE', 'COOKBOOK', 'FILE-FORMAT', 'ROADMAP'].map((name) => `docs/${name}.md`),
+    ...['GUIDE', 'USERS-GUIDE', 'COOKBOOK', 'FILE-FORMAT', 'ROADMAP', 'PYTHON-COMPATIBILITY'].map(
+      (name) => `docs/${name}.md`,
+    ),
   ];
   const textOf = (file) => read(file).replace(/```.*?```/gs, '');
   const anchorOf = (heading) =>

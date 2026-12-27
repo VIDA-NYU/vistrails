@@ -49,7 +49,7 @@ The packages have no releases yet, so everything is in one list, with the newest
 ### Added
 
 - **Workflows of the original VisTrails run again**, in a window on your computer, with the old engine and packages on Python 3.
-  [`python`](python/README.md) says how to start it, and what works. For this, `saveOriginal` also returns the `places` of the versions in the
+  [Compatibility](docs/PYTHON-COMPATIBILITY.md) says how to start it, and what works. For this, `saveOriginal` also returns the `places` of the versions in the
   file, `editor.mark` shows what another program does with the modules, and `recordLog` records it.
 - **Code has a wide pane below the canvas**, with a Run button and the error above the code. `createCodeField` puts an editor such as
   CodeMirror there, as the VisFlow example does, and `showValue` shows the inputs and the result next to the code.

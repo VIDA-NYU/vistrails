@@ -12,7 +12,7 @@ The history and the engine do not need a browser, so they also work in Node, for
 apps, there are a version tree, forms and an editor. The files are JSON, which other languages can read.
 
 It opens the files of the original VisTrails, with their versions. On your own computer, it can also
-[run many of their workflows](python/README.md) with the old engine.
+[run many of their workflows](docs/PYTHON-COMPATIBILITY.md) with the old engine.
 
 **[Try the tutorials and examples](https://vida-nyu.github.io/vistrails/)** in your browser.
 
@@ -155,6 +155,7 @@ Also:
 - [Guide](docs/GUIDE.md): the concepts, with an example that runs
 - [User's guide](docs/USERS-GUIDE.md): for people who use an app, without programming
 - [Cookbook](docs/COOKBOOK.md): why didn't my module run, and other questions
+- [Compatibility with the Python VisTrails](docs/PYTHON-COMPATIBILITY.md): run old workflows and packages
 - [examples/temperatures.mjs](examples/temperatures.mjs): the shortest complete pipeline
 - [examples/birds](examples/birds): a small app with a pipeline and the panel, and a question that it answers
 - [examples/tables](examples/tables): the editor, with modules for tables
