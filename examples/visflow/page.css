@@ -36,9 +36,13 @@ header output {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#editor {
+main {
+  position: relative;
   flex: 1;
   min-height: 0;
+}
+#editor {
+  height: 100%;
 }
 header label {
   white-space: nowrap;
@@ -51,6 +55,24 @@ header label {
   bottom: 14px;
   left: 184px;
   max-width: 420px;
+}
+/* While someone compares, two versions are in place of the editor, next to the panel. */
+#comparison:has(> :not([hidden])) {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  padding: 14px 18px 14px 452px;
+  background: var(--fill-inset);
+}
+body:has(#comparison > :not([hidden])) #versions {
+  left: 14px;
+}
+#comparison .chart {
+  max-width: 560px;
+}
+/* The player shows where it was. */
+#comparison .control {
+  pointer-events: none;
 }
 /* Only the charts, where they are. */
 .dashboard :is(.vt-list, .vt-inspector, .vt-lines, .vt-port, .vt-node:not(:has(.vt-view))) {

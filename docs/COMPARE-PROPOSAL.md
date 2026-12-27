@@ -1,6 +1,6 @@
 # Proposal: comparing the results of two versions
 
-Status: step 1 is built: `compareData`, and its answer as lines in the panel. The rest is a draft. The numbers are from a trial with the modules of the VisFlow example.
+Status: steps 1 to 4 are built. `app.comparison` is what this calls `ComparisonPage`, and is in `app`, because the drawing is there. Not built: a table of changed values, a click on a count that outlines its rows, and the trial in another app. The numbers are from a trial with the modules of the VisFlow example.
 
 ## The problem
 

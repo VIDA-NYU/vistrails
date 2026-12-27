@@ -7,12 +7,23 @@ import type { Engine, Pipeline } from '@vistrails/dataflow';
 import { createDifference } from './comparison-view.ts';
 import { listDataDifferences, slowModulesFor } from './data-differences.ts';
 import { create } from './elements.ts';
+import type { Version } from './work.ts';
+
+/** A version that someone compares. */
+export interface ComparedSide {
+  label: string;
+  pipeline: Pipeline;
+}
 
 export interface DataActions {
   /** Has the results. It has to be in the page, and not in a worker. */
   engine: Engine;
   /** Names of the modules whose inputs people see, such as charts. */
   views(pipeline: Pipeline): readonly string[];
+  /** The results of both versions are there, so the app can show them next to each other. */
+  show?(left: ComparedSide, right: ComparedSide): void;
+  /** Nobody compares them any more, or something slow has to run first. */
+  hide?(): void;
 }
 
 export class DataComparisonView {
@@ -25,26 +36,34 @@ export class DataComparisonView {
     this.actions = actions;
   }
 
-  /** @param key - Stands for the two pipelines. The same one changes nothing. */
-  show(key: string, before: Pipeline, after: Pipeline): void {
+  /** The same two versions again change nothing. */
+  show(before: Version, after: Version, pipelineOf: (version: Version) => Pipeline): void {
+    const key = `${before.id} ${after.id}`;
     if (key === this.shown) return;
     this.shown = key;
     this.fill();
+    const [left, right] = [before, after].map((version) => ({ label: version.label, pipeline: pipelineOf(version) }));
     const { engine } = this.actions;
-    const views = this.actions.views(after);
-    const slow = slowModulesFor(engine, before, after, views);
-    const compare = () => void this.compare(key, listDataDifferences(engine, before, after, views));
+    const views = this.actions.views(right.pipeline);
+    const slow = slowModulesFor(engine, left.pipeline, right.pipeline, views);
+    const compare = () =>
+      void this.compare(key, listDataDifferences(engine, left.pipeline, right.pipeline, views), () =>
+        this.actions.show?.(left, right),
+      );
     if (!slow.length) return compare();
+    this.actions.hide?.();
     const start = create('button', { type: 'button', onclick: compare }, 'Compare the data');
     this.fill(start, create('small', {}, `This runs ${slow.join(', ')}, which can take long.`));
   }
 
   hide(): void {
+    if (this.shown === undefined) return;
+    this.actions.hide?.();
     this.shown = undefined;
     this.fill();
   }
 
-  private async compare(key: string, work: ReturnType<typeof listDataDifferences>): Promise<void> {
+  private async compare(key: string, work: ReturnType<typeof listDataDifferences>, ready: () => void): Promise<void> {
     this.fill(create('small', {}, 'Comparing the data…'));
     const content = await work.then(
       (differences) => (differences.length ? [create('ul', {}, ...differences.map(createDifference))] : []),
@@ -53,7 +72,9 @@ export class DataComparisonView {
       ],
     );
     // Someone can have chosen another version by now.
-    if (this.shown === key) this.fill(...content);
+    if (this.shown !== key) return;
+    this.fill(...content);
+    ready();
   }
 
   private fill(...content: HTMLElement[]): void {

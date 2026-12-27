@@ -43,8 +43,9 @@ missing:
 
 ## Later
 
-- **Exploring parameters** in a grid of results, and showing the charts of two versions side by side. The panel already compares
-  their settings, and counts the data behind each view. There is a [proposal](COMPARE-PROPOSAL.md) for the rest.
+- **Exploring parameters** in a grid of results.
+- **Comparing versions.** The panel compares settings and counts the data behind each view, and an app can show the charts side by
+  side. It does not list the values that changed. There is a [proposal](COMPARE-PROPOSAL.md) for this.
 - **Merging in the panel.** `history.merge` works, but there is no button for it, and it does not say if two people wrote
   different notes on one version.
 - **Packages on npm**, once the API is stable.

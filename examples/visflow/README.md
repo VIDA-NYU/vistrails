@@ -31,6 +31,12 @@ Choose an example at the top:
 | Scatterplot, histogram, parallel coordinates, table | The same |
 | Heatmap, line chart, network, map | The same. [D3](https://d3js.org) draws the charts, and [Autark](https://autarkjs.org) the map |
 
+## Comparing two versions
+
+Click a version in the panel, then **Compare**, and then another version. The charts that differ are next to each other, with the same
+axes and the same bars, for example the cars from the USA and those from Europe. Drag over points on one side, and the same rows
+are outlined on both. Nothing that you do there makes a version.
+
 ## What is different
 
 | VisFlow | Here |

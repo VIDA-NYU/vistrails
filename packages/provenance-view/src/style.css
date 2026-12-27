@@ -20,9 +20,12 @@
   opacity: 0.45;
   cursor: default;
 }
-.pv-panel {
+.pv-panel,
+.pv-beside {
   /* What is selected in a tree or a dataflow, as in VisTrails */
   --vistrails-selected: #dab23a;
+}
+.pv-panel {
   display: flex;
   flex-direction: column;
   width: max-content;
@@ -660,4 +663,38 @@
 }
 .pv-panel .pv-accept:hover {
   background: var(--accent-hover);
+}
+
+/* The views of two versions, wherever the app puts them */
+.pv-beside {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 8px 14px;
+}
+.pv-beside[hidden] {
+  display: none;
+}
+.pv-beside :is(h3, p) {
+  margin: 0;
+}
+.pv-beside :is(h3, small) {
+  grid-column: 1 / -1;
+}
+.pv-beside h3 {
+  font-size: 13px;
+}
+.pv-beside :is(p, small) {
+  color: var(--text-muted);
+}
+/* The same colors as in the tree */
+.pv-beside-head {
+  overflow: hidden;
+  padding-bottom: 4px;
+  border-bottom: 3px solid var(--selected-outline);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pv-beside-head + .pv-beside-head {
+  border-color: var(--vistrails-selected);
 }

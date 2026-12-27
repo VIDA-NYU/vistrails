@@ -347,6 +347,7 @@ export class ProvenancePanel {
       const isShown = (version: Version) => (showsHidden || !isHidden(version)) && (!found || found.has(version.id));
       drawGallery(this.canvas, work, { ...options, isShown });
     }
+    if (!isComparing) this.data?.hide();
     if (!isComparing) return this.details.draw(work, this.describe(work.current).action);
     const sideOf = (version: Version) => ({
       version,
@@ -355,8 +356,7 @@ export class ProvenancePanel {
     const chosen = versions.find(({ id }) => id === other);
     const compared = chosen ? this.differencesOf(chosen, work.current) : { differences: [], summary: '' };
     this.comparison.draw(chosen && sideOf(chosen), sideOf(work.current), compared, !isLocked);
-    if (chosen && work.pipelineOf)
-      this.data?.show(`${chosen.id} ${work.current.id}`, work.pipelineOf(chosen), work.pipelineOf(work.current));
+    if (chosen && work.pipelineOf) this.data?.show(chosen, work.current, (version) => work.pipelineOf!(version));
     else this.data?.hide();
   }
 }

@@ -28,10 +28,15 @@ export function limitsOf(values) {
   return low === high ? [low - 1, high + 1] : [low, high];
 }
 
-/** The ends of an axis: of the whole table, unless someone wants only the rows shown. */
-export function rangeOf({ table, rows }, name, range) {
-  const values = table.columns[name];
-  return limitsOf(range === 'rows shown' ? Array.from(rows, (row) => values[row]) : values);
+/** The ends of an axis: of the whole table, unless someone wants only the rows shown.
+ * @param beside - The subset on the other side of a comparison, if there is one. It gets the same axis. */
+export function rangeOf(subset, name, range, beside) {
+  const valuesIn = ({ table, rows }) => {
+    const values = table.columns[name] ?? [];
+    return range === 'rows shown' ? Array.from(rows, (row) => values[row]) : values;
+  };
+  const values = [subset, beside].flatMap((side) => (side ? valuesIn(side) : []));
+  return limitsOf(values.filter((value) => typeof value === 'number'));
 }
 
 /** Both ends of the plot, from left to right and from bottom to top. */

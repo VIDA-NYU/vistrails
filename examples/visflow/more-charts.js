@@ -47,7 +47,12 @@ const LABEL_WIDTH = 90;
 /** More names than this would cover each other. */
 const MAX_NAMES = 6;
 
-export function drawHeatmap(element, { in: subset }, { rows: selection = [], columns, sort, label, scale: scaleName }) {
+export function drawHeatmap(
+  element,
+  { in: subset },
+  { rows: selection = [], columns, sort, label, scale: scaleName },
+  { beside } = {},
+) {
   const { table, colors } = subset;
   const names = columns?.length ? columns : numbersIn(subset).slice(0, MAX_COLUMNS);
   if (!names.length || names.some((name) => !table.columns[name])) throw Error('Choose columns with numbers');
@@ -61,7 +66,10 @@ export function drawHeatmap(element, { in: subset }, { rows: selection = [], col
   const left = hasLabels ? LABEL_WIDTH : 18;
   const x = scaleBand(names, [left, WIDTH - MARGIN.right]);
   const width = x.bandwidth();
-  const shares = names.map((name) => shareIn(Array.from(subset.rows, (row) => table.columns[name][row])));
+  const sides = beside ? [subset, beside.in] : [subset];
+  const shares = names.map((name) =>
+    shareIn(sides.flatMap(({ table, rows }) => Array.from(rows, (row) => table.columns[name]?.[row]))),
+  );
   const colorAt = colorsAlong(SCALES[scaleName] ?? SCALES.blue);
   const selected = new Set(selection);
   const labels = table.columns[label] ?? table.columns[table.names[0]];
@@ -137,18 +145,24 @@ export function drawLines(
   element,
   { in: subset },
   { rows: selection = [], x: xName, y: yName = numbersIn(subset)[0], group, range, hasPoints },
+  { beside } = {},
 ) {
   const { columns } = subset.table;
   if (!columns[xName] || !columns[yName]) throw Error('Choose a column for each axis');
   const rows = [...subset.rows];
-  const known = distinct(rows.map((row) => columns[xName][row]).filter((value) => value !== null));
+  const sides = beside ? [subset, beside.in] : [subset];
+  const known = distinct(
+    sides
+      .flatMap(({ table, rows }) => Array.from(rows, (row) => table.columns[xName]?.[row]))
+      .filter((value) => value != null),
+  );
   const hasNumbers = columns[xName].every((value) => value === null || typeof value === 'number');
   const names = columns[group];
   const isNamed = names && new Set(rows.map((row) => names[row])).size <= MAX_NAMES;
   const width = isNamed ? [ACROSS[0], ACROSS[1] - 50] : ACROSS;
   // Text, such as names of months, is in a row with equal distances.
-  const x = hasNumbers ? scaleLinear(rangeOf(subset, xName, range), width) : scalePoint(known, width);
-  const y = scaleLinear(rangeOf(subset, yName, range), UP);
+  const x = hasNumbers ? scaleLinear(rangeOf(subset, xName, range, beside?.in), width) : scalePoint(known, width);
+  const y = scaleLinear(rangeOf(subset, yName, range, beside?.in), UP);
   const selected = new Set(selection);
   const places = [...rows.keys()].filter((i) => columns[xName][rows[i]] !== null && columns[yName][rows[i]] !== null);
   const marks = [...Map.groupBy(places, (i) => names?.[rows[i]] ?? '')].map(([name, members]) => {

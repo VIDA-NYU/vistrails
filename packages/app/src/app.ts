@@ -25,6 +25,7 @@ import {
 import { describeChange, ProvenancePanel } from '@vistrails/provenance-view';
 import { Cancelled, Runner, type Executor } from '@vistrails/runner';
 import { bindForm } from './form.ts';
+import { SideBySide } from './side-by-side.ts';
 import { ViewDrawer, type DrawElement, type DrawView } from './view-drawer.ts';
 
 /** An `Engine` in the page, or an `EngineClient` for one in a worker. */
@@ -76,6 +77,7 @@ export class App {
   readonly runner: Runner;
   readonly panel: ProvenancePanel;
   private readonly drawer: ViewDrawer;
+  private readonly beside: SideBySide;
   private readonly listeners = new Set<() => void>();
   private readonly fail: (error: unknown) => void;
   private readonly isEditable: boolean;
@@ -96,6 +98,7 @@ export class App {
     this.engine = options.engine ?? new Engine(available, { steps, data });
     this.session = new Session(available, history);
     this.drawer = new ViewDrawer(this.engine, views, viewTypes);
+    this.beside = new SideBySide(this.engine, viewTypes);
     this.runner = new Runner(this.engine, {
       nameVersion: (after, before) => (this.label ?? describeChange(after, before)) || 'Change',
       failed: (error) => this.report(error),
@@ -111,7 +114,12 @@ export class App {
       // A trace needs the relations, which stay in the worker if there is one.
       data:
         this.engine instanceof Engine
-          ? { engine: this.engine, views: (pipeline) => this.drawer.drawnIn(pipeline) }
+          ? {
+              engine: this.engine,
+              views: (pipeline) => this.drawer.drawnIn(pipeline),
+              show: (left, right) => void this.beside.show(left, right),
+              hide: () => this.beside.hide(),
+            }
           : undefined,
     });
     this.runner.open(this.session);
@@ -179,6 +187,12 @@ export class App {
    * @returns A function that disconnects the form. */
   bind(form: HTMLFormElement): () => void {
     return bindForm(this, form);
+  }
+
+  /** Shows the `viewTypes` of two versions next to each other while someone compares them in the panel, and is hidden
+   * otherwise. The app puts it where it has room. */
+  get comparison(): HTMLElement {
+    return this.beside.element;
   }
 
   /** What a view of one of the `viewTypes` is drawn in. For a composite, this has all such views inside. */

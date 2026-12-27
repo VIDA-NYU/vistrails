@@ -68,16 +68,21 @@ export function drawMap(
   element,
   { in: subset },
   { rows: selection = [], latitude = guess(subset, /^lat/i), longitude = guess(subset, /^(lon|lng)/i), isMoving },
+  { beside } = {},
 ) {
   const { columns } = subset.table;
   if (!columns[latitude] || !columns[longitude]) throw Error('Choose the columns with latitude and longitude');
-  const places = [...subset.rows.keys()].flatMap((i) => {
-    const row = subset.rows[i];
-    const at = [columns[longitude][row], columns[latitude][row]];
-    return at.includes(null) || Math.abs(at[1]) > 85 ? [] : [{ row, at, look: lookOf(subset, i, { size: 9 }) }];
-  });
-  const extent = JSON.stringify([subset.table.id, latitude, longitude, places.map(({ row }) => row)]);
-  const content = { subset, places, extent, selected: new Set(selection), isMoving };
+  const placesIn = (from) =>
+    [...from.rows.keys()].flatMap((i) => {
+      const row = from.rows[i];
+      const at = [longitude, latitude].map((name) => from.table.columns[name]?.[row] ?? null);
+      return at.includes(null) || Math.abs(at[1]) > 85 ? [] : [{ row, at, look: lookOf(from, i, { size: 9 }) }];
+    });
+  const places = placesIn(subset);
+  // What the map has to show. In a comparison, both sides show the same area.
+  const area = [...places, ...(beside ? placesIn(beside.in) : [])];
+  const extent = JSON.stringify([subset.table.id, latitude, longitude, area.map(({ at }) => at)]);
+  const content = { subset, places, area, extent, selected: new Set(selection), isMoving };
   wanted.set(element, content);
   void showWanted(element, content);
 }
@@ -98,12 +103,12 @@ async function showWanted(element, content) {
   }
 }
 
-function fill(element, map, { subset, places, extent, selected, isMoving }) {
+function fill(element, map, { subset, places, area: shown, extent, selected, isMoving }) {
   const { autark, canvas, legend } = map;
-  if (places.length && extent !== map.extent) {
+  if (shown.length && extent !== map.extent) {
     const isFirst = !map.extent;
     map.extent = extent;
-    showAll(autark, canvas, places);
+    showAll(autark, canvas, shown);
     // It loads only what is in view, so it needs a view.
     if (isFirst) autark.loadTiles('background', { source: TILE_SOURCES.osmLight });
   }

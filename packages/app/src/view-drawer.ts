@@ -14,8 +14,19 @@ import type { AppEngine } from './app.ts';
  * @returns Optionally a picture of the view, as a data URL. */
 export type DrawView = (inputs: any, parameters: any) => string | void | Promise<string | void>;
 
+/** More about where a view is drawn. */
+export interface DrawContext {
+  /** While someone compares two versions, the inputs of the same view on the other side. Use them for axes that fit both. */
+  beside?: any;
+}
+
 /** Draws a view in an element, which is empty the first time. The rest is as for `DrawView`. */
-export type DrawElement = (element: HTMLElement, inputs: any, parameters: any) => ReturnType<DrawView>;
+export type DrawElement = (
+  element: HTMLElement,
+  inputs: any,
+  parameters: any,
+  context: DrawContext,
+) => ReturnType<DrawView>;
 
 interface Drawing {
   /** Stands for the parameters of the view and everything before it. */
@@ -27,6 +38,13 @@ interface Drawing {
 function contentOf(name: string, { expanded: pipeline }: Pipeline): string {
   const signature = pipeline.signatures.get(name);
   return JSON.stringify([signature, signature && !isView(pipeline.typeOf(name)) && pipeline.find(name)!.parameters]);
+}
+
+/** What a view is drawn with. The pipeline has to be without composites. */
+export async function loadView(engine: AppEngine, pipeline: Pipeline, name: string) {
+  const inputs = await loadInputs(engine, pipeline, name);
+  const defaults = pipeline.typeOf(name).resolve(pipeline.find(name)!.parameters, inputs);
+  return { inputs, parameters: { ...defaults, ...pipeline.parametersOf(name) } };
 }
 
 export class ViewDrawer {
@@ -78,7 +96,9 @@ export class ViewDrawer {
   private functionFor(name: string, pipeline: Pipeline): DrawView | undefined {
     if (Object.hasOwn(this.views, name)) return this.views[name];
     const element = this.elementOf(name, pipeline);
-    return element && ((inputs, parameters) => this.viewTypes[pipeline.typeOf(name).name](element, inputs, parameters));
+    return (
+      element && ((inputs, parameters) => this.viewTypes[pipeline.typeOf(name).name](element, inputs, parameters, {}))
+    );
   }
 
   /** Forget views that were removed, and empty those that lost an input or cannot run here. */
@@ -135,9 +155,8 @@ export class ViewDrawer {
     isLatest: () => boolean,
     forget: () => void,
   ): Promise<string | void> {
-    const [inputs] = await Promise.all([loadInputs(this.engine, pipeline, name), this.busy.get(name)]);
+    const [{ inputs, parameters }] = await Promise.all([loadView(this.engine, pipeline, name), this.busy.get(name)]);
     if (!isLatest()) return forget();
-    const defaults = pipeline.typeOf(name).resolve(pipeline.find(name)!.parameters, inputs);
-    return view(inputs, { ...defaults, ...pipeline.parametersOf(name) });
+    return view(inputs, parameters);
   }
 }

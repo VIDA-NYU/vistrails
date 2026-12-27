@@ -38,11 +38,12 @@ export function drawScatterplot(
   element,
   { in: subset },
   { rows: selection = [], x: xName = numbersIn(subset)[0], y: yName = numbersIn(subset)[1], range },
+  { beside } = {},
 ) {
   const { columns, names } = subset.table;
   if (!columns[xName] || !columns[yName]) throw Error('Choose two columns with numbers');
-  const x = scaleLinear(rangeOf(subset, xName, range), ACROSS);
-  const y = scaleLinear(rangeOf(subset, yName, range), UP);
+  const x = scaleLinear(rangeOf(subset, xName, range, beside?.in), ACROSS);
+  const y = scaleLinear(rangeOf(subset, yName, range, beside?.in), UP);
   const selected = new Set(selection);
   const dots = Array.from(subset.rows, (row, i) => {
     const [across, up] = [columns[xName][row], columns[yName][row]];
@@ -60,23 +61,26 @@ export function drawHistogram(
   element,
   { in: subset },
   { rows: selection = [], column = numbersIn(subset)[0], bins: count = 12, range: shown },
+  { beside } = {},
 ) {
   const values = subset.table.columns[column];
   if (!values) throw Error('Choose a column with numbers');
-  const [low, high] = rangeOf(subset, column, shown);
+  const [low, high] = rangeOf(subset, column, shown, beside?.in);
   const edges = Array.from({ length: count - 1 }, (_, i) => low + ((i + 1) * (high - low)) / count);
   const colorOf = (i) => subset.colors[i] || PLAIN_COLOR;
-  const bins = bin()
-    .domain([low, high])
-    .thresholds(edges)
-    .value((i) => values[subset.rows[i]])([...subset.rows.keys()]);
+  const binsOf = ({ table, rows }) =>
+    bin()
+      .domain([low, high])
+      .thresholds(edges)
+      .value((i) => table.columns[column]?.[rows[i]])([...rows.keys()]);
+  const bins = binsOf(subset);
   // A bar has a segment for each color.
   const byColor = bins.map((places) => group(places, colorOf));
   const colors = [...new Set(subset.colors.map((color) => color || PLAIN_COLOR))].sort();
   const segments = stack()
     .keys(colors)
     .value((bar, color) => bar.get(color)?.length ?? 0)(byColor);
-  const highest = max(bins, ({ length }) => length) || 1;
+  const highest = max([...bins, ...(beside ? binsOf(beside.in) : [])], ({ length }) => length) || 1;
   const x = scaleLinear([low, high], ACROSS);
   const y = scaleLinear([0, highest], UP);
   const selected = new Set(selection);
@@ -118,13 +122,13 @@ export function drawHistogram(
   show(element, subset, selection, marks, rowsIn, plot.node(), legendOf(subset));
 }
 
-export function drawParallel(element, { in: subset }, { rows: selection = [], range }) {
+export function drawParallel(element, { in: subset }, { rows: selection = [], range }, { beside } = {}) {
   const { columns, names } = subset.table;
   const numeric = numbersIn(subset);
   if (numeric.length < 2) throw Error('This needs two columns with numbers');
   const across = scalePoint(numeric, [MARGIN.left - 8, WIDTH - MARGIN.right - 14]);
   const axes = numeric.map((name) => {
-    const limits = rangeOf(subset, name, range);
+    const limits = rangeOf(subset, name, range, beside?.in);
     return { name, limits, x: across(name), y: scaleLinear(limits, UP) };
   });
   const selected = new Set(selection);

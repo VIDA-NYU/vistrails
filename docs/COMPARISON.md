@@ -294,8 +294,8 @@ did. The cost is a long history with many small steps. VisTrails 3 asks the user
 history of decisions, but forgets what was tried and rejected.
 
 **Where alternatives go.** Curio's scenarios put them next to each other in one dataflow, where a chart can compare their
-data. VisTrails 3 puts them in branches of the version tree. The dataflow stays small, but a chart cannot show the data of two
-versions together. The panel only counts what is behind each.
+data. VisTrails 3 puts them in branches of the version tree. The dataflow stays small, and the charts of two versions can be
+next to each other, but one chart cannot show the data of both.
 
 ## What VisTrails 3 could take from the others
 

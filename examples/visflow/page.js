@@ -70,9 +70,9 @@ async function showOrigins() {
 }
 
 /** The drawings get positions in the table that is there now. */
-const withSelection = (draw) => (element, inputs, parameters) => {
+const withSelection = (draw) => (element, inputs, parameters, context) => {
   const { table } = inputs.in ?? inputs.nodes;
-  return draw(element, inputs, { ...parameters, rows: recall(table, parameters) });
+  return draw(element, inputs, { ...parameters, rows: recall(table, parameters) }, context);
 };
 
 /** Autark is large, and only some examples have a map. */
@@ -111,11 +111,12 @@ async function open(file) {
     });
   });
   byId('versions').replaceChildren(app.panel.element);
+  byId('comparison').replaceChildren(app.comparison);
   byId('editor').replaceChildren(new PipelineEditor(app).element);
 }
 
 followSelections(
-  document.body,
+  byId('editor'),
   (element, rows) => {
     latest = chartWith(element);
     const { table } = drawn.get(element).subset;
@@ -126,7 +127,17 @@ followSelections(
   () => void app.commit(),
 );
 
-followControls(document.body, () => app, chartWith);
+// A comparison is only for looking. What people drag over is outlined on both sides.
+followSelections(
+  byId('comparison'),
+  (element, rows) => {
+    const { id } = drawn.get(element).subset.table;
+    markRows(byId('comparison').querySelectorAll('.chart'), new Map([[id, rows]]));
+  },
+  () => {},
+);
+
+followControls(byId('editor'), () => app, chartWith);
 
 byId('keep').onchange = keepSteps;
 byId('dashboard').onchange = ({ target }) => document.body.classList.toggle('dashboard', target.checked);

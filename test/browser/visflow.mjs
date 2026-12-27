@@ -54,8 +54,28 @@ export async function run(page) {
     behind.some((text) => /rows: \d+ only on the/.test(text)),
     behind.join('; '),
   );
-  if (process.env.SHOT) await page.locator('.pv-panel').screenshot({ path: process.env.SHOT });
+  // Both versions are next to each other, and what someone drags over is outlined on both sides.
+  const beside = page.locator('#comparison');
+  await beside.getByText('Histogram', { exact: true }).waitFor();
+  assert.equal(await beside.locator('.pv-beside-head').first().innerText(), 'Start');
+  const sides = beside.locator('.chart:has(circle)');
+  assert.equal(await sides.count(), 2);
+  assert.equal(await sides.nth(0).locator('.selected').count(), 0);
+  assert.equal(await sides.nth(1).locator('.selected').count(), first);
+  const [axes, otherAxes] = await Promise.all([0, 1].map((i) => sides.nth(i).locator('.axes text').allTextContents()));
+  assert.deepEqual(axes, otherAxes);
+  const { x, y, width, height } = await sides.nth(0).boundingBox();
+  await page.mouse.move(x + 0.2 * width, y + 0.3 * height);
+  await page.mouse.down();
+  await page.mouse.move(x + 0.4 * width, y + 0.6 * height);
+  await page.mouse.up();
+  const outlined = await sides.nth(1).locator('.traced').count();
+  assert.ok(outlined > 10);
+  assert.equal(await sides.nth(0).locator('.traced').count(), outlined);
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
   await page.locator('.pv-comparison button', { hasText: 'Done' }).click();
+  assert.ok(await beside.locator('.pv-beside').isHidden());
+  assert.equal(await selected(), first, 'the comparison changes nothing');
 
   // An axis is only visual, so there is no new version, and nothing after the chart changes.
   const count = await page.locator('.pv-node').count();

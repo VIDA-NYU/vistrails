@@ -627,6 +627,31 @@ Both pipelines must have run in this engine. `left`, `right` and `both` are elem
 `elements: { left: [0], right: [0] }`, it compares only these, such as one bar on each side. `isComplete` is false if a part comes from
 data that the other result does not have, or from a module without relations.
 
+### Showing two versions side by side
+
+`app.comparison` is an element with the views of both versions, next to each other. It is hidden while nobody compares. Put it where
+there is room:
+
+```js
+document.body.append(app.comparison);
+```
+
+It has only views that differ, and draws those in `viewTypes`, because these get their element from the library. Views in `views` draw
+straight into the page, so for them the panel shows the saved pictures. As with the counts, the engine has to be in the page.
+
+Charts with different axes are misleading. So the drawing function also gets the inputs of the same view on the other side:
+
+```js
+const viewTypes = {
+  'table.chart': (element, { bars }, { color }, { beside }) => {
+    const highest = Math.max(...bars, ...(beside?.bars ?? []));
+    drawBars(element, bars, color, highest);
+  },
+};
+```
+
+Outside a comparison, `beside` is undefined. `examples/visflow` does this for all of its charts.
+
 ## Letting people build the pipeline
 
 `@vistrails/editor` has a list of modules on the side, a canvas to connect them, and a form for the selected one:
