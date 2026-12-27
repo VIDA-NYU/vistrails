@@ -93,6 +93,24 @@ body:has(.vt-code-pane:not([hidden])) #versions {
 .dashboard .vt-code-pane {
   display: none;
 }
+/* The tables next to the code */
+#editor .vt-value p {
+  margin: 0 0 2px;
+}
+.vt-value table {
+  border-collapse: collapse;
+  color: var(--text);
+  font-size: 12px;
+}
+.vt-value :is(th, td) {
+  max-width: 160px;
+  padding: 2px 8px 2px 0;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 #editor .cm-focused {
   outline: none;
 }

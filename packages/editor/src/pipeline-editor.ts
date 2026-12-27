@@ -15,6 +15,7 @@ import { EditHistory } from './edit-history.ts';
 import { create } from './elements.ts';
 import { Inspector } from './inspector.ts';
 import { ModuleList } from './module-list.ts';
+import type { ShowValue } from './value-preview.ts';
 import { selectionOf } from './selection.ts';
 
 /** How long a message stays, in milliseconds. */
@@ -26,6 +27,8 @@ export interface EditorOptions {
   available?: readonly Available[];
   /** Where people write code. By default, this is a plain text field. */
   createCodeField?: CreateCodeField;
+  /** Draws the inputs and the result of a module next to its code. By default, there is only the code. */
+  showValue?: ShowValue;
 }
 
 export class PipelineEditor {
@@ -44,7 +47,7 @@ export class PipelineEditor {
   private messageTimer: ReturnType<typeof setTimeout> | undefined;
   private frame = 0;
 
-  constructor(app: App, { available = app.pipeline.available, createCodeField }: EditorOptions = {}) {
+  constructor(app: App, { available = app.pipeline.available, createCodeField, showValue }: EditorOptions = {}) {
     this.app = app;
     this.history = new EditHistory(app);
     const edit = (pipeline: Pipeline) => this.edit(pipeline);
@@ -60,7 +63,7 @@ export class PipelineEditor {
     this.commands = new Commands(app, this.canvas, edit, (message) => this.tell(message));
     this.canvas.element.tabIndex = -1;
     this.inspector = new Inspector(app, edit, this.commands, (module, parameter) => this.editCode(module, parameter));
-    this.code = new CodePane(app, createCodeField, () => this.canvas.element.focus());
+    this.code = new CodePane(app, { createCodeField, showValue, closed: () => this.canvas.element.focus() });
     this.canvas.element.addEventListener('dblclick', () => {
       // The canvas gets the event, because it follows the pointer. The first click has selected the module.
       const { names } = this.canvas.selection;

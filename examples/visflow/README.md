@@ -26,7 +26,7 @@ Choose an example at the top:
 | Series player | Player |
 | Data reservoir | Reservoir |
 | Aggregation, join, series transpose | Aggregate, Join, Columns to rows |
-| Script editor | Script. **Edit code** opens it below the diagram, with CodeMirror. It is a function of one or two tables, `(first, second) => ({ columns, rows })` |
+| Script editor | Script. **Edit code** opens it below the diagram, with CodeMirror, and shows its inputs and its result. It is a function of one or two tables, `(first, second) => ({ columns, rows })` |
 | k-means, neural network | Clusters, Neural network |
 | Scatterplot, histogram, parallel coordinates, table | The same |
 | Heatmap, line chart, network, map | The same. [D3](https://d3js.org) draws the charts, and [Autark](https://autarkjs.org) the map |

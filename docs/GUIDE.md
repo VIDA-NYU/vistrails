@@ -734,6 +734,15 @@ new PipelineEditor(app, {
 
 `examples/visflow/code-field.js` does this with CodeMirror, for colors, line numbers and search.
 
+With `showValue`, the pane also shows what goes into the module and what comes out, next to the code. It gets an empty element and the
+value, which can be large, so show only a part:
+
+```js
+new PipelineEditor(app, {
+  showValue: (element, rows) => (element.textContent = JSON.stringify(rows.slice(0, 5))),
+});
+```
+
 ## Charts with outputs
 
 In some charts, people select something, and the selection goes on to other modules. Then the chart has an output, and the

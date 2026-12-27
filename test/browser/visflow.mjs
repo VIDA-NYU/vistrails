@@ -187,12 +187,18 @@ export async function run(page) {
   const code = pane.locator('.cm-content');
   const state = pane.locator('.vt-code-state');
   assert.match(await code.innerText(), /first\.rows\.slice/);
+  // What goes in and what comes out is next to it.
+  const values = pane.locator('.vt-values section');
+  await values.filter({ hasText: '10 rows, of which these are the first 3' }).waitFor();
+  assert.match(await values.nth(0).innerText(), /^first\s+5366 rows, .*origin\s+destination/s);
+  assert.match(await values.nth(1).innerText(), /^Result/);
   await code.fill('() => 5');
   await state.filter({ hasText: 'Not run yet' }).waitFor();
   assert.ok(await problem.isHidden());
   await page.keyboard.press('ControlOrMeta+Enter');
   await problem.filter({ hasText: 'has to return' }).waitFor();
   assert.equal(await state.innerText(), '');
+  assert.match(await values.nth(1).innerText(), /nothing yet/);
   if (process.env.SHOT_CODE) await page.screenshot({ path: process.env.SHOT_CODE });
   await code.fill('({ columns, rows }) => ({ columns, rows: rows.slice(0, 3) })');
   // Selecting something else runs it, and leaves the pane open.
@@ -200,6 +206,8 @@ export async function run(page) {
   await boxOf('table').click({ position: { x: 30, y: 8 }, force: true });
   await page.locator('.vt-inspector h2', { hasText: 'Table' }).waitFor();
   await problem.waitFor({ state: 'hidden' });
+  await values.nth(1).filter({ hasText: '3 rows' }).waitFor();
+  if (process.env.SHOT_CODE) await page.screenshot({ path: process.env.SHOT_CODE.replace('.png', '2.png') });
   assert.match(await code.innerText(), /slice\(0, 3\)/);
   // Undo in the editor also changes the text, and Backspace in the text does not remove the module.
   await page.locator('.vt-tools button', { hasText: 'Undo' }).click();

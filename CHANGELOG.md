@@ -49,7 +49,7 @@ The packages have no releases yet, so everything is in one list, with the newest
 ### Added
 
 - **Code has a wide pane below the canvas**, with a Run button and the error above the code. `createCodeField` puts an editor such as
-  CodeMirror there, as the VisFlow example does.
+  CodeMirror there, as the VisFlow example does, and `showValue` shows the inputs and the result next to the code.
 - **The charts of two versions side by side.** `app.comparison` draws them while someone compares in the panel. Functions in
   `viewTypes` get the inputs of the other side as `beside`, for axes that fit both.
 - **Comparing two versions also counts the data behind each view**, such as the rows that only one of them used. In code, this is

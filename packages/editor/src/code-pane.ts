@@ -6,6 +6,7 @@
 import type { App } from '@vistrails/app';
 import { uniqueTitle } from '@vistrails/provenance-view';
 import { create, followPointer } from './elements.ts';
+import { ValuePreview, type ShowValue } from './value-preview.ts';
 
 /** Where people write. An app can give one that knows its language, such as CodeMirror. */
 export interface CodeField {
@@ -17,6 +18,14 @@ export interface CodeField {
 
 /** @param changed - Call this when the user changes the text. */
 export type CreateCodeField = (changed: () => void) => CodeField;
+
+export interface CodePaneOptions {
+  createCodeField?: CreateCodeField;
+  /** Without this, the pane has only the code. */
+  showValue?: ShowValue;
+  /** Called when the user closes it. */
+  closed?: () => void;
+}
 
 interface Place {
   module: string;
@@ -47,6 +56,7 @@ export class CodePane {
   private readonly app: App;
   private readonly closed: () => void;
   private readonly field: CodeField;
+  private readonly preview: ValuePreview | undefined;
   private readonly title = create('b');
   private readonly state = create('span', { className: 'vt-code-state', role: 'status' });
   private readonly problem = create('p', { className: 'vt-code-problem', role: 'status' });
@@ -54,11 +64,11 @@ export class CodePane {
   /** The text in the pipeline, as far as this knows. */
   private known = '';
 
-  /** @param closed - Called when the user closes it. */
-  constructor(app: App, createField: CreateCodeField = createPlainField, closed: () => void = () => {}) {
+  constructor(app: App, { createCodeField = createPlainField, showValue, closed = () => {} }: CodePaneOptions = {}) {
     this.app = app;
     this.closed = closed;
-    this.field = createField(() => this.update());
+    this.field = createCodeField(() => this.update());
+    this.preview = showValue && new ValuePreview(app, showValue);
     const run = create('button', { type: 'button', onclick: () => this.run() }, 'Run');
     run.title = `${IS_MAC ? '⌘' : 'Ctrl+'}Enter`;
     const close = create('button', { type: 'button', ariaLabel: 'Close', title: 'Close', onclick: () => this.close() });
@@ -66,7 +76,13 @@ export class CodePane {
     const bar = create('div', { className: 'vt-code-bar' }, this.title, this.state, run, close);
     bar.addEventListener('pointerdown', (event) => this.resize(bar, event));
     const field = create('div', { className: 'vt-code-field' }, this.field.element);
-    this.element.append(bar, this.problem, field);
+    const columns = create(
+      'div',
+      { className: 'vt-code-columns' },
+      field,
+      ...(this.preview ? [this.preview.element] : []),
+    );
+    this.element.append(bar, this.problem, columns);
     // Before the field gets the key, because Enter means something there.
     this.element.addEventListener('keydown', (event) => this.handleKey(event), { capture: true });
     this.element.addEventListener('focusout', ({ relatedTarget }) => {
@@ -112,6 +128,7 @@ export class CodePane {
       if (!this.isChanged) this.field.value = text;
       this.known = text;
     }
+    this.preview?.update(place.module);
     const failure = this.isChanged ? undefined : app.failureOf(place.module);
     this.problem.textContent = failure ?? '';
     this.problem.hidden = !failure;
