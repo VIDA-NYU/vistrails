@@ -44,7 +44,7 @@ missing:
 ## Later
 
 - **Exploring parameters** in a grid of results, and comparing the data of two versions. The panel already compares their
-  settings.
+  settings, and there is a [proposal](COMPARE-PROPOSAL.md) for the data.
 - **Merging in the panel.** `history.merge` works, but there is no button for it, and it does not say if two people wrote
   different notes on one version.
 - **Packages on npm**, once the API is stable.
