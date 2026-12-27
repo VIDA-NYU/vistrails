@@ -9,6 +9,7 @@ import collections.abc
 import hashlib
 import importlib.abc
 import importlib.machinery
+import importlib.util
 import inspect
 import sys
 import types
@@ -21,6 +22,7 @@ _STAND_IN_PARTS = ("vistrails.gui", "vtk.qt4", "matplotlib.backends.backend_qt4"
 _WITHOUT_FIXERS = ("fix_import", "fix_idioms", "fix_set_literal", "fix_buffer", "fix_ws_comma")
 
 _converter = None
+_package_converter = None
 _sha1 = hashlib.sha1
 
 
@@ -89,6 +91,28 @@ class _Finder(importlib.abc.MetaPathFinder, importlib.abc.Loader):
         pass
 
 
+class _OldPackageLoader(importlib.machinery.SourceFileLoader):
+    """Loads a file as it is, or translated if it is Python 2."""
+
+    def source_to_code(self, data, path, **options):
+        try:
+            return super().source_to_code(data, path, **options)
+        except SyntaxError:
+            return super().source_to_code(_translate(importlib.util.decode_source(data), path).encode(), path, **options)
+
+
+class _OldPackageFinder(importlib.abc.MetaPathFinder):
+    """Finds the packages that people wrote themselves."""
+
+    def find_spec(self, name, path, target=None):
+        if not name.startswith("userpackages."):
+            return None
+        spec = importlib.machinery.PathFinder.find_spec(name, path, target)
+        if spec and type(spec.loader) is importlib.machinery.SourceFileLoader:
+            spec.loader = _OldPackageLoader(spec.loader.name, spec.loader.path)
+        return spec
+
+
 def install():
     if any(isinstance(finder, _Finder) for finder in sys.meta_path):
         return
@@ -103,22 +127,29 @@ def install():
     builtins.file = open
     builtins.long = int
     builtins.xrange = range
-    sys.meta_path.insert(0, _Finder())
+    sys.meta_path[:0] = [_Finder(), _OldPackageFinder()]
     # Now, because the old package manager replaces `__import__` in a way that this cannot use.
-    python3("")
+    global _converter, _package_converter
+    from lib2to3 import refactor
+
+    names = refactor.get_fixers_from_package("lib2to3.fixes")
+    _converter = refactor.RefactoringTool([name for name in names if not name.endswith(_WITHOUT_FIXERS)])
+    # A file has others next to it, which Python 2 imported by their short names
+    others = [name for name in _WITHOUT_FIXERS if name != "fix_import"]
+    _package_converter = refactor.RefactoringTool([name for name in names if not name.endswith(tuple(others))])
+
+
+def _translate(code, file, converter=None):
+    code = code.replace("\r\n", "\n").rstrip() + "\n"
+    return str((converter or _package_converter).refactor_string(code, file))
 
 
 def python3(code):
     """Python 2 code of a workflow, as Python 3. What is not Python 2 stays as it is."""
-    global _converter
     if _converter is None:
-        from lib2to3 import refactor
-
-        names = refactor.get_fixers_from_package("lib2to3.fixes")
-        _converter = refactor.RefactoringTool([name for name in names if not name.endswith(_WITHOUT_FIXERS)])
-    code = code.replace("\r\n", "\n").rstrip() + "\n"
+        install()
     try:
-        return str(_converter.refactor_string(code, "code"))
+        return _translate(code, "code", _converter)
     except Exception:
         # It is Python 3 already, or wrong. Running it says which.
         return code

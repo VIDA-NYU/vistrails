@@ -76,3 +76,53 @@ def test_python_2_in_a_workflow():
 
     assert python3("print 1, u'a'") == "print(1, 'a')\n"
     assert python3("print('a')") == "print('a')\n"
+
+
+OLD_PACKAGE = {
+    "__init__.py": """
+identifier = 'org.example.old'
+name = 'Old'
+version = '1.0'
+""",
+    "init.py": """
+from core.modules.vistrails_module import Module, ModuleError
+import core.modules.basic_modules as basic
+from helper import double
+
+class Twice(Module):
+    _input_ports = [('value', (basic.Integer, 'a number'))]
+    _output_ports = [('value', (basic.Integer, 'twice as much'))]
+
+    def compute(self):
+        try:
+            value = double(self.getInputFromPort('value'))
+        except ValueError, e:
+            raise ModuleError(self, str(e))
+        print "twice:", value
+        self.setResult('value', value)
+
+_modules = [Twice]
+""",
+    "helper.py": "def double(value):\n    return reduce(lambda a, b: a + b, [value, value]) if value <> 0 else 0L\n",
+}
+USE_IT = """
+import sys
+from vistrails_engine.engine import Engine, api
+Engine(sys.argv[1])
+api.load_package('org.example.old')
+controller = api.Vistrail().controller
+controller.change_selected_version(0)
+twice = controller.add_module('org.example.old', 'Twice')
+controller.update_function(twice, 'value', ['21'])
+controller.execute_current_workflow()
+"""
+
+
+def test_a_package_that_someone_wrote_for_python_2(tmp_path):
+    folder = tmp_path / "userpackages" / "old"
+    folder.mkdir(parents=True)
+    (tmp_path / "userpackages" / "__init__.py").touch()
+    for name, code in OLD_PACKAGE.items():
+        (folder / name).write_text(code)
+    done = subprocess.run([sys.executable, "-c", USE_IT, str(tmp_path)], cwd=ENGINE, capture_output=True, text=True)
+    assert "twice: 42" in done.stdout, done.stderr[-3000:]
