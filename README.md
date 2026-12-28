@@ -14,6 +14,11 @@ apps, there are a version tree, forms and an editor. The files are JSON, which o
 It opens the files of the original VisTrails, with their versions. On your own computer, it can also
 [run many of their workflows](docs/PYTHON-COMPATIBILITY.md) with the old engine.
 
+This is a workflow in the [VisFlow example](examples/visflow). The cars that someone selected in the scatterplot are red in the
+histogram, and the table has their averages. Each selection is a version, so the one before is still there, on a branch of its own:
+
+<img src="public/pictures/workflow.jpg" width="800" alt="A workflow of connected modules. Data leads to a scatterplot, and from there to a histogram and a table. Next to it is a tree of versions, with two selections that both come from Start.">
+
 **[Try the tutorials and examples](https://vida-nyu.github.io/vistrails/)** in your browser.
 
 ## What provenance is
