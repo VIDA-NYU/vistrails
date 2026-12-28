@@ -217,14 +217,28 @@
 
       <h2 id="history">Where it comes from</h2>
       <p>
-        Juliana Freire and Claudio Silva started VisTrails, a system for scientific workflows and visualization, at the
-        University of Utah in 2005. Workflow systems were made to repeat the same work, but people who explore data
-        hardly ever repeat anything. So VisTrails kept every version of a workflow, in a tree. It was widely used, among
-        others for climate data, habitats and quantum physics. The VisTrails SDK then brought the version tree to any
-        desktop application.
+        Juliana Freire and Claudio Silva first had the idea of VisTrails, a system for scientific workflows and
+        visualization, at OGI/OHSU in Portland, Oregon, in research discussions with
+        <a href="https://www.ohsu.edu/people/antonio-m-baptista">António Baptista</a>. They then built it at the
+        University of Utah, with their students and colleagues. We thank the co-authors of the first papers, Louis
+        Bavoil, Steven Callahan, Patricia Crossno, Emanuele Santos, Carlos Scheidegger and Huy Vo:
+        <a href="https://doi.org/10.1109/VISUAL.2005.1532788">IEEE Visualization 2005</a>, on a system in C++ for VTK,
+        and <a href="https://doi.org/10.1007/11890850_2">IPAW 2006</a> and
+        <a href="https://doi.org/10.1145/1142473.1142574">SIGMOD 2006</a>, on the more general one in Python.
       </p>
       <p>
-        VisTrails was written in Python 2 with Qt 4, and its last release was in 2016. But the idea of provenance has
+        The original VisTrails was funded by the National Science Foundation, the Department of Energy, the Army
+        Research Office, IBM, the University of Utah, and CAPES and Fulbright. The
+        <a href="https://github.com/VIDA-NYU/vistrails#where-it-comes-from">README</a> lists the grants.
+      </p>
+      <p>
+        Workflow systems were made to repeat the same work, but people who explore data hardly ever repeat anything. The
+        system in C++ only kept snapshots of workflows. The one in Python recorded each change instead, and kept every
+        version in a tree. It was widely used, among others for climate data, habitats and quantum physics. The
+        VisTrails SDK then brought the version tree to any desktop application.
+      </p>
+      <p>
+        The Python VisTrails used Python 2 and Qt 4, and its last release was in 2016. But the idea of provenance has
         spread widely. Many systems keep it in ways of their own, such as
         <a href="https://www.reprozip.org/">ReproZip</a> and
         <a href="https://github.com/gems-uff/noworkflow">noWorkflow</a>, and more recently
@@ -275,6 +289,18 @@
           next, and known gaps
         </li>
       </ul>
+
+      <h2 id="acknowledgements">Acknowledgements</h2>
+      <p>
+        This project is part of <a href="https://oscur.org/">OSCUR</a>, the Open-Source Cyberinfrastructure for Urban
+        Computing project, supported by the National Science Foundation under Awards
+        <a href="https://www.nsf.gov/awardsearch/show-award/?AWD_ID=2411221">#2411221</a>,
+        <a href="https://www.nsf.gov/awardsearch/show-award/?AWD_ID=2411222">#2411222</a> and
+        <a href="https://www.nsf.gov/awardsearch/show-award/?AWD_ID=2411223">#2411223</a>. It is also supported by the
+        Defense Advanced Research Projects Agency (DARPA). Any opinions, findings, and conclusions or recommendations
+        expressed in this material are those of the authors and do not necessarily reflect the views of the National
+        Science Foundation or DARPA.
+      </p>
     </main>
   </body>
 </html>

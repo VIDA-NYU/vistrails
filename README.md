@@ -217,12 +217,21 @@ document.body.append(panel.element);
 
 ## Where it comes from
 
-Juliana Freire and Claudio Silva started VisTrails at the University of Utah in 2005. Workflow systems were made to repeat the
-same work, but people who explore data hardly ever repeat anything. So VisTrails recorded each change of a workflow, and kept all
-versions in a tree. It was widely used, among others for climate data, habitats and quantum physics. The VisTrails SDK, from 2009 to
-2011, brought the version tree to any desktop application, without the workflows.
+Juliana Freire and Claudio Silva first had the idea of VisTrails at OGI/OHSU in Portland, Oregon, in research discussions with
+[António Baptista](https://www.ohsu.edu/people/antonio-m-baptista). They then built it with their students and colleagues at the
+University of Utah.
 
-VisTrails was written in Python 2 with Qt 4. Version 1.0 came out in 2007, and the last release, 2.2.4, in 2016. Both Python 2 and Qt 4
+The first system was written in C++ and only supported VTK. It showed many visualizations side by side, and kept the specification of
+a pipeline apart from its runs [1]. That work showed how much the workflows themselves matter, and the need for interfaces that make
+it easy to compare results, and for a system that is not tied to one library. So VisTrails was written again in Python, which made it
+easier to support packages of any kind [2, 3].
+
+Workflow systems were made to repeat the same work, but people who explore data hardly ever repeat anything. The C++ system
+only kept snapshots of workflows. The new VisTrails recorded each change of a workflow instead, and kept all versions in a tree: this is
+change-based provenance [2]. It was widely used, among others for climate data, habitats and quantum physics. The VisTrails SDK, from
+2009 to 2011, brought the version tree to any desktop application, without the workflows.
+
+The rewritten VisTrails used Python 2 and Qt 4. Version 1.0 came out in 2007, and the last release, 2.2.4, in 2016. Both Python 2 and Qt 4
 have since come to their end, but the idea of provenance has spread widely. Many systems keep it in ways of their own, such as
 [ReproZip](https://www.reprozip.org/) and [noWorkflow](https://github.com/gems-uff/noworkflow), and more recently
 [GeoJupyter](https://github.com/geojupyter/prototype-trail), [Curio](https://github.com/urban-toolkit/curio) and
@@ -230,6 +239,29 @@ have since come to their end, but the idea of provenance has spread widely. Many
 
 Until recently, we only implemented the original concepts again. This project is a unified approach, from the ground up: one model for
 workflows, for the versions of any application, and for what ran. `@vistrails/history` has this model, and the dataflow is one user of it.
+
+We thank the authors of the papers that VisTrails, and so this project, started from:
+
+1. Louis Bavoil, Steven P. Callahan, Patricia J. Crossno, Juliana Freire, Carlos E. Scheidegger, Cláudio T. Silva and Huy T. Vo.
+   [VisTrails: Enabling Interactive Multiple-View Visualizations](https://doi.org/10.1109/VISUAL.2005.1532788).
+   IEEE Visualization 2005, pages 135–142.
+2. Juliana Freire, Cláudio T. Silva, Steven P. Callahan, Emanuele Santos, Carlos E. Scheidegger and Huy T. Vo.
+   [Managing Rapidly-Evolving Scientific Workflows](https://doi.org/10.1007/11890850_2).
+   International Provenance and Annotation Workshop (IPAW) 2006, LNCS 4145, pages 10–18.
+3. Steven P. Callahan, Juliana Freire, Emanuele Santos, Carlos E. Scheidegger, Cláudio T. Silva and Huy T. Vo.
+   [VisTrails: Visualization meets Data Management](https://doi.org/10.1145/1142473.1142574).
+   ACM SIGMOD 2006, pages 745–747.
+
+Many agencies funded the original VisTrails, and we are grateful to all of them:
+
+- the National Science Foundation, with grants IIS-0746500, CNS-0751152, IIS-0713637, OCE-0424602, IIS-0534628, CNS-0514485,
+  IIS-0513692, CNS-0524096, CCF-0401498, OISE-0405402, CCF-0528201, CNS-0551724, EIA-0323604 and CNS-0541560;
+- the Department of Energy, with the SciDAC program (the VACET and SDM centers), the VIEWS program, and the Office of Mathematical,
+  Information, and Computational Sciences;
+- the Army Research Office;
+- IBM, with Faculty Awards from 2005 to 2008;
+- the University of Utah, with a Seed Grant;
+- CAPES and Fulbright, with a fellowship for Emanuele Santos.
 
 ## Compared with VisTrails
 
@@ -254,7 +286,18 @@ npm run build          # the packages, and the examples in dist/
 The code follows the conventions of [Autark](https://autarkjs.org/): each file starts with a `@module` comment, a
 class holds anything with state, constants have names and units, and comments say why.
 
-## License
+## License and acknowledgements
 
 MIT. See [LICENSE](LICENSE). The data of the maps tutorial comes from New York City. See
 [its description](public/tutorial/data/README.md).
+
+This project is part of [OSCUR](https://oscur.org/), the Open-Source Cyberinfrastructure for Urban Computing project, supported by
+the National Science Foundation under Awards [#2411221](https://www.nsf.gov/awardsearch/show-award/?AWD_ID=2411221),
+[#2411222](https://www.nsf.gov/awardsearch/show-award/?AWD_ID=2411222) and
+[#2411223](https://www.nsf.gov/awardsearch/show-award/?AWD_ID=2411223). It is also supported by the Defense Advanced Research
+Projects Agency (DARPA). Any opinions, findings, and conclusions or recommendations expressed in this material are those of the
+authors and do not necessarily reflect the views of the National Science Foundation or DARPA.
+
+The people and agencies behind the original VisTrails are in [Where it comes from](#where-it-comes-from).
+
+<a href="https://oscur.org/"><img src="public/pictures/oscur-logo-gray.png" alt="OSCUR: Open-Source Cyberinfrastructure for Urban Computing" width="220"></a>

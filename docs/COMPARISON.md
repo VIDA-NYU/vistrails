@@ -197,7 +197,7 @@ is small and can be undone, the way of the SDK fits better.
 
 ## Change-based provenance
 
-VisTrails, which began in 2005, introduced change-based provenance for workflows: the system records the actions that turn one
+The Python version of VisTrails, from 2006, introduced change-based provenance for workflows: the system records the actions that turn one
 version into the next, and a version is what you get by replaying them from the start. This gives history, branches, undo and
 comparison from one mechanism, and says how a workflow came to be, not only what it is. See Callahan et al.,
 [VisTrails: Visualization meets data management](https://doi.org/10.1145/1142473.1142574), SIGMOD 2006, and Freire et al., _Managing
