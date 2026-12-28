@@ -237,11 +237,17 @@ Utah. Several [theses](https://ctsilva.github.io/theses/) are about VisTrails or
 - Erik Anderson, [The Analysis and Visualization of Electroencephalography Data Using a Provenance-Enabled Environment and Its Applications to Visualization](https://ctsilva.github.io/thesis/erik-anderson-phd-thesis.pdf), 2011
 - David Koop, [Managing Provenance for Knowledge Discovery and Reuse](https://ctsilva.github.io/thesis/david-koop-thesis.pdf), 2012
 
+Tommy Ellqvist and Rémi Rampin wrote much of the later code. Erik Anderson, Fernando Chirigati, Lauro Lins, Phillip Mates and
+[many others](https://github.com/VisTrails) contributed too.
+
 Many scientists who worked with us also had a great impact on the system. Among them are Matthias Troyer, Bela Bauer and Brigitte
 Surer, of the ALPS project in quantum physics, Joel Tohline in astrophysics, and Dean Williams in climate science. With them and
 Philippe Bonnet, we wrote
 [A Provenance-Based Infrastructure to Support the Life Cycle of Executable Papers](https://doi.org/10.1016/j.procs.2011.04.068)
 (Koop et al., Procedia Computer Science 4, 2011, pages 648–657).
+
+James Ahrens worked with us on VisMashup and on visualizations for cosmology, and Bill Howe, with António Baptista, on the use of VisTrails
+at an ocean observatory.
 
 In ecology, Jeffrey Morisette's group at the US Geological Survey built SAHM, the Software for Assisted Habitat Modeling, on
 VisTrails. Colin Talbert wrote much of the code. We wrote about it with them, Catherine Jarnevich, Tracy Holcombe, Drew Ignizio,
@@ -258,7 +264,9 @@ only kept snapshots of workflows. The new VisTrails recorded each change of a wo
 change-based provenance [2]. It was widely used, among others for climate data, habitats and quantum physics. The VisTrails SDK, from
 2009 to 2011, brought the version tree to any desktop application, without the workflows.
 
-The rewritten VisTrails used Python 2 and Qt 4. Version 1.0 came out in 2007, and the last release, 2.2.4, in 2016. Both Python 2 and Qt 4
+The rewritten VisTrails used Python 2 and Qt 4. Version 1.0 came out in 2007, and the last release, 2.2.4, in 2016. For
+many years, we built it for Mac and Windows, so that nobody had to install Python or the libraries. These programs can still be
+[downloaded](https://www.vistrails.org/index.php/Downloads), and the one for Windows still ran when we tried it recently. Python 2 and Qt 4
 have since come to their end, but the idea of provenance has spread widely. Many systems keep it in ways of their own, such as
 [ReproZip](https://www.reprozip.org/) and [noWorkflow](https://github.com/gems-uff/noworkflow), and more recently
 [GeoJupyter](https://github.com/geojupyter/prototype-trail), [Curio](https://github.com/urban-toolkit/curio) and

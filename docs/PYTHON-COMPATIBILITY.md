@@ -16,6 +16,10 @@ workflows on your own computer, with the old engine. This page says what works, 
 
 [File format](FILE-FORMAT.md#files-of-the-original-vistrails) says what each part of an old file becomes.
 
+**The original program can still be [downloaded](https://www.vistrails.org/index.php/Downloads)**, for Mac and Windows, with its own Python and
+libraries. The one for Windows still ran when we tried it recently. We did not try the one for Mac, which is from 2016. Use it for what does not work here, such as
+parameter explorations and mashups. It also opens the files that **Save** makes from an old file.
+
 ## Run an old workflow
 
 You need [uv](https://docs.astral.sh/uv/) and Node. The libraries of the engine take about 700 MB. This was only tried on macOS so far.
