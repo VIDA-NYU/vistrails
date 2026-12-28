@@ -234,8 +234,8 @@ compute them again [1]. Caching has been an important part of the system ever si
 workflows themselves matter, and the need for interfaces that make it easy to compare results, and for a system that is not tied to
 one library. So VisTrails was written again in Python, which made it easier to support packages of any kind [2, 3]. Carlos
 Scheidegger, Emanuele Santos, Steven Callahan and Huy Vo led the writing of this first Python version. Many people followed, and
-David Koop, who joined a bit later, was another major contributor to the system. All five were PhD students of Claudio Silva at
-Utah. Several [theses](https://ctsilva.github.io/theses/) are about VisTrails or build on it:
+David Koop, who joined a bit later, was another major contributor to the system. All five were PhD students of Juliana Freire and
+Claudio Silva at Utah. Several [theses](https://ctsilva.github.io/theses/) are about VisTrails or build on it:
 
 - Carlos Scheidegger, [Provenance of Exploratory Tasks in Scientific Visualization: Management and Applications](https://ctsilva.github.io/thesis/carlos-scheidegger-thesis-draft.pdf), 2009
 - Emanuele Santos, [Simplifying the Creation and Deployment of Collaborative Data Analysis and Visualization Tools](https://ctsilva.github.io/thesis/emanuele-santos-thesis.pdf), 2010
