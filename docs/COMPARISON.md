@@ -94,7 +94,7 @@ by example, and export to PROV and OPM. It is the best reference when we design 
 - A trace goes from a result to the rows behind it, and forward again for linked views.
 - `verify` checks outputs and relations, and says how far each result can be trusted.
 - Results belong to signatures, so going back to a version runs nothing if its results are still kept.
-- Only accepted results become versions, so the tree stays readable.
+- An app chooses what becomes a version: only accepted results, so that the tree stays readable, or every action.
 - Versions and runs say who and when, and a failed run says why.
 - Steps and data are named by the hash of their content. So a change of what was recorded is noticed when a file is opened, and histories that
   were made apart can be merged.
@@ -102,7 +102,7 @@ by example, and export to PROV and OPM. It is the best reference when we design 
 
 **Gaps**
 
-- The panel does not show when a module ran or what failed, and has no button to merge. The history has both.
+- The panel has no button to merge histories. In code, `history.merge` does it.
 - A name is only what the app wrote. It proves nothing.
 - A signature has the version of a module type, not its code. If someone changes the code and forgets the version, this
   only shows when a result is computed again. Curio records the code itself.
@@ -224,9 +224,10 @@ it does not have to replay actions to go back. Versions share what did not chang
 states with the same geometry, and selection, colors and scalars are layers of their own, stored only where they differ from it. A
 change of colors costs a layer, and not a copy of the mesh. Moving vertices costs a new copy of the geometry.
 
-**VisTrails 3 is the least change-based of them.** Its files have differences, but these are found by comparing two states. It can say what differs between two versions, but not in
-which order the user did it, or what they tried on the way. That follows from having a version for each accepted result. An app without a pipeline can make a
-version for each change instead, and say in `how` what was done. But this is only a description, and is never performed.
+**VisTrails 3 is the least change-based of them.** Its files have differences, but these are found by comparing two states. It can say what differs between two versions. If only accepted results become versions, it cannot say in which order the user made
+the changes between them, and of what they tried on the way, it only keeps what failed. An app can make a version for each action instead,
+with `app.perform`, or with `history.change` if it has no pipeline. A version can say in `how` what was done, but this is only a
+description, and is never performed.
 
 This table is about what the systems do. Whether one took an idea from another is a different question, and the code does not answer
 it. We found no mention of VisTrails in the code or documentation of MeshLab2.

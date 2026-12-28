@@ -23,8 +23,9 @@ A `Session` joins them for an app. There is always one current pipeline. The use
 runs, and the result becomes a version if the user accepts it.
 
 This is the model of [VisTrails](https://www.vistrails.org/): a pipeline is a specification, and the
-engine always gets all of it. Unlike VisTrails, a history has one version per accepted result, not
-one per change. What the user did is the difference between the pipelines of a version and its parent.
+engine always gets all of it. VisTrails made a version for each change. Here, a
+history has one for each accepted result, unless the app [keeps every action](#starting-an-app). Either way, a version has
+its whole pipeline, and what the user did is the difference from that of its parent.
 
 ## Terms
 

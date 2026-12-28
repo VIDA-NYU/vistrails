@@ -161,6 +161,7 @@ Also:
 - [examples/tables](examples/tables): the editor, with modules for tables
 - [examples/visflow](examples/visflow): linked charts, maps and networks that follow subsets of tables, as in VisFlow
 - [examples/shapes](examples/shapes): a drawing app with versions and no pipeline, whose files can be merged
+- [examples/original](examples/original): opens files of the original VisTrails, and runs them in the window for your computer
 - [Comparison](docs/COMPARISON.md): how related systems keep provenance
 - [Changelog](CHANGELOG.md): what is new
 - [Roadmap](docs/ROADMAP.md): what is next, and known gaps
@@ -218,13 +219,39 @@ document.body.append(panel.element);
 ## Where it comes from
 
 Juliana Freire and Claudio Silva first had the idea of VisTrails at OGI/OHSU in Portland, Oregon, in research discussions with
-[António Baptista](https://www.ohsu.edu/people/antonio-m-baptista). They then built it with their students and colleagues at the
+[António Baptista](https://www.ohsu.edu/people/antonio-m-baptista). A student there, Lorena Rocha, helped them try out some early
+ideas in a Java prototype, which came before VisTrails itself. They then built VisTrails with their students and colleagues at the
 University of Utah.
 
-The first system was written in C++ and only supported VTK. It showed many visualizations side by side, and kept the specification of
-a pipeline apart from its runs [1]. That work showed how much the workflows themselves matter, and the need for interfaces that make
-it easy to compare results, and for a system that is not tied to one library. So VisTrails was written again in Python, which made it
-easier to support packages of any kind [2, 3].
+The first version of VisTrails was written in C++ and only supported VTK. It showed many visualizations side by side, and kept the
+specification of a pipeline apart from its runs. It also kept results in a cache, so that pipelines with steps in common did not
+compute them again [1]. Caching has been an important part of the system ever since. This first version also showed how much the
+workflows themselves matter, and the need for interfaces that make it easy to compare results, and for a system that is not tied to
+one library. So VisTrails was written again in Python, which made it easier to support packages of any kind [2, 3]. Carlos
+Scheidegger, Emanuele Santos, Steven Callahan and Huy Vo led the writing of this first Python version. Many people followed, and
+David Koop, who joined a bit later, was another major contributor to the system. All five were PhD students of Claudio Silva at
+Utah. Several [theses](https://ctsilva.github.io/theses/) are about VisTrails or build on it:
+
+- Carlos Scheidegger, [Provenance of Exploratory Tasks in Scientific Visualization: Management and Applications](https://ctsilva.github.io/thesis/carlos-scheidegger-thesis-draft.pdf), 2009
+- Emanuele Santos, [Simplifying the Creation and Deployment of Collaborative Data Analysis and Visualization Tools](https://ctsilva.github.io/thesis/emanuele-santos-thesis.pdf), 2010
+- Erik Anderson, [The Analysis and Visualization of Electroencephalography Data Using a Provenance-Enabled Environment and Its Applications to Visualization](https://ctsilva.github.io/thesis/erik-anderson-phd-thesis.pdf), 2011
+- David Koop, [Managing Provenance for Knowledge Discovery and Reuse](https://ctsilva.github.io/thesis/david-koop-thesis.pdf), 2012
+
+Many scientists who worked with us also had a great impact on the system. Among them are Matthias Troyer, Bela Bauer and Brigitte
+Surer, of the ALPS project in quantum physics, Joel Tohline in astrophysics, and Dean Williams in climate science. With them and
+Philippe Bonnet, we wrote
+[A Provenance-Based Infrastructure to Support the Life Cycle of Executable Papers](https://doi.org/10.1016/j.procs.2011.04.068)
+(Koop et al., Procedia Computer Science 4, 2011, pages 648–657).
+
+In ecology, Jeffrey Morisette's group at the US Geological Survey built SAHM, the Software for Assisted Habitat Modeling, on
+VisTrails. Colin Talbert wrote much of the code. We wrote about it with them, Catherine Jarnevich, Tracy Holcombe, Drew Ignizio,
+Marian Talbert, Alan Swanson and Nicholas Young, in
+[VisTrails SAHM: visualization and workflow management for species habitat modeling](https://doi.org/10.1111/j.1600-0587.2012.07815.x)
+(Morisette et al., Ecography 36, 2013, pages 129–135).
+
+For climate science, UV-CDAT combined VisTrails with CDAT and ParaView, and Thomas Maxwell at NASA wrote its package for 3D
+visualization, vtDV3D. The old website lists more of the [people](https://www.vistrails.org/index.php/People) who worked on VisTrails,
+and of the [projects](https://www.vistrails.org/index.php/Projects_using_VisTrails) that used it.
 
 Workflow systems were made to repeat the same work, but people who explore data hardly ever repeat anything. The C++ system
 only kept snapshots of workflows. The new VisTrails recorded each change of a workflow instead, and kept all versions in a tree: this is
@@ -255,8 +282,9 @@ We thank the authors of the papers that VisTrails, and so this project, started 
 Many agencies funded the original VisTrails, and we are grateful to all of them:
 
 - the National Science Foundation, with grants IIS-0746500, CNS-0751152, IIS-0713637, OCE-0424602, IIS-0534628, CNS-0514485,
-  IIS-0513692, CNS-0524096, CCF-0401498, OISE-0405402, CCF-0528201, CNS-0551724, EIA-0323604 and CNS-0541560;
-- the Department of Energy, with the SciDAC program (the VACET and SDM centers), the VIEWS program, and the Office of Mathematical,
+  IIS-0513692, CNS-0524096, CCF-0401498, OISE-0405402, CCF-0528201, CNS-0551724, EIA-0323604,
+  CNS-0541560, IIS-0905385 and IIS-0844572;
+- the Department of Energy, with the SciDAC program (the VACET and SDM centers), the VIEWS program, UV-CDAT, and the Office of Mathematical,
   Information, and Computational Sciences;
 - the Army Research Office;
 - IBM, with Faculty Awards from 2005 to 2008;
@@ -267,11 +295,18 @@ Many agencies funded the original VisTrails, and we are grateful to all of them:
 
 - A pipeline is a specification, the engine always gets all of it, and results are found by signature, as there.
 - The dataflow is drawn as there, with ports and the same colors for modules that have to run or cannot.
-- A history has one version per accepted result, not one per action, unless the app asks for that.
+- VisTrails made a version for each action. Here, the app chooses: a version for each result that someone accepts, or, with
+  `app.perform` or `history.change`, one for each action, as in a drawing.
+- A version is a whole state, and not the actions that lead to it, so nothing has to be replayed. A file still keeps long states as the
+  difference from the version before.
 - Users change a pipeline through the interface of an app. The editor is optional.
-- It opens the `.vt` files of VisTrails, with their versions, notes, pictures and logs. Their modules are Python code, so they only run
-  if the app has modules with the same names. Its own `.vt` files can also have the data. VisTrails cannot open those,
-  but new versions can be added to a file of VisTrails, for VisTrails.
+- It opens the `.vt` files of VisTrails, with their notes, pictures and logs, and each old action is a version.
+- It runs many old workflows, in a window on your own computer, with the old engine and packages on Python 3. Of the 124 examples of
+  VisTrails, 86 run without an error. A browser cannot run them, because their modules are Python code.
+  [Compatibility](docs/PYTHON-COMPATIBILITY.md) says what works, also for packages that you wrote.
+- New versions can be added to an old file as actions, so that VisTrails can open them. Its own `.vt` files, which can also have the data,
+  are of another kind, and VisTrails cannot open those.
+- Parameter explorations, mashups, analogies and queries by example are not there. Explorations and mashups stay in an old file.
 
 ## Development
 
